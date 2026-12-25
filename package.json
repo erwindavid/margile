@@ -18,6 +18,12 @@
     "prepublishOnly": "npm test"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erwindavid/margile.git"
+  },
+  "homepage": "https://github.com/erwindavid/margile#readme",
+  "bugs": "https://github.com/erwindavid/margile/issues",
   "keywords": [
     "agile",
     "scrum",
