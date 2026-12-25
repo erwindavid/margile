@@ -1,6 +1,6 @@
 {
   "name": "margile",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Agile boards made of Markdown files, for solo developers and their AI assistants. No server, no account.",
   "bin": {
     "margile": "bin/margile.js"
