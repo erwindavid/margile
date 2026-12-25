@@ -18,6 +18,6 @@
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
-| 🟢 [Card payment](../3%20In%20Progress/Sprint%202/SHOP-Card%20payment%20%40JD.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| 🟢 [Card payment](../3%20In%20Progress/Sprint%202/SHOP-Card%20payment.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
 
 [//]: # (/items)

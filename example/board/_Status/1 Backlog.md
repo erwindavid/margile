@@ -18,8 +18,8 @@
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
-| 🟡 [API guide](../1%20Backlog/DOC-API%20guide%20%40JD.md) | [Documentation](../_Epics/DOC.md) |  |
-| 🟢 [Gift cards](../1%20Backlog/SHOP-Gift%20cards%20%40LK.md) | [Checkout](../_Epics/SHOP.md) |  |
-| 🔵 [Two-factor sign-in](../1%20Backlog/AUTH-Two-factor%20sign-in%20%40SR.md) | [Sign-in](../_Epics/AUTH.md) |  |
+| 🟡 [API guide](../1%20Backlog/DOC-API%20guide.md) | [Documentation](../_Epics/DOC.md) |  |
+| 🟢 [Gift cards](../1%20Backlog/SHOP-Gift%20cards.md) | [Checkout](../_Epics/SHOP.md) |  |
+| 🔵 [Two-factor sign-in](../1%20Backlog/AUTH-Two-factor%20sign-in.md) | [Sign-in](../_Epics/AUTH.md) |  |
 
 [//]: # (/items)

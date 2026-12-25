@@ -18,8 +18,8 @@
 
 | Status | Item | Sprint |
 | --- | --- | --- |
-| [Backlog](../_Status/1%20Backlog.md) | 🟡 [API guide](../1%20Backlog/DOC-API%20guide%20%40JD.md) |  |
-| [In Progress](../_Status/3%20In%20Progress.md) | 🟢 [Card payment](../3%20In%20Progress/Sprint%202/SHOP-Card%20payment%20%40JD.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
-| [Done](../_Status/5%20Done.md) | 🔵 [Login page](../5%20Done/Sprint%201/AUTH-Login%20page%20%40JD.md) | [Sprint 1](../_Sprints/Sprint%201.md) |
+| [Backlog](../_Status/1%20Backlog.md) | 🟡 [API guide](../1%20Backlog/DOC-API%20guide.md) |  |
+| [In Progress](../_Status/3%20In%20Progress.md) | 🟢 [Card payment](../3%20In%20Progress/Sprint%202/SHOP-Card%20payment.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| [Done](../_Status/5%20Done.md) | 🔵 [Login page](../5%20Done/Sprint%201/AUTH-Login%20page.md) | [Sprint 1](../_Sprints/Sprint%201.md) |
 
 [//]: # (/items)

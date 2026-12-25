@@ -49,7 +49,7 @@ board/
 │   └── AUTH-Two-factor sign-in.md
 ├── 2 To Do/
 │   └── Sprint 2/
-│       └── AUTH-Reset password @SR.md
+│       └── AUTH-Reset password.md
 ├── 3 In Progress/
 ├── 4 In Review/
 ├── 5 Done/
@@ -69,7 +69,7 @@ board/
 | plan an item | drag it into a sprint folder |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog: it loses its sprint |
-| assign it | add `@code` to its file name, or run `margile assign` |
+| assign it | run `margile assign "Login page" @JD` |
 
 **Items** are free text: Margile never uses what you write in them. It only manages the header at the
 top, which you should not edit.
@@ -88,7 +88,9 @@ board of the sprint.
 
 **Epics** come from the prefix of the items. Their page lists the items of all sprints.
 
-**Users** have one page each. An item without `@code` is assigned to its creator.
+**Users** have one page each. An item belongs to its creator until you assign it to
+someone else. Its header holds its users, and each user must have a page: to add one, create
+`_Users/JD.md`.
 
 Epic, sprint, status and user pages are created for you. The file name is the **code** (`AUTH`, `SR`)
 and the `#` heading is the **title** (`# Sign-in`, `# Sam Roe`), which you can change. Cards and
@@ -127,7 +129,7 @@ To browse in a single tab, open pages with **Open Preview** from the explorer. T
 | `margile init [folder]` | creates an empty board and the VS Code settings, without overwriting any file |
 | `margile watch [folder]` | updates the board on every save or move |
 | `margile update [folder]` | updates the board once |
-| `margile assign "<item>"... @<user>...` | assigns items by renaming their files |
+| `margile assign "<item>"... @<user>...` | assigns items, replacing their previous users |
 
 After `init`, VS Code runs `margile watch` when the folder opens, once you allow automatic tasks.
 
@@ -161,7 +163,7 @@ Two options go in `.vscode/settings.json`:
 
 ## Good to know
 
-- **Titles are unique.** An item is identified by its file name without the epic and the `@code`.
+- **Titles are unique.** An item is identified by its file name without the epic.
   Links to it follow its moves, but not a change of title.
 - **Any uppercase first word is an epic**: `API design` belongs to the epic `API`. A single letter
   followed by a space does not count, as in `A new idea`.

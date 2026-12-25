@@ -18,6 +18,6 @@
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
-| 🟢 [Cart summary](../4%20In%20Review/Sprint%202/SHOP-Cart%20summary%20%40LK.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| 🟢 [Cart summary](../4%20In%20Review/Sprint%202/SHOP-Cart%20summary.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
 
 [//]: # (/items)

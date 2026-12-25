@@ -18,7 +18,7 @@
 
 | Status | Item | Sprint |
 | --- | --- | --- |
-| [Backlog](../_Status/1%20Backlog.md) | 🟡 [API guide](../1%20Backlog/DOC-API%20guide%20%40JD.md) |  |
-| [Done](../_Status/5%20Done.md) | 🟡 [Payment help page](../5%20Done/Sprint%202/DOC-Payment%20help%20page%20%40SR.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| [Backlog](../_Status/1%20Backlog.md) | 🟡 [API guide](../1%20Backlog/DOC-API%20guide.md) |  |
+| [Done](../_Status/5%20Done.md) | 🟡 [Payment help page](../5%20Done/Sprint%202/DOC-Payment%20help%20page.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
 
 [//]: # (/items)

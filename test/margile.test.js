@@ -208,24 +208,44 @@ test('the former backlog.md view is removed', (t) => {
   assert.ok(!b.has('backlog.md') && b.has('boards.md') && !b.has('board.md'));
 });
 
-test('@ assigns a user: the page is named after the code, its title is the name', (t) => {
+test('users are kept in the header; the former "@" words leave the file names', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/AUTH-Login @JD @bob.md', 'x\n');
-  b.write('2 To Do/S1/Mail a@b.com.md', 'see [login](Login.md)\n');
+  b.write('2 To Do/S1/Mail a@b.com.md', 'see [login](AUTH-Login%20%40JD%20%40bob.md)\n');
   b.update();
+  const login = '2 To Do/S1/AUTH-Login.md';
+  assert.ok(b.has(login) && !b.has('2 To Do/S1/AUTH-Login @JD @bob.md'));
   assert.ok(b.has('_Users/JD.md') && b.has('_Users/bob.md') && !b.has('_Users/b.com.md'));
-  assert.match(b.read('2 To Do/S1/AUTH-Login @JD @bob.md'), /Assignee: \[JD\]\(.*JD\.md\), \[bob\][\s\S]*# Login\n/);
-  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /AUTH-Login%20%40JD%20%40bob\.md/);
+  assert.match(b.read(login), /File: AUTH-Login\.md[\s\S]*Assignee: \[JD\]\(.*JD\.md\), \[bob\][\s\S]*# Login\n/);
+  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /\[login\]\(AUTH-Login\.md\)/);
   assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /Assignee: \[(\S+)\]\(.*Created: \S+ by \[\1\]/, 'the creator by default');
   b.write('_Users/JD.md', b.read('_Users/JD.md').replace('\n# JD\n', '\n# Jane Doe\n'));
-  b.update();
+  b.move(login, '3 In Progress');
+  assert.match(b.read('3 In Progress/S1/AUTH-Login.md'), /Assignee: \[JD\]\(\S+\), \[bob\]/, 'a move keeps the users');
   assert.match(b.read('boards.md'), /\*\[AUTH\]\(_Epics\/AUTH\.md\) · \[@JD\]\(_Users\/JD\.md\) \[@bob\]\(_Users\/bob\.md\)\*/);
   assert.match(b.read('users.md'), /\[Jane Doe\]\(_Users\/JD\.md\)/);
-  // a full name or a first name find the same person, and unused empty pages go away
-  fs.renameSync(b.at('2 To Do/S1/AUTH-Login @JD @bob.md'), b.at('2 To Do/S1/AUTH-Login @jane.md'));
+  const before = b.read('3 In Progress/S1/AUTH-Login.md');
   b.update();
-  assert.match(b.read('2 To Do/S1/AUTH-Login @jane.md'), /Assignee: \[JD\]/);
-  assert.ok(!b.has('_Users/bob.md') && !b.has('_Users/jane.md') && b.has('_Users/JD.md'));
+  assert.strictEqual(b.read('3 In Progress/S1/AUTH-Login.md'), before);
+});
+
+test('a former name is kept when another file has the new one', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/One @JD.md', 'mine\n');
+  b.write('1 Backlog/One.md', 'other\n');
+  assert.strictEqual(b.update(), 1);
+  assert.match(b.read('1 Backlog/One @JD.md'), /mine/);
+  assert.match(b.read('1 Backlog/One.md'), /other/);
+});
+
+test('history tells a change of users, from the header or a former file name', () => {
+  const header = (code) => [`**Item** · File: One.md · Assignee: [${code}](../_Users/${code}.md) · Created: 2026-01-01 by [JD](../_Users/JD.md)`];
+  const change = (from, to) => events({ '-': from, '+': to });
+  const now = (code) => ({ file: '1 Backlog/One.md', lines: header(code) });
+  assert.deepStrictEqual(change(now('JD'), now('SR')), ['assignee: JD → **SR**']);
+  assert.deepStrictEqual(change({ file: '1 Backlog/One @JD.md', lines: header('JD') }, now('JD')), []);
+  assert.deepStrictEqual(change({ file: '1 Backlog/One @JD.md', lines: [] }, { file: '1 Backlog/One @SR.md', lines: [] }),
+    ['assignee: JD → **SR**']);
 });
 
 test('authors are matched by git e-mail, and empty "Git" lines are filled', (t) => {
@@ -258,34 +278,39 @@ test('a new user page is named after the initials, and holds the git e-mail', (t
   assert.match(b.read('_Users/SR.md'), /\n# Sam Roe\n\n## Settings\n\n- Git := sam@example\.com\n/);
 });
 
-test('assign renames the file of an item, for known users only', (t) => {
+test('assign writes the header of an item and keeps its file name, for known users only', (t) => {
   const b = makeBoard(t);
   t.mock.method(console, 'log', () => {});
-  b.write('1 Backlog/HOM Move out @Bob.md', 'x\n');
+  const item = '1 Backlog/HOM Move out.md';
+  const users = (rel) => b.read(rel).match(/Assignee: (.*?) · /)[1].replace(/\]\([^)]*\)|\[/g, '');
+  b.write(item, 'x\n');
   b.write('_Users/JD.md', '# Jane Doe\n');
+  b.write('_Users/SR.md', '# Sam Roe\n');
   b.update();
   const cwd = process.cwd();
   t.after(() => process.chdir(cwd));
   process.chdir(b.at('1 Backlog')); // the board is found from any of its folders
   assert.strictEqual(main(['assign', 'move out', '@jd']), 0);
-  assert.ok(b.has('1 Backlog/HOM Move out @JD.md') && !b.has('1 Backlog/HOM Move out @Bob.md'));
+  assert.strictEqual(users(item), 'JD');
+  assert.match(b.read(item), /\nx\n$/);
   for (const name of ['HOM Move out', 'HOM Move out @jd', 'HOM-Move out.md']) {
-    assert.strictEqual(main(['assign', name, '@JD']), 0, name);
+    assert.strictEqual(main(['assign', name, '@SR', '@Jane Doe']), 0, name);
+    assert.strictEqual(users(item), 'SR, JD', 'a full name is written as its code');
   }
-  assert.strictEqual(main(['assign', 'Move out', '@Jane Doe']), 0);
-  assert.ok(b.has('1 Backlog/HOM Move out @JD.md'), 'a full name is written as its code');
   for (const args of [['Move out', '@Nobody'], ['Move out', '@JD', '@Nobody'], ['Missing', '@JD'], ['IMM Move out', '@JD']]) {
     assert.strictEqual(main(['assign', ...args]), 1, args.join());
   }
   assert.strictEqual(main(['assign', 'Move out']), 2);
   assert.strictEqual(main(['assign', '@JD']), 2);
-  b.write('1 Backlog/Second.md', 'y\n');
   assert.strictEqual(main(['assign', 'Move out', 'Missing', '@Jane']), 1);
-  assert.ok(b.has('1 Backlog/Second.md') && b.has('1 Backlog/HOM Move out @JD.md'), 'all or nothing');
-  assert.strictEqual(main(['assign', 'Move out', 'Second', '@Jane']), 0);
-  assert.ok(b.has('1 Backlog/Second @JD.md') && b.has('1 Backlog/HOM Move out @JD.md'));
-  assert.strictEqual(main(['assign', 'Move out', 'Second', '@JD']), 0);
-  assert.ok(b.has('1 Backlog/HOM Move out @JD.md') && b.has('1 Backlog/Second @JD.md'));
+  assert.strictEqual(users(item), 'SR, JD', 'all or nothing');
+  b.write('1 Backlog/Empty.md', '');
+  assert.strictEqual(main(['assign', 'Move out', 'Empty', '@Jane']), 0);
+  assert.deepStrictEqual([users(item), users('1 Backlog/Empty.md')], ['JD', 'JD']);
+  b.write('1 Backlog/Former @SR.md', 'x\n');
+  assert.strictEqual(main(['assign', 'Former', '@JD']), 0);
+  assert.strictEqual(users('1 Backlog/Former.md'), 'JD');
+  assert.deepStrictEqual(fs.readdirSync('.').filter((f) => f.includes('@')), []);
 });
 
 test('pages with the former HTML markers are converted, without doubling the blocks', (t) => {
@@ -359,7 +384,7 @@ test('former user pages are renamed after their initials', (t) => {
   assert.ok(!b.has('_Users/Jane Doe.md'));
   assert.match(b.read('_Users/JD.md'), /# Jane Doe\n\n## Settings\n\n- Git := jane@example\.com\n/);
   assert.doesNotMatch(b.read('_Users/JD.md'), /Initials/);
-  assert.match(b.read('1 Backlog/Item @JD.md'), /Assignee: \[JD\]/);
+  assert.match(b.read('1 Backlog/Item.md'), /Assignee: \[JD\]/);
 });
 
 test('the board shows the sprints in progress; each sprint page has its own board', (t) => {
@@ -514,7 +539,7 @@ test('the second line names the file right after what the page is', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
   b.update();
-  assert.match(b.read('2 To Do/S1/AA-One @Bob.md'), /^\*\*Item\*\* · File: AA-One @Bob\.md · Epic: /m);
+  assert.match(b.read('2 To Do/S1/AA-One.md'), /^\*\*Item\*\* · File: AA-One\.md · Epic: /m);
   assert.match(b.read('_Epics/AA.md'), /^\*\*Epic\*\* · File: AA\.md · To Do: 1 · /m);
 });
 
