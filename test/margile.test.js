@@ -359,6 +359,22 @@ test('totals need at least two figures to add up', (t) => {
   assert.match(b.read('epics.md'), /\| \*\*Total\*\* \|/);
 });
 
+test('what is ignored is explained, with its cause', (t) => {
+  const b = makeBoard(t);
+  for (const name of ['ÉTÉ-Plan.md', '2FA-Setup.md', 'R&D-Test.md', 'AUTH-Fine.md', 'sign-in.md', 'A new idea.md', '2026-12-25 notes.md', 'photo.png', 'Forgotten']) {
+    b.write(`1 Backlog/${name}`, 'x\n');
+  }
+  b.write('5 Done/S1/SHOP-Fine.md', 'x\n');
+  const lines = [];
+  assert.strictEqual(update(b.at('.'), (l) => lines.push(l)), 1);
+  const about = (word) => lines.filter((l) => l.includes(word));
+  for (const prefix of ['ÉTÉ', '2FA', 'R&D']) assert.match(about(`"${prefix}"`)[0], /^WARNING .*not read as an epic: use only A to Z/);
+  assert.match(about('Forgotten')[0], /^WARNING .*does not end with "\.md"/);
+  assert.match(about('SHOP-Fine')[0], /^ERROR .*already named "Fine" .*rename one of them/);
+  assert.strictEqual(lines.length, 6, lines.join('\n'));
+  assert.match(b.read('boards.md'), /To fix[\s\S]*"ÉTÉ" is not read as an epic/);
+});
+
 test('watch stops when its board is moved, without creating another one', { timeout: 15000 }, async (t) => {
   const b = makeBoard(t);
   b.write('1 Backlog/One.md', 'x\n');
