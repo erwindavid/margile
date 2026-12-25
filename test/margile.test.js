@@ -313,6 +313,45 @@ test('assign writes the header of an item and keeps its file name, for known use
   assert.deepStrictEqual(fs.readdirSync('.').filter((f) => f.includes('@')), []);
 });
 
+test('assign takes an epic, a sprint or a status for all its items', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('_Users/JD.md', '# Jane Doe\n');
+  b.write('_Users/SR.md', '# Sam Roe\n');
+  for (const f of ['1 Backlog/AUTH-One', '2 To Do/S1/AUTH-Two', '5 Done/S1/AUTH-Old', '2 To Do/S1/SHOP-Three', '1 Backlog/Loose', '5 Done/S0/SHOP-Closed']) b.write(`${f}.md`, 'x\n');
+  b.update();
+  b.write('_Epics/AUTH.md', b.read('_Epics/AUTH.md').replace('\n# AUTH\n', '\n# Sign-in\n'));
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  const of = (code) => [...fs.readdirSync('.', { recursive: true })].filter((f) => /^\d.*\.md$/.test(f)
+    && b.read(f).includes(`Assignee: [${code}]`)).map((f) => parseName(f).name).sort().join();
+  const assign = (...args) => main(['assign', ...args]);
+  assert.strictEqual(assign('auth', '@JD'), 0);
+  assert.strictEqual(of('JD'), 'One,Two', 'the finished item keeps its user');
+  assert.strictEqual(assign('Sign-in', '@SR'), 0);
+  assert.strictEqual(of('SR'), 'One,Two', 'by the title of the epic');
+  assert.strictEqual(assign('S1', '@JD'), 0);
+  assert.strictEqual(of('JD'), 'Three,Two');
+  assert.strictEqual(assign('Backlog', 'Three', '@SR'), 0);
+  assert.strictEqual(of('SR'), 'Loose,One,Three');
+  assert.strictEqual(assign('5 Done', '@JD'), 0);
+  assert.strictEqual(of('JD'), 'Closed,Old,Two', 'a status is taken as asked');
+  const before = of('JD');
+  for (const [name, why] of [['Nothing', /no item, epic, sprint or status/], ['S0', /sprint "S0" has no item left/], ['In Review', /no item, epic/]]) {
+    assert.strictEqual(assign('Backlog', name, '@JD'), 1);
+    assert.match(said.at(-1), why);
+  }
+  assert.strictEqual(of('JD'), before, 'all or nothing');
+  b.write('3 Open/S1/Backlog.md', 'x\n');
+  assert.strictEqual(assign('Backlog', '@JD'), 0);
+  assert.strictEqual(of('SR'), 'Loose,One,Three', 'the title of an item comes first');
+  b.write('2 To Do/auth/Other.md', 'x\n');
+  assert.strictEqual(assign('AUTH', '@JD'), 1);
+  assert.match(said.at(-1), /several things: epic AUTH, sprint auth/);
+});
+
 test('pages with the former HTML markers are converted, without doubling the blocks', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/One.md', '<!-- navigation -->\n\nold\n\n<!-- /navigation -->\n\nText\n');

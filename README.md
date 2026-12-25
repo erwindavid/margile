@@ -62,7 +62,7 @@ board/
 | plan it in a sprint | drag it into a folder under a status, such as `2 To Do/Sprint 2` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog |
-| assign it | run `margile assign "Login page" @JD` |
+| assign it | run `margile assign "Login page" @JD`, or name an epic, a sprint or a status |
 
 Epics, sprints, statuses and users each get their own page, where you can add notes, and all pages are linked.
 Margile also writes a roadmap, progress figures and a history read from git.
@@ -79,6 +79,7 @@ Add this to your `CLAUDE.md` or `AGENTS.md`:
 Work is tracked in board/. Each item is a Markdown file, and its folder is its status.
 - Read board/boards.md for an overview.
 - To create an item, add board/1 Backlog/EPIC-Title.md. Titles must be unique.
+  EPIC is one uppercase word, A to Z and digits only.
 - To change its status, move the file to another status folder.
 - Never edit the header at the top of an item, or the generated pages.
 - If `margile watch` is not running, run `margile update` after your changes.
@@ -92,6 +93,15 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md` |
+
+To assign many items at once, name their epic, sprint or status. In an epic or a sprint, the items already
+done keep their users:
+
+```
+margile assign AUTH @JD
+margile assign "Sprint 2" @JD
+margile assign Backlog @JD
+```
 
 VS Code can run `margile watch` for you when the folder opens, once you allow automatic tasks.
 
