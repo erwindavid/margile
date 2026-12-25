@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margile: agile boards made of Markdown files</title>
+<meta name="description" content="Agile boards made of Markdown files, for solo developers and their AI assistants. No server, no account.">
+<link rel="canonical" href="https://margile.erwindavid.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Margile: move a file, move the work">
+<meta property="og:description" content="Agile boards made of Markdown files, for solo developers and their AI assistants.">
+<meta property="og:url" content="https://margile.erwindavid.com/">
+<meta property="og:image" content="https://margile.erwindavid.com/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4fd8'/%3E%3Cpath d='M8 8v16M16 8v10M24 8v5' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="name" href="/">Margile</a>
+  <nav aria-label="Links">
+    <a href="https://github.com/erwindavid/margile">GitHub</a>
+    <a href="https://www.npmjs.com/package/margile">npm</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Move a file, move&nbsp;the&nbsp;work.</h1>
+    <p class="lead">Margile makes agile boards out of Markdown files. It is for solo developers whose project is outgrowing its <code>TODO.md</code>, and for the AI assistants that code with them.</p>
+    <div class="install">
+      <code id="command">npm install -g margile</code>
+      <button type="button" id="copy">Copy</button>
+    </div>
+    <p class="note">Requires Node.js 18 or later. Free and open source.</p>
+  </section>
+
+  <figure class="demo wrap">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="demo-still.webp">
+      <img src="demo.webp" width="800" height="513" alt="In VS Code, the file SHOP-Order refund.md is created in a sprint folder and gets a header with links once saved; a click opens the board, which shows its card; the file is then dragged to Done, and its card changes column">
+    </picture>
+    <figcaption>Create a file, write, save: it is on the board. Drag it to another folder: the board follows.</figcaption>
+  </figure>
+
+  <section class="wrap">
+    <h2>The folder is the status</h2>
+    <p class="intro">And the file name is the title. There is little else to learn.</p>
+    <div class="pair">
+      <pre class="tree" aria-label="Files of the board"><span class="dir">2 To Do/Sprint 2/</span>
+  AUTH-Reset password.md
+<span class="dir">3 In Progress/Sprint 2/</span>
+  <mark>SHOP-Order receipt.md</mark>
+  SHOP-Card payment.md
+<span class="dir">5 Done/Sprint 2/</span>
+  DOC-Payment help page.md</pre>
+      <div class="scroll" tabindex="0" role="region" aria-label="The same files as a board">
+        <table>
+          <thead><tr><th scope="col">To Do</th><th scope="col">In Progress</th><th scope="col">Done</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><i class="dot blue"></i>Reset password</td>
+              <td><i class="dot green"></i>Card payment</td>
+              <td><i class="dot yellow"></i>Payment help page</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><mark><i class="dot green"></i>Order receipt</mark></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <h2>Your AI assistant can use it too</h2>
+      <p>It can read, create and move files, so it can run your board. There is no plugin, no connector and no API key. Add a few lines to your <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and you both work from the same board.</p>
+      <p><a href="https://github.com/erwindavid/margile#working-with-an-ai-assistant">Get the instructions to paste</a></p>
+    </div>
+    <div>
+      <h2>Your board stays in your repository</h2>
+      <p>No server, no database, no account. Margile makes no network access: it reads your files, writes the boards, and links the pages together. If you stop using it, you still have your Markdown files.</p>
+      <p><a href="https://github.com/erwindavid/margile/blob/main/example/board/boards.md">Look at an example board</a></p>
+    </div>
+  </section>
+
+  <section class="wrap start">
+    <h2>Start in your project</h2>
+    <pre>npm install -g margile
+margile init
+margile watch</pre>
+    <p>Then create a file in <code>board/1 Backlog</code>. <a href="https://github.com/erwindavid/margile#readme">The README</a> covers the rest on one page.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://github.com/erwindavid">erwindavid</a>, with Claude. MIT license.</p>
+</footer>
+
+<script>
+  const button = document.getElementById('copy');
+  button.addEventListener('click', async () => {
+    const command = document.getElementById('command');
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(command);
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+  });
+</script>
+</body>
+</html>
