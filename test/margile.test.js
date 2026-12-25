@@ -352,6 +352,54 @@ test('assign takes an epic, a sprint or a status for all its items', (t) => {
   assert.match(said.at(-1), /several things: epic AUTH, sprint auth/);
 });
 
+test('move takes items or groups to a status, a sprint or both', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const files = ['1 Backlog/AUTH-One', '2 To Do/S1/AUTH-Two', '3 In Progress/S1/SHOP-Three', '5 Done/S1/AUTH-Old', '2 To Do/S2/SHOP-Four'];
+  for (const f of files) b.write(`${f}.md`, 'x\n');
+  b.update();
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  const move = (...args) => main(['move', ...args]);
+  const where = () => fs.readdirSync('.', { recursive: true }).filter((f) => /^\d.*\.md$/.test(f)).sort();
+  const start = where();
+  for (const [args, why] of [
+    [['Two', 'Sprnit'], /no status or sprint is named "Sprnit"\. To create a sprint, write "To Do\/Sprnit"/],
+    [['Two', 'Missing', 'Done'], /no item, epic, sprint or status is named "Missing"/],
+    [['Two', 'AUTH'], /no status or sprint is named "AUTH"/],
+    [['Two', 'Nope/S1'], /no status is named "Nope"/],
+    [['Two', 'Backlog/S1'], /is a backlog/],
+    [['Two', 'Done/S1/deep'], /is not a destination/],
+    [['Two', 'Done/..'], /cannot be the name of a sprint/],
+  ]) {
+    assert.strictEqual(move(...args), 1, args.join());
+    assert.match(said.at(-1), why);
+  }
+  assert.strictEqual(move('Two'), 2);
+  assert.deepStrictEqual(where(), start, 'all or nothing');
+
+  assert.strictEqual(move('Two', 'in progress'), 0);
+  assert.ok(b.has('3 In Progress/S1/AUTH-Two.md'), 'a status keeps the sprint');
+  assert.ok(said.includes('Two: To Do/S1 → In Progress/S1'));
+  assert.strictEqual(move('S1', 'S2'), 0);
+  assert.ok(b.has('3 In Progress/S2/AUTH-Two.md') && b.has('3 In Progress/S2/SHOP-Three.md'), 'a sprint keeps the status');
+  assert.ok(b.has('5 Done/S1/AUTH-Old.md'), 'what is done stays');
+  assert.strictEqual(move('One', 'S2'), 0);
+  assert.ok(b.has('2 To Do/S2/AUTH-One.md'), 'a planned item leaves the backlog');
+  assert.strictEqual(move('AUTH', 'Four', 'To Do/S3'), 0);
+  assert.ok(['AUTH-One', 'AUTH-Two', 'SHOP-Four'].every((f) => b.has(`2 To Do/S3/${f}.md`)) && b.has('_Sprints/S3.md'));
+  assert.strictEqual(move('2 To Do/S3/SHOP-Four.md', 'board/4 In Review/'), 1, 'no such status yet');
+  assert.strictEqual(move('2 To Do/S3/SHOP-Four.md', 'board/3 In Progress/'), 0, 'paths completed by the shell');
+  assert.ok(b.has('3 In Progress/S3/SHOP-Four.md'));
+  assert.strictEqual(move('S3', 'Backlog'), 0);
+  assert.ok(b.has('1 Backlog/AUTH-One.md') && b.has('1 Backlog/SHOP-Four.md'), 'the backlog removes the sprint');
+  assert.strictEqual(move('One', 'Backlog'), 0);
+  assert.ok(said.includes('One: already in Backlog'));
+  assert.strictEqual(where().length, files.length);
+});
+
 test('pages with the former HTML markers are converted, without doubling the blocks', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/One.md', '<!-- navigation -->\n\nold\n\n<!-- /navigation -->\n\nText\n');

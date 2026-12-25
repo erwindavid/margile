@@ -93,14 +93,16 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md` |
+| `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
-To assign many items at once, name their epic, sprint or status. In an epic or a sprint, the items already
-done keep their users:
+Name an epic, a sprint or a status to take all its items at once. The items already done stay as they are
+when you name an epic or a sprint:
 
 ```
 margile assign AUTH @JD
-margile assign "Sprint 2" @JD
-margile assign Backlog @JD
+margile move "Login page" "In Progress"
+margile move "Sprint 1" "Sprint 2"          # carry over what is not done
+margile move AUTH "To Do/Sprint 3"          # create the sprint if needed
 ```
 
 VS Code can run `margile watch` for you when the folder opens, once you allow automatic tasks.
