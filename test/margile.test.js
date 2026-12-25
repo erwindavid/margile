@@ -1,0 +1,531 @@
+'use strict';
+const test = require('node:test');
+const { execFileSync, spawn } = require('node:child_process');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { update, renameStatus } = require('../lib/update');
+const { events } = require('../lib/history');
+const { main } = require('../lib/cli');
+const { parseName } = require('../lib/board');
+
+function makeBoard(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'margile-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const at = (rel) => path.join(root, rel);
+  const board = {
+    at,
+    write(rel, text) {
+      fs.mkdirSync(path.dirname(at(rel)), { recursive: true });
+      fs.writeFileSync(at(rel), text);
+    },
+    read: (rel) => fs.readFileSync(at(rel), 'utf8'),
+    has: (rel) => fs.existsSync(at(rel)),
+    update: () => update(root, () => {}),
+    move(from, folder) {
+      fs.mkdirSync(at(folder), { recursive: true });
+      fs.renameSync(at(from), at(`${folder}/${path.basename(from)}`));
+      return board.update();
+    },
+  };
+  return board;
+}
+
+test('any file name is an item; prefixes and folders create pages', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/AUTH-Login page.md', 'My text\n');
+  b.write('1 Backlog/just an idea.md', 'See [login](Login%20page.md).\n');
+  fs.mkdirSync(b.at('2 To Do/Spring cleanup'), { recursive: true });
+  assert.strictEqual(b.update(), 0);
+  assert.ok(b.has('_Epics/AUTH.md'));
+  assert.ok(b.has('_Sprints/Spring cleanup.md'));
+  assert.match(b.read('1 Backlog/AUTH-Login page.md'), /Epic: \S+ \[AUTH\]\(\.\.\/_Epics\/AUTH\.md\)[\s\S]*My text\n$/);
+  assert.match(b.read('1 Backlog/just an idea.md'), /\[login\]\(AUTH-Login%20page\.md\)/);
+  assert.match(b.read('epics.md'), /No epic/);
+  assert.match(b.read('status.md'), /\| \[Backlog\]\(_Status\/1%20Backlog\.md\) \| backlog \| 2 \|/);
+  assert.match(b.read('1 Backlog/AUTH-Login page.md'),
+    /\[Status\]\(\.\.\/status\.md\) \| \[Users\].*\n\n\*\*Item\*\* · File: AUTH-Login page\.md · .*Status: \[Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) · Assignee: /);
+});
+
+test('file content is never read as data, and front matter is kept', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Item.md', '---\ntitle: Other\npriority: 1\n---\n\n# Heading\n');
+  b.update();
+  assert.match(b.read('_Status/1 Backlog.md'), /\[Item\]/);
+  assert.doesNotMatch(b.read('_Status/1 Backlog.md'), /Other|Heading/);
+  assert.ok(b.read('1 Backlog/Item.md').startsWith('---\ntitle: Other\n'));
+});
+
+test('a status change keeps the sprint and the links; the backlog removes it', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S (1)/AUTH-One.md', 'One\n');
+  b.write('1 Backlog/Two.md', '[one](One.md)\n');
+  b.update();
+  b.move('2 To Do/S (1)/AUTH-One.md', '3 In Progress');
+  assert.ok(b.has('3 In Progress/S (1)/AUTH-One.md'));
+  assert.match(b.read('1 Backlog/Two.md'), /3%20In%20Progress\/S%20%281%29\/AUTH-One\.md/);
+  b.move('3 In Progress/S (1)/AUTH-One.md', '1 Backlog');
+  assert.ok(b.has('1 Backlog/AUTH-One.md'));
+  assert.doesNotMatch(b.read('1 Backlog/AUTH-One.md'), /Sprint:/);
+});
+
+test('problems are reported and nothing is overwritten', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Same.md', 'a\n');
+  b.write('3 In Progress/X-Same.md', 'b\n');
+  b.write('lost.md', 'c\n');
+  assert.strictEqual(b.update(), 1);
+  assert.match(b.read('boards.md'), /already named "Same"/);
+  assert.match(b.read('boards.md'), /lost\.md: move it into a status folder/);
+  assert.ok(b.has('1 Backlog/Same.md') && b.has('3 In Progress/X-Same.md'));
+});
+
+test('an empty new file is left alone, and a second run changes nothing', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/New.md', '');
+  b.write('2 To Do/A/B-Item.md', 'x\n');
+  b.update();
+  const before = b.read('2 To Do/A/B-Item.md');
+  b.update();
+  assert.strictEqual(b.read('1 Backlog/New.md'), '');
+  assert.strictEqual(b.read('2 To Do/A/B-Item.md'), before);
+});
+
+test('history events ignore navigation noise', () => {
+  assert.deepStrictEqual(events({
+    '-': { file: '2 To Do/S1/A-x.md', lines: ['[Backlog](../backlog.md)', 'Epic: [A](../_Epics/A.md)'] },
+    '+': { file: '5 Done/S1/A-x.md', lines: [] },
+  }), ['To Do → **Done**']);
+});
+
+test('init creates an empty board and never overwrites', (t) => {
+  const b = makeBoard(t);
+  b.write('.vscode/settings.json', '{}');
+  t.mock.method(console, 'log', () => {});
+  assert.strictEqual(main(['init', b.at('.')]), 0);
+  assert.strictEqual(b.read('.vscode/settings.json'), '{}');
+  assert.ok(b.has('.vscode/tasks.json') && b.has('board/boards.md') && b.has('board/.gitignore'));
+  assert.strictEqual(main(['init', b.at('.')]), 1);
+});
+
+test('items get a heading from their name, without the epic, only once', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/IMM-01 End process.md', '# 01 End process\n\nText\n');
+  b.update();
+  b.update();
+  const text = b.read('1 Backlog/IMM-01 End process.md');
+  assert.strictEqual(text.match(/^# .*$/gm).join(), '# 01 End process');
+  assert.match(text, /# 01 End process\n\n\[\/\/\]: # \(\/navigation\)\n\nText\n$/);
+});
+
+test('creation date and author are written once, then kept', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Item.md', 'x\n');
+  b.update();
+  assert.match(b.read('1 Backlog/Item.md'), /Created: \d{4}-\d\d-\d\d by \[\S+\]\(\.\.\/_Users\//);
+  b.write('1 Backlog/Item.md', b.read('1 Backlog/Item.md').replace(/Created: .*/, 'Created: 2020-01-02 by Someone'));
+  b.move('1 Backlog/Item.md', '3 In Progress');
+  assert.match(b.read('3 In Progress/Item.md'), /Created: 2020-01-02 by \[Someone\]\(\.\.\/_Users\/Someone\.md\)/);
+});
+
+test('the epic separator is free', () => {
+  for (const file of ['IMM-01 End', 'IMM - 01 End', 'IMM_01 End', 'IMM 01 End', 'IMM: 01 End']) {
+    assert.deepStrictEqual(parseName(`${file}.md`), { epic: 'IMM', name: '01 End', users: [] }, file);
+  }
+  assert.strictEqual(parseName('A new idea.md').epic, '');
+  assert.strictEqual(parseName('sign-in page.md').epic, '');
+});
+
+test('statuses and sprints are whatever folders exist', (t) => {
+  const b = makeBoard(t);
+  b.write('A Ideas/S1/One.md', 'x\n');
+  b.write('B Doing/Two.md', 'y\n');
+  b.write('C Shipped/Three.md', 'z\n');
+  b.update();
+  assert.match(b.read('boards.md'), /## \[S1\][\s\S]*\| \[A Ideas\]\(\S+\) \(1\) \| \[B Doing\]\(\S+\) \(0\)[\s\S]*## No sprint/);
+  assert.ok(!b.has('1 Backlog'));
+  assert.match(b.read('_Sprints/S1.md'), /A Ideas: 1 · B Doing: 0 · C Shipped: 0/);
+  assert.match(b.read('sprints.md'), /\| Sprint \| \[A Ideas\]\(\S+\) \| \[B Doing\]\(\S+\) \| \[C Shipped\]\(\S+\) \| Total \| Progress \|/);
+  fs.renameSync(b.at('A Ideas/S1'), b.at('A Ideas/S2'));
+  fs.renameSync(b.at('B Doing'), b.at('B Now'));
+  b.update();
+  assert.ok(b.has('_Sprints/S2.md') && !b.has('_Sprints/S1.md') && !b.has('B Doing'));
+  assert.match(b.read('A Ideas/S2/One.md'), /Sprint: \[S2\]/);
+  b.write('_Sprints/S2.md', b.read('_Sprints/S2.md') + 'My goal\n');
+  fs.rmSync(b.at('A Ideas/S2'), { recursive: true });
+  b.update();
+  assert.ok(b.has('_Sprints/S2.md'), 'a page with user text is kept');
+});
+
+test('epic and sprint pages show figures and list their items below the notes', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/AUTH-One.md', 'x\n');
+  b.write('5 Done/S1/AUTH-Two.md', 'y\n');
+  b.update();
+  const epic = b.read('_Epics/AUTH.md');
+  assert.match(epic, /\*\*Epic\*\* · File: \S+\.md · Backlog: 1 · Done: 1 · Progress: 50 %/);
+  assert.match(epic, /\| \[Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \| 🔴 \[One\]\(\.\.\/1%20Backlog\/AUTH-One\.md\)/);
+  assert.match(b.read('_Sprints/S1.md'), /\*\*Sprint\*\* · File: \S+\.md · Backlog: 0 · Done: 1/);
+  b.write('_Epics/AUTH.md', epic + 'Written after the list\n');
+  b.update();
+  const after = b.read('_Epics/AUTH.md');
+  assert.ok(after.indexOf('Written after the list') < after.indexOf('[//]: # (items)'));
+  assert.strictEqual(after.match(/\[\/\/\]: # \(items\)/g).length, 1);
+});
+
+test('the type written in a status page drives the board and follows a rename', (t) => {
+  const b = makeBoard(t);
+  b.write('Ideas/S1/One.md', 'x\n');
+  b.write('Shipped/S1/Two.md', 'y\n');
+  b.write('Never/S1/Three.md', 'z\n');
+  b.update();
+  assert.match(b.read('_Sprints/S1.md'), /Progress: —/);
+  for (const [name, type] of [['Ideas', 'backlog'], ['Shipped', 'done'], ['Never', 'done']]) {
+    b.write(`_Status/${name}.md`, b.read(`_Status/${name}.md`).replace('Type := open', `Type := ${type}`));
+  }
+  b.update();
+  assert.match(b.read('_Sprints/S1.md'), /Progress: 66 %/);
+  assert.match(b.read('_Status/Shipped.md'), /\*\*Status\*\* · File: \S+\.md · Items: 1 · Epics: 0[\s\S]*Type := done[\s\S]*\[Two\]/);
+  b.move('Shipped/S1/Two.md', 'Ideas');
+  assert.ok(b.has('Ideas/Two.md'), 'a backlog status removes the sprint');
+
+  fs.renameSync(b.at('Shipped'), b.at('Live'));
+  renameStatus(b.at('.'), ['Ideas', 'Never', 'Shipped'], ['Ideas', 'Live', 'Never']);
+  assert.strictEqual(b.update(), 0);
+  assert.match(b.read('_Status/Live.md'), /# Live\n\n## Settings\n\n- Type := done/);
+  assert.ok(!b.has('_Status/Shipped.md'));
+
+  fs.renameSync(b.at('Live'), b.at('Online'));
+  assert.strictEqual(b.update(), 1, 'renamed while not watching');
+  assert.match(b.read('boards.md'), /_Status\/Live\.md: no status folder/);
+});
+
+test('the former backlog.md view is removed', (t) => {
+  const b = makeBoard(t);
+  b.write('backlog.md', '<!-- Generated by margile: do not edit. -->\n');
+  assert.strictEqual(b.update(), 0);
+  assert.ok(!b.has('backlog.md') && b.has('boards.md') && !b.has('board.md'));
+});
+
+test('@ assigns a user: the page is named after the code, its title is the name', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AUTH-Login @JD @bob.md', 'x\n');
+  b.write('2 To Do/S1/Mail a@b.com.md', 'see [login](Login.md)\n');
+  b.update();
+  assert.ok(b.has('_Users/JD.md') && b.has('_Users/bob.md') && !b.has('_Users/b.com.md'));
+  assert.match(b.read('2 To Do/S1/AUTH-Login @JD @bob.md'), /Assignee: \[JD\]\(.*JD\.md\), \[bob\][\s\S]*# Login\n/);
+  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /AUTH-Login%20%40JD%20%40bob\.md/);
+  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /Assignee: \[(\S+)\]\(.*Created: \S+ by \[\1\]/, 'the creator by default');
+  b.write('_Users/JD.md', b.read('_Users/JD.md').replace('\n# JD\n', '\n# Jane Doe\n'));
+  b.update();
+  assert.match(b.read('boards.md'), /\*\[AUTH\]\(_Epics\/AUTH\.md\) · \[@JD\]\(_Users\/JD\.md\) \[@bob\]\(_Users\/bob\.md\)\*/);
+  assert.match(b.read('users.md'), /\[Jane Doe\]\(_Users\/JD\.md\)/);
+  // a full name or a first name find the same person, and unused empty pages go away
+  fs.renameSync(b.at('2 To Do/S1/AUTH-Login @JD @bob.md'), b.at('2 To Do/S1/AUTH-Login @jane.md'));
+  b.update();
+  assert.match(b.read('2 To Do/S1/AUTH-Login @jane.md'), /Assignee: \[JD\]/);
+  assert.ok(!b.has('_Users/bob.md') && !b.has('_Users/jane.md') && b.has('_Users/JD.md'));
+});
+
+test('authors are matched by git e-mail, and empty "Git" lines are filled', (t) => {
+  const b = makeBoard(t);
+  const git = (...args) => execFileSync('git', ['-C', b.at('.'), ...args], { stdio: 'ignore' });
+  git('init', '-q');
+  git('config', 'user.name', 'Jane');
+  git('config', 'user.email', 'jane@example.com');
+  b.write('1 Backlog/Committed.md', 'x\n');
+  git('add', '.');
+  git('commit', '-qm', 'one', '--author', 'jd-laptop <old@example.com>');
+  b.write('_Users/JA.md', '# Jane\n\n## Settings\n\n- Git := old@example.com\n');
+  b.write('1 Backlog/Fresh.md', 'y\n');
+  b.update();
+  assert.match(b.read('1 Backlog/Committed.md'), /by \[JA\]\(\.\.\/_Users\/JA\.md\)/);
+  assert.ok(!b.has('_Users/jd-laptop.md'));
+  b.write('_Users/JA.md', b.read('_Users/JA.md').replace('- Git := old@example.com', '- Git :='));
+  b.update();
+  assert.match(b.read('_Users/JA.md'), /Git := jane@example\.com\n/);
+});
+
+test('a new user page is named after the initials, and holds the git e-mail', (t) => {
+  const b = makeBoard(t);
+  const git = (...args) => execFileSync('git', ['-C', b.at('.'), ...args], { stdio: 'ignore' });
+  git('init', '-q');
+  git('config', 'user.name', 'Sam Roe');
+  git('config', 'user.email', 'sam@example.com');
+  b.write('1 Backlog/Item.md', 'x\n');
+  b.update();
+  assert.match(b.read('_Users/SR.md'), /\n# Sam Roe\n\n## Settings\n\n- Git := sam@example\.com\n/);
+});
+
+test('assign renames the file of an item, for known users only', (t) => {
+  const b = makeBoard(t);
+  t.mock.method(console, 'log', () => {});
+  b.write('1 Backlog/HOM Move out @Bob.md', 'x\n');
+  b.write('_Users/JD.md', '# Jane Doe\n');
+  b.update();
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('1 Backlog')); // the board is found from any of its folders
+  assert.strictEqual(main(['assign', 'move out', '@jd']), 0);
+  assert.ok(b.has('1 Backlog/HOM Move out @JD.md') && !b.has('1 Backlog/HOM Move out @Bob.md'));
+  for (const name of ['HOM Move out', 'HOM Move out @jd', 'HOM-Move out.md']) {
+    assert.strictEqual(main(['assign', name, '@JD']), 0, name);
+  }
+  assert.strictEqual(main(['assign', 'Move out', '@Jane Doe']), 0);
+  assert.ok(b.has('1 Backlog/HOM Move out @JD.md'), 'a full name is written as its code');
+  for (const args of [['Move out', '@Nobody'], ['Move out', '@JD', '@Nobody'], ['Missing', '@JD'], ['IMM Move out', '@JD']]) {
+    assert.strictEqual(main(['assign', ...args]), 1, args.join());
+  }
+  assert.strictEqual(main(['assign', 'Move out']), 2);
+  assert.strictEqual(main(['assign', '@JD']), 2);
+  b.write('1 Backlog/Second.md', 'y\n');
+  assert.strictEqual(main(['assign', 'Move out', 'Missing', '@Jane']), 1);
+  assert.ok(b.has('1 Backlog/Second.md') && b.has('1 Backlog/HOM Move out @JD.md'), 'all or nothing');
+  assert.strictEqual(main(['assign', 'Move out', 'Second', '@Jane']), 0);
+  assert.ok(b.has('1 Backlog/Second @JD.md') && b.has('1 Backlog/HOM Move out @JD.md'));
+  assert.strictEqual(main(['assign', 'Move out', 'Second', '@JD']), 0);
+  assert.ok(b.has('1 Backlog/HOM Move out @JD.md') && b.has('1 Backlog/Second @JD.md'));
+});
+
+test('pages with the former HTML markers are converted, without doubling the blocks', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/One.md', '<!-- navigation -->\n\nold\n\n<!-- /navigation -->\n\nText\n');
+  b.write('_Sprints/S1.md', '# S1\n\n<!-- items -->\n\nold\n\n<!-- /items -->\n');
+  b.update();
+  for (const rel of ['2 To Do/S1/One.md', '_Sprints/S1.md', 'boards.md']) {
+    assert.doesNotMatch(b.read(rel), /<!--|<br>|\nold\n/, rel);
+  }
+  assert.strictEqual(b.read('_Sprints/S1.md').match(/\(items\)/g).length, 1);
+});
+
+test('a folder that does not exist never falls back to a parent board', (t) => {
+  const b = makeBoard(t);
+  t.mock.method(console, 'log', () => {});
+  b.write('1 Backlog/Item.md', 'x\n');
+  b.update();
+  assert.strictEqual(main(['update', b.at('examples/other')]), 1);
+});
+
+test('the Epics page has a roadmap of epics against sprints', (t) => {
+  const b = makeBoard(t);
+  b.write('5 Done/S1/AUTH-One.md', 'x\n');
+  b.write('2 To Do/S2/AUTH-Two.md', 'x\n');
+  b.write('1 Backlog/Loose.md', 'x\n');
+  b.update();
+  const page = b.read('epics.md');
+  assert.match(page, /## Roadmap\n\n\| Epic \| \[S1\]\(\S+\) \| \[S2\]\(\S+\) \| No sprint \|/);
+  assert.match(page, /\[AUTH\]\(_Epics\/AUTH\.md\) \| █ 1\/1 \| ░ 0\/1 \|  \|/);
+  assert.match(page, /\| No epic \|  \|  \| ░ 0\/1 \|/);
+});
+
+test('totals need at least two figures to add up', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/AUTH-One.md', 'x\n');
+  b.update();
+  assert.doesNotMatch(b.read('epics.md'), /Total/, 'one status, one epic: nothing to add up');
+  b.write('5 Done/.gitkeep', '');
+  b.update();
+  assert.match(b.read('epics.md'), /\| Total \| Progress \|/);
+  assert.doesNotMatch(b.read('epics.md'), /\*\*Total\*\*/);
+  assert.match(b.read('status.md'), /\*\*Total\*\*/);
+  b.write('2 To Do/BILL-Two.md', 'x\n');
+  b.update();
+  assert.match(b.read('epics.md'), /\| \*\*Total\*\* \|/);
+});
+
+test('watch stops when its board is moved, without creating another one', { timeout: 15000 }, async (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/One.md', 'x\n');
+  b.update(); // its _Epics, _Status… make it recognised as a board
+  fs.mkdirSync(b.at('_Epics'), { recursive: true });
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'margile.js'), 'watch', b.at('.')]);
+  t.after(() => child.kill());
+  const closed = new Promise((resolve) => child.on('close', resolve));
+  await new Promise((resolve) => child.stdout.on('data', (d) => /1 items/.test(d) && resolve()));
+  const moved = `${b.at('.').replace(/\/$/, '')}-moved`;
+  fs.renameSync(b.at('.'), moved);
+  t.after(() => fs.rmSync(moved, { recursive: true, force: true }));
+  assert.equal(await closed, 1);
+  assert.ok(!fs.existsSync(b.at('.')));
+});
+
+test('former user pages are renamed after their initials', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Item @JD.md', 'x\n');
+  b.write('_Users/Jane Doe.md', '# Jane Doe\n\nInitials: JD\nGit: jane@example.com\n');
+  b.update();
+  b.update();
+  assert.ok(!b.has('_Users/Jane Doe.md'));
+  assert.match(b.read('_Users/JD.md'), /# Jane Doe\n\n## Settings\n\n- Git := jane@example\.com\n/);
+  assert.doesNotMatch(b.read('_Users/JD.md'), /Initials/);
+  assert.match(b.read('1 Backlog/Item @JD.md'), /Assignee: \[JD\]/);
+});
+
+test('the board shows the sprints in progress; each sprint page has its own board', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Later.md', 'x\n');
+  b.write('5 Done/Old/Finished.md', 'x\n');
+  b.write('2 To Do/Now/Next.md', 'x\n');
+  for (let n = 1; n <= 12; n += 1) b.write(`5 Done/Now/Shipped ${n}.md`, 'x\n');
+  b.write('6 Dropped/Now/Never.md', 'x\n');
+  b.update();
+  const board = b.read('boards.md');
+  assert.match(board, /## \[Backlog\]\(\S+\) · 1 item\n/);
+  assert.doesNotMatch(board, /Later|No sprint/);
+  assert.match(board, /## \[Now\][\s\S]*## \[Old\]\(_Sprints\/Old\.md\) · \d+ items? · 100 % · closed/);
+  assert.match(board, /## \[Now\]\(_Sprints\/Now\.md\) · 14 items · 92 %\n\n\| \[To Do\]/);
+  assert.match(board, /\[\+ 2 more\]\(_Status\/5%20Done\.md\)/);
+  const sprint = b.read('_Sprints/Now.md');
+  assert.match(sprint, /\[Shipped 12\]\(\.\.\/5%20Done\/Now\//);
+  assert.match(sprint, /\[Dropped\]\(\S+\) \(1\)[\s\S]*\[Never\]/);
+  assert.doesNotMatch(sprint, /more\]|\[Backlog\]\(\.\.\/_Status/);
+});
+
+test('each epic gets a colour, which its page can change', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.write('2 To Do/S1/BB-Two.md', 'y\n');
+  b.update();
+  assert.match(b.read('_Epics/AA.md'), /# AA\n\n## Settings\n\n- Color := 🔴/);
+  assert.match(b.read('_Epics/BB.md'), /- Color := 🟠/);
+  assert.match(b.read('boards.md'), /🔴 \[One\]/);
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('🔴', '🟣'));
+  b.update();
+  assert.match(b.read('boards.md'), /🟣 \[One\]/);
+  assert.match(b.read('epics.md'), /🟣 \[AA\]/);
+  assert.match(b.read('2 To Do/S1/AA-One.md'), /Epic: 🟣 \[AA\]/);
+  fs.rmSync(b.at('2 To Do/S1/BB-Two.md'));
+  b.update();
+  assert.ok(!b.has('_Epics/BB.md'), 'an unused epic page still goes away');
+});
+
+test('a status move is not reported as an edited text', () => {
+  const header = (status) => [`**Item** · Status: [${status}](../_Status/x.md)`];
+  assert.deepStrictEqual(events({
+    '-': { file: '2 To Do/S1/A-x.md', lines: header('To Do') },
+    '+': { file: '5 Done/S1/A-x.md', lines: header('Done') },
+  }), ['To Do → **Done**']);
+});
+
+test('closed sprints can be reduced to a line, from the settings', (t) => {
+  const b = makeBoard(t);
+  b.write('5 Done/Old/Finished.md', 'x\n');
+  b.write('.vscode/settings.json', '{\n  // "margile.showClosedSprints": true,\n  "margile.showClosedSprints": false,\n}\n');
+  b.update();
+  assert.match(b.read('boards.md'), /Closed sprints: \[Old\]\(_Sprints\/Old\.md\) \(1 done\)/);
+  assert.doesNotMatch(b.read('boards.md'), /## \[Old\]/);
+});
+
+test('a board without a backlog or done type is warned about, without failing', (t) => {
+  const b = makeBoard(t);
+  b.write('Ideas/One.md', 'x\n');
+  assert.strictEqual(b.update(), 0);
+  assert.match(b.read('boards.md'), /To fix[\s\S]*type "backlog"[\s\S]*type "done"/);
+  b.write('_Status/Ideas.md', b.read('_Status/Ideas.md').replace('Type := open', 'Type := backlog'));
+  b.write('Shipped done/Two.md', 'y\n');
+  b.update();
+  assert.doesNotMatch(b.read('boards.md'), /To fix/);
+});
+
+test('summary pages do not repeat the detail pages, only what has no page', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-Grouped.md', 'x\n');
+  b.write('1 Backlog/Alone.md', 'y\n');
+  b.update();
+  for (const [page, none] of [['epics.md', 'No epic'], ['sprints.md', 'No sprint']]) {
+    const text = b.read(page);
+    assert.doesNotMatch(text, /Grouped/, page);
+    assert.match(text, new RegExp(`## ${none}[\\s\\S]*Alone`), page);
+  }
+  assert.doesNotMatch(b.read('status.md'), /Grouped|Alone|## /);
+  assert.doesNotMatch(b.read('users.md'), /Grouped|## /);
+});
+
+test('a detail page shows its family in bold in the menu', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.update();
+  for (const [rel, label] of [['_Sprints/S1.md', 'Sprints'], ['_Epics/AA.md', 'Epics'], ['_Status/2 To Do.md', 'Status']]) {
+    assert.match(b.read(rel), new RegExp(`\\*\\*\\[${label}\\]\\(\\.\\./${label.toLowerCase()}\\.md\\)\\*\\*`), rel);
+    assert.strictEqual(b.read(rel).split('\n')[2].match(/\*\*/g).length, 2, rel);
+  }
+});
+
+test('a detail page shows its file, and its label as title', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.update();
+  assert.match(b.read('_Status/2 To Do.md'), /\*\*Status\*\* · File: 2 To Do\.md · [\s\S]*\n# To Do\n/);
+  assert.match(b.read('_Epics/AA.md'), /\*\*Epic\*\* · [\s\S]*\n# AA\n/);
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# AA\n', '\n# Accounts\n'));
+  b.update();
+  assert.match(b.read('_Epics/AA.md'), /\*\*Epic\*\* · [\s\S]*\n# Accounts\n/);
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# Accounts\n', '\n'));
+  b.update();
+  assert.match(b.read('_Epics/AA.md'), /\n# AA\n/);
+});
+
+test('recommendations say what is left to fill in, and can be hidden', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
+  b.update();
+  const advice = () => b.read('boards.md').split('## 💡 Recommendations')[1] || '';
+  for (const expected of [/name.*\[Bob\]/, /git e-mail.*\[Bob\]/, /label.*\[AA\]/, /goal.*\[S1\]/]) {
+    assert.match(advice(), expected);
+  }
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# AA\n', '\n# Accounts\n'));
+  b.write('_Sprints/S1.md', b.read('_Sprints/S1.md').replace('## Goal\n', '## Goal\n\nShip it\n'));
+  b.write('_Users/Bob.md', b.read('_Users/Bob.md').replace('\n# Bob\n', '\n# Bobby\n'));
+  b.update();
+  assert.doesNotMatch(advice(), /label|goal|name.*Bob/);
+  b.write('.vscode/settings.json', '{ "x": 1,\n  "margile.showRecommendations": false }\n');
+  b.update();
+  assert.strictEqual(advice(), '');
+});
+
+test('settings are only ":=" lines; former ones under the title are converted, notes are left alone', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.write('_Status/2 To Do.md', '# To Do\n\nType: done\n\nType: to be discussed\n\n```\nType := done\n```\n');
+  b.write('_Epics/AA.md', '# Accounts\n\nNotes.\n\nColor: blue, maybe\n');
+  b.update();
+  b.update();
+  const status = b.read('_Status/2 To Do.md');
+  assert.match(status, /# To Do\n\n## Settings\n\n- Type := done\n\nType: to be discussed\n/);
+  assert.match(b.read('_Epics/AA.md'), /- Color := 🔴[\s\S]*Color: blue, maybe/);
+  assert.match(b.read('status.md'), /\| done \| 1 \|/);
+});
+
+test('pages have "Settings" and "Items" sections, written once', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.update();
+  b.update();
+  for (const rel of ['_Epics/AA.md', '_Status/2 To Do.md']) {
+    assert.strictEqual(b.read(rel).match(/^## Settings$/gm).length, 1, rel);
+    assert.match(b.read(rel), /## Settings[\s\S]*## Items\n\n\|/, rel);
+  }
+  assert.doesNotMatch(b.read('_Sprints/S1.md'), /## Settings/);
+  assert.match(b.read('_Sprints/S1.md'), /## Items/);
+});
+
+test('the second line names the file right after what the page is', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
+  b.update();
+  assert.match(b.read('2 To Do/S1/AA-One @Bob.md'), /^\*\*Item\*\* · File: AA-One @Bob\.md · Epic: /m);
+  assert.match(b.read('_Epics/AA.md'), /^\*\*Epic\*\* · File: AA\.md · To Do: 1 · /m);
+});
+
+test('summary tables show the title of a page when it has one', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.update();
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# AA\n', '\n# Accounts\n'));
+  b.write('_Sprints/S1.md', b.read('_Sprints/S1.md').replace('\n# S1\n', '\n# First week\n'));
+  b.update();
+  assert.match(b.read('epics.md'), /\[Accounts\]\(_Epics\/AA\.md\)/);
+  assert.match(b.read('sprints.md'), /\[First week\]\(_Sprints\/S1\.md\)/);
+  assert.match(b.read('status.md'), /\[To Do\]\(_Status\/2%20To%20Do\.md\)/);
+});
