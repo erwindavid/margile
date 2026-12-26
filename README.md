@@ -22,6 +22,9 @@ __Margile__ requires Node.js 18 or later and has no other dependency:
 npm install -g margile
 ```
 
+To try it first without installing, use `npx margile init`, then `npx margile watch`. VS Code needs the installed
+version to start Margile for you.
+
 Then, in your project, create the base folders and the VS Code settings:
 
 ```
