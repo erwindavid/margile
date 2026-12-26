@@ -8,4 +8,6 @@
 
 [//]: # (/navigation)
 
+## Description
+
 Sign in with an e-mail and a password.

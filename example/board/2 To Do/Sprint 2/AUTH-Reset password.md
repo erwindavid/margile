@@ -8,4 +8,16 @@
 
 [//]: # (/navigation)
 
+## Description
+
 Send a link that expires after one hour.
+
+## Q&A
+
+### @JD What if the e-mail is unknown?
+
+An error message would tell anyone which addresses have an account.
+
+### @SR Show the same message.
+
+The page always says that a link was sent if the account exists. No e-mail goes out when it does not.

@@ -8,4 +8,6 @@
 
 [//]: # (/navigation)
 
+## Description
+
 Send a receipt by e-mail once the order is paid.

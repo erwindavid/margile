@@ -8,4 +8,11 @@
 
 [//]: # (/navigation)
 
+## Description
+
 Explain how to list and create orders.
+
+| Method | Path | Use |
+| --- | --- | --- |
+| GET | `/orders` | List the orders |
+| POST | `/orders` | Create an order |
