@@ -4,7 +4,10 @@
 
 For solo developers whose project is outgrowing its `TODO.md`, and for the AI assistants that code with them.
 
-![In VS Code, the file SHOP-Order refund.md is created in a sprint folder and gets a header with links once saved; a click opens the board, which shows its card; the file is then dragged to Done, and its card changes column](example/media/margile-demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/erwindavid/margile/main/example/media/margile-demo-light.webp">
+  <img src="example/media/margile-demo-dark.webp" alt="In VS Code, the file SHOP-Order refund.md is created in a sprint folder and gets a header with links once saved; a click opens the board, which shows its card; the file is then dragged to Done, and its card changes column">
+</picture>
 
 *Create a file, write, save: it is on the board. Drag it to another folder: the board follows.*
 
