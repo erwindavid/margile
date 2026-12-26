@@ -50,7 +50,7 @@ button:focus-visible { outline-offset: -5px; outline-color: var(--on-accent); }
 .note { color: var(--muted); font-size: .95rem; margin: .9rem 0 0; }
 
 .demo { margin-block: 0 clamp(4rem, 9vw, 7rem); }
-.demo img { display: block; width: 100%; height: auto; border-radius: 12px; background: #1a1a1a; }
+.demo img { display: block; width: 100%; height: auto; }
 figcaption { color: var(--muted); margin-top: .9rem; }
 
 main > section:not(.hero) { margin-bottom: clamp(4rem, 9vw, 7rem); }
