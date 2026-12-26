@@ -643,6 +643,17 @@ test('pages have "Settings" and "Items" sections, written once', (t) => {
   assert.match(b.read('_Sprints/S1.md'), /## Items/);
 });
 
+test('an epic page is kept with the notes written below its list, once nothing uses it', (t) => {
+  const b = makeBoard(t);
+  b.write('2 To Do/AA-One.md', 'x\n');
+  b.write('1 Backlog/Two.md', 'y\n');
+  b.update();
+  b.write('_Epics/AA.md', b.read('_Epics/AA.md') + 'My notes\n');
+  fs.rmSync(b.at('2 To Do/AA-One.md'));
+  b.update();
+  assert.match(b.read('_Epics/AA.md'), /\nMy notes\n/);
+});
+
 test('the second line names the file right after what the page is', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
