@@ -14,10 +14,10 @@ Offer a code by app or by text message.
 
 ## Q&A
 
-### @LK Is it required for everyone?
+### LK: Is it required for everyone?
 
 An extra step at sign-in could make some customers give up before they pay.
 
-### @SR No, each customer decides.
+### SR: No, each customer decides.
 
 It is off by default, and can be turned on from the account page.

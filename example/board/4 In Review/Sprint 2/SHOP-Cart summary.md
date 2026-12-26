@@ -14,10 +14,10 @@ Show items, taxes and total before paying.
 
 ## Q&A
 
-### @SR Do we show the shipping cost?
+### SR: Do we show the shipping cost?
 
 We do not know the address yet at this step, so any amount would be a guess.
 
-### @LK No, only a note.
+### LK: No, only a note.
 
 The summary says that shipping is added at the next step, once the address is known.

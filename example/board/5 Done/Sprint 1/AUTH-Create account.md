@@ -20,10 +20,10 @@ Ask only for a name, an e-mail and a password.
 
 ## Q&A
 
-### @JD Do we need a phone number?
+### JD: Do we need a phone number?
 
 The delivery company may ask for one, so we could collect it right away.
 
-### @SR No, an e-mail is enough.
+### SR: No, an e-mail is enough.
 
 We can ask for it at the first delivery. A shorter form is easier to complete.
