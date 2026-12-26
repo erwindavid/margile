@@ -20,7 +20,7 @@ Items: 2 · Epics: 2
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
-| 🟢 [Order receipt](../2%20To%20Do/Sprint%202/SHOP-Order%20receipt.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
 | 🔵 [Reset password](../2%20To%20Do/Sprint%202/AUTH-Reset%20password.md) | [Sign-in](../_Epics/AUTH.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| 🟢 [Order receipt](../2%20To%20Do/Sprint%202/SHOP-Order%20receipt.md) | [Checkout](../_Epics/SHOP.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
 
 [//]: # (/items)

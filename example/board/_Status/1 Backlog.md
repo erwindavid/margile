@@ -20,8 +20,8 @@ Items: 3 · Epics: 3
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
+| 🔵 [Two-factor sign-in](../1%20Backlog/AUTH-Two-factor%20sign-in.md) | [Sign-in](../_Epics/AUTH.md) |  |
 | 🟡 [API guide](../1%20Backlog/DOC-API%20guide.md) | [Documentation](../_Epics/DOC.md) |  |
 | 🟢 [Gift cards](../1%20Backlog/SHOP-Gift%20cards.md) | [Checkout](../_Epics/SHOP.md) |  |
-| 🔵 [Two-factor sign-in](../1%20Backlog/AUTH-Two-factor%20sign-in.md) | [Sign-in](../_Epics/AUTH.md) |  |
 
 [//]: # (/items)

@@ -17,7 +17,7 @@
 
 ## Roadmap
 
-| Epic | [Sprint 1](_Sprints/Sprint%201.md) | [Sprint 2](_Sprints/Sprint%202.md) | No sprint |
+| Epic | [🚀 Sprint 1](_Sprints/Sprint%201.md) | [Sprint 2](_Sprints/Sprint%202.md) | No sprint |
 | --- | --- | --- | --- |
 | 🔵 [Sign-in](_Epics/AUTH.md) | ███ 3/3 | ░ 0/1 | ░ 0/1 |
 | 🟡 [Documentation](_Epics/DOC.md) |  | █ 1/1 | ░ 0/1 |

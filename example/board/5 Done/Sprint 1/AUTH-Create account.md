@@ -4,7 +4,7 @@
 
 🔵 [5 Done](../../_Status/5%20Done.md) / [Sprint 1](../../_Sprints/Sprint%201.md) / [AUTH](../../_Epics/AUTH.md)-Create account.md
 
-Assignee: [SR](../../_Users/SR.md) · Created: 2026-11-23 by [JD](../../_Users/JD.md)
+Assignee: 👽 [SR](../../_Users/SR.md) · Created: 2026-11-23 by [JD](../../_Users/JD.md)
 
 # Create account
 

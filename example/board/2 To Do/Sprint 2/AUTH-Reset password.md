@@ -4,7 +4,7 @@
 
 🔵 [2 To Do](../../_Status/2%20To%20Do.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [AUTH](../../_Epics/AUTH.md)-Reset password.md
 
-Assignee: [SR](../../_Users/SR.md) · Created: 2026-12-07 by [SR](../../_Users/SR.md)
+Assignee: 👽 [SR](../../_Users/SR.md) · Created: 2026-12-07 by [SR](../../_Users/SR.md)
 
 # Reset password
 

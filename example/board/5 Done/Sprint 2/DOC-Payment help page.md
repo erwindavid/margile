@@ -4,7 +4,7 @@
 
 🟡 [5 Done](../../_Status/5%20Done.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [DOC](../../_Epics/DOC.md)-Payment help page.md
 
-Assignee: [SR](../../_Users/SR.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
+Assignee: 👽 [SR](../../_Users/SR.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
 
 # Payment help page
 

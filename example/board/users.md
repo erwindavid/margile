@@ -10,7 +10,16 @@
 
 | User | [Backlog](_Status/1%20Backlog.md) | [To Do](_Status/2%20To%20Do.md) | [In Progress](_Status/3%20In%20Progress.md) | [In Review](_Status/4%20In%20Review.md) | [Done](_Status/5%20Done.md) | [Dropped](_Status/6%20Dropped.md) | Total | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Jane Doe](_Users/JD.md) | 1 | 0 | 1 | 0 | 1 | 0 | 3 | ███░░░░░░░ 33 % |
-| [Lena Koch](_Users/LK.md) | 1 | 1 | 0 | 1 | 0 | 1 | 4 | ██░░░░░░░░ 25 % |
-| [Sam Roe](_Users/SR.md) | 1 | 1 | 0 | 0 | 2 | 0 | 4 | █████░░░░░ 50 % |
+| 🦊 [Jane Doe](_Users/JD.md) | 0 | 0 | 1 | 0 | 1 | 0 | 2 | █████░░░░░ 50 % |
+| 🐝 [Lena Koch](_Users/LK.md) | 0 | 1 | 0 | 1 | 0 | 1 | 3 | ███░░░░░░░ 33 % |
+| 👽 [Sam Roe](_Users/SR.md) | 0 | 1 | 0 | 0 | 2 | 0 | 3 | ██████░░░░ 66 % |
+| Unassigned | 3 | 0 | 0 | 0 | 0 | 0 | 3 | ░░░░░░░░░░ 0 % |
 | **Total** | 3 | 2 | 1 | 1 | 3 | 1 | 11 | ███░░░░░░░ 36 % |
+
+## Unassigned
+
+| Status | Item | Sprint |
+| --- | --- | --- |
+| [Backlog](_Status/1%20Backlog.md) | 🔵 [Two-factor sign-in](1%20Backlog/AUTH-Two-factor%20sign-in.md) |  |
+| [Backlog](_Status/1%20Backlog.md) | 🟡 [API guide](1%20Backlog/DOC-API%20guide.md) |  |
+| [Backlog](_Status/1%20Backlog.md) | 🟢 [Gift cards](1%20Backlog/SHOP-Gift%20cards.md) |  |

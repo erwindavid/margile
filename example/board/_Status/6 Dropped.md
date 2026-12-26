@@ -20,6 +20,6 @@ Items: 1 · Epics: 1
 
 | Item | Epic | Sprint |
 | --- | --- | --- |
-| 🔵 [Login with fax](../6%20Dropped/Sprint%201/AUTH-Login%20with%20fax.md) | [Sign-in](../_Epics/AUTH.md) | [Sprint 1](../_Sprints/Sprint%201.md) |
+| 🔵 [Login with fax](../6%20Dropped/Sprint%201/AUTH-Login%20with%20fax.md) | [Sign-in](../_Epics/AUTH.md) | [🚀 Sprint 1](../_Sprints/Sprint%201.md) |
 
 [//]: # (/items)

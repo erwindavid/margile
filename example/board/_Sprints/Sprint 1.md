@@ -8,7 +8,7 @@ Progress: 100 % · Done: 2 · Dropped: 1
 
 [//]: # (/navigation)
 
-# Sprint 1
+# 🚀 Sprint 1
 
 ## Goal
 
@@ -33,7 +33,7 @@ Goal reached: customers can create an account and sign in.
 
 | [To Do](../_Status/2%20To%20Do.md) (0) | [In Progress](../_Status/3%20In%20Progress.md) (0) | [In Review](../_Status/4%20In%20Review.md) (0) | [Done](../_Status/5%20Done.md) (2) | [Dropped](../_Status/6%20Dropped.md) (1) |
 | --- | --- | --- | --- | --- |
-|  |  |  | 🔵 [Create account](../5%20Done/Sprint%201/AUTH-Create%20account.md) • *[AUTH](../_Epics/AUTH.md) · [@SR](../_Users/SR.md)* | 🔵 [Login with fax](../6%20Dropped/Sprint%201/AUTH-Login%20with%20fax.md) • *[AUTH](../_Epics/AUTH.md) · [@LK](../_Users/LK.md)* |
-|  |  |  | 🔵 [Login page](../5%20Done/Sprint%201/AUTH-Login%20page.md) • *[AUTH](../_Epics/AUTH.md) · [@JD](../_Users/JD.md)* |  |
+|  |  |  | 🔵 [Create account](../5%20Done/Sprint%201/AUTH-Create%20account.md) • [AUTH](../_Epics/AUTH.md) · 👽 [@SR](../_Users/SR.md) | 🔵 [Login with fax](../6%20Dropped/Sprint%201/AUTH-Login%20with%20fax.md) • [AUTH](../_Epics/AUTH.md) · 🐝 [@LK](../_Users/LK.md) |
+|  |  |  | 🔵 [Login page](../5%20Done/Sprint%201/AUTH-Login%20page.md) • [AUTH](../_Epics/AUTH.md) · 🦊 [@JD](../_Users/JD.md) |  |
 
 [//]: # (/items)

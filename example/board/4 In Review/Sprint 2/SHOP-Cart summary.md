@@ -4,7 +4,7 @@
 
 🟢 [4 In Review](../../_Status/4%20In%20Review.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Cart summary.md
 
-Assignee: [LK](../../_Users/LK.md) · Created: 2026-12-07 by [LK](../../_Users/LK.md)
+Assignee: 🐝 [LK](../../_Users/LK.md) · Created: 2026-12-07 by [LK](../../_Users/LK.md)
 
 # Cart summary
 

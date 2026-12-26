@@ -4,7 +4,7 @@
 
 🟢 [3 In Progress](../../_Status/3%20In%20Progress.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Card payment.md
 
-Assignee: [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
+Assignee: 🦊 [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
 
 # Card payment
 
