@@ -36,8 +36,8 @@ h1, h2 { line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
 h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); margin: 0 0 .75rem; }
 p { margin: 0 0 1rem; max-width: 62ch; }
 
-.top { display: flex; justify-content: space-between; align-items: baseline; padding-block: 1.5rem; }
-.name { font-weight: 750; font-size: 1.2rem; color: inherit; text-decoration: none; }
+.top { display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+.name { display: inline-flex; align-items: center; gap: .6rem; font-weight: 750; font-size: 1.6rem; letter-spacing: -.02em; line-height: 1; color: inherit; text-decoration: none; }
 nav { display: flex; gap: 1.5rem; }
 
 .hero { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem); }
