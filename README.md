@@ -63,23 +63,13 @@ board/
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog |
 | assign it | run `margile assign "Login page" @JD`, or name an epic, a sprint or a status |
+| close a sprint | create `_Sprints/Sprint 3.md`, then run `margile move "Sprint 2" "Sprint 3"`: only the open items move. You can also drag them yourself |
 
 Epics, sprints, statuses and users each get their own page, where you can add notes, and all pages are linked.
 Margile also writes a roadmap, progress figures and a history read from git.
 
 This repository contains an example project: open [`example/board/boards.md`](example/board/boards.md) to see
 a board with its epics, sprints, users and items.
-
-## Closing a sprint
-
-Items in a `done` status, such as Done and Dropped, stay in their sprint. You only sort the open ones:
-
-1. Move what you will not carry over to the backlog, or to Dropped: `margile move "Order receipt" Backlog`
-2. Create the page of the next sprint, `board/_Sprints/Sprint 3.md`, and write its goal.
-3. Carry over the rest, each item keeping its status: `margile move "Sprint 2" "Sprint 3"`
-4. Write the review in the page of the sprint you are closing.
-
-A sprint with no open item left is shown as closed.
 
 ## Working with an AI assistant
 
