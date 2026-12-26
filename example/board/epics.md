@@ -10,10 +10,10 @@
 
 | Epic | [Backlog](_Status/1%20Backlog.md) | [To Do](_Status/2%20To%20Do.md) | [In Progress](_Status/3%20In%20Progress.md) | [In Review](_Status/4%20In%20Review.md) | [Done](_Status/5%20Done.md) | [Dropped](_Status/6%20Dropped.md) | Total | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 🔵 [Sign-in](_Epics/AUTH.md) | 1 | 1 | 0 | 0 | 2 | 1 | 5 | ██████░░░░ 60 % |
+| 🔵 [Sign-in](_Epics/AUTH.md) | 1 | 0 | 0 | 1 | 2 | 1 | 5 | ██████░░░░ 60 % |
 | 🟡 [Documentation](_Epics/DOC.md) | 1 | 0 | 0 | 0 | 1 | 0 | 2 | █████░░░░░ 50 % |
 | 🟢 [Checkout](_Epics/SHOP.md) | 1 | 1 | 1 | 1 | 0 | 0 | 4 | ░░░░░░░░░░ 0 % |
-| **Total** | 3 | 2 | 1 | 1 | 3 | 1 | 11 | ███░░░░░░░ 36 % |
+| **Total** | 3 | 1 | 1 | 2 | 3 | 1 | 11 | ███░░░░░░░ 36 % |
 
 ## Roadmap
 

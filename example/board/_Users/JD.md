@@ -2,9 +2,9 @@
 
 [Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | [Epics](../epics.md) | **[Users](../users.md)** | [History](../history.md)
 
-🦊 _Users / JD.md
+👦🏻 _Users / JD.md
 
-Progress: 50 % · In Progress: 1 · Done: 1
+Progress: 33 % · In Review: 2 · Dropped: 1
 
 [//]: # (/navigation)
 
@@ -14,7 +14,7 @@ Progress: 50 % · In Progress: 1 · Done: 1
 
 - Initials := JD
 - Git := jane@example.com
-- Emoji := 🦊
+- Emoji := 👦🏻
 
 [//]: # (items)
 
@@ -22,7 +22,8 @@ Progress: 50 % · In Progress: 1 · Done: 1
 
 | Status | Item | Sprint |
 | --- | --- | --- |
-| [In Progress](../_Status/3%20In%20Progress.md) | 🟢 [Card payment](../3%20In%20Progress/Sprint%202/SHOP-Card%20payment.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
-| [Done](../_Status/5%20Done.md) | 🔵 [Login page](../5%20Done/Sprint%201/AUTH-Login%20page.md) | [🚀 Sprint 1](../_Sprints/Sprint%201.md) |
+| [In Review](../_Status/4%20In%20Review.md) | 🔵 [Reset password](../4%20In%20Review/Sprint%202/AUTH-Reset%20password.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| [In Review](../_Status/4%20In%20Review.md) | 🟢 [Cart summary](../4%20In%20Review/Sprint%202/SHOP-Cart%20summary.md) | [Sprint 2](../_Sprints/Sprint%202.md) |
+| [Dropped](../_Status/6%20Dropped.md) | 🔵 [Login with fax](../6%20Dropped/Sprint%201/AUTH-Login%20with%20fax.md) | [🚀 Sprint 1](../_Sprints/Sprint%201.md) |
 
 [//]: # (/items)

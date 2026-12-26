@@ -4,7 +4,7 @@
 
 🔵 [1 Backlog](../_Status/1%20Backlog.md) / [AUTH](../_Epics/AUTH.md)-Two-factor sign-in.md
 
-Assignee: · Created: 2026-12-08 by [SR](../_Users/SR.md)
+Assignee: · Created: 2026-12-08 by [🤖 AI](../_Users/AI.md)
 
 # Two-factor sign-in
 

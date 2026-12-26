@@ -11,9 +11,9 @@
 | Status | Type | Items |
 | --- | --- | --- |
 | [Backlog](_Status/1%20Backlog.md) | backlog | 3 |
-| [To Do](_Status/2%20To%20Do.md) | open | 2 |
+| [To Do](_Status/2%20To%20Do.md) | open | 1 |
 | [In Progress](_Status/3%20In%20Progress.md) | open | 1 |
-| [In Review](_Status/4%20In%20Review.md) | open | 1 |
+| [In Review](_Status/4%20In%20Review.md) | open | 2 |
 | [Done](_Status/5%20Done.md) | done | 3 |
 | [Dropped](_Status/6%20Dropped.md) | done | 1 |
 | **Total** |  | 11 |

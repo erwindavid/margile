@@ -4,7 +4,7 @@
 
 🟢 [3 In Progress](../../_Status/3%20In%20Progress.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Card payment.md
 
-Assignee: 🦊 [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 JD](../../_Users/JD.md)
 
 # Card payment
 
@@ -12,19 +12,24 @@ Assignee: 🦊 [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Us
 
 ## Description
 
-Accept credit and debit cards.
+Accept credit and debit cards. The answers for customers are in the
+[payment help page](../../5%20Done/Sprint%202/DOC-Payment%20help%20page.md).
+
+- [x] Show the form of the payment provider
+- [x] Mark the order as paid
+- [ ] Explain why a card is refused
 
 ## Q&A
 
-### LK: Do we store card numbers?
+### AI: Do we store card numbers?
 
-Customers will ask, and I would like to give them a clear answer on the help page.
+It would make the next order faster, but we would have to protect them.
 
 ### JD: No, never.
 
 The payment provider keeps them. We only receive a reference to the payment and the last four digits.
 
-### SR: What happens when a card is refused?
+### AI: What happens when a card is refused?
 
 The customer should not have to fill the cart again.
 
