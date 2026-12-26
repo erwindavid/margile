@@ -2,7 +2,7 @@
 
 [//]: # (navigation)
 
-[Boards](boards.md) | [Epics](epics.md) | [Sprints](sprints.md) | [Status](status.md) | [Users](users.md) | **History**
+[Boards](boards.md) | [Status](status.md) | [Sprints](sprints.md) | [Epics](epics.md) | [Users](users.md) | **History**
 
 [//]: # (/navigation)
 

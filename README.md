@@ -121,7 +121,7 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
 - **Move files, not whole folders**, and save an item before you move it.
 - **Statuses are yours**: add, rename or delete the folders, and number them to order them. The page of each
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.
-- **Epics have a color**: change the emoji in their page, in `_Epics/`.
+- **Epics have a color**: change the emoji after `Color :=` in their page, in `_Epics/`.
 
 ## License
 
