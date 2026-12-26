@@ -3,7 +3,7 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
-## Unreleased
+## 0.6.0 (2026-12-26)
 
 - New command `margile example`: it creates a folder with an example board, to try Margile without touching your project.
 - An empty page created in `_Sprints/` also gives the sprint a folder in To Do, ready for its items.
