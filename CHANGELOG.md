@@ -3,6 +3,11 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## Unreleased
+
+- When a column of the board has more than 10 cards, `+ 5 more` opens the page of the sprint, which shows them all,
+  instead of the page of the status, which mixes the sprints.
+
 ## 0.5.0 (2026-12-26)
 
 - A new item belongs to nobody until you assign it, instead of its creator. Items you already have keep their users.

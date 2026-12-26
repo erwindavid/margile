@@ -651,11 +651,19 @@ test('the board shows the sprints in progress; each sprint page has its own boar
   assert.doesNotMatch(board, /Later|No sprint/);
   assert.match(board, /## \[Now\][\s\S]*## \[Old\]\(_Sprints\/Old\.md\) · \d+ items? · 100 % · closed/);
   assert.match(board, /## \[Now\]\(_Sprints\/Now\.md\) · 14 items · 92 %\n\n\| \[To Do\]/);
-  assert.match(board, /\[\+ 2 more\]\(_Status\/5%20Done\.md\)/);
+  assert.match(board, /\[\+ 2 more\]\(_Sprints\/Now\.md\)/);
   const sprint = b.read('_Sprints/Now.md');
   assert.match(sprint, /\[Shipped 12\]\(\.\.\/5%20Done\/Now\//);
   assert.match(sprint, /\[Dropped\]\(\S+\) \(1\)[\s\S]*\[Never\]/);
   assert.doesNotMatch(sprint, /more\]|\[Backlog\]\(\.\.\/_Status/);
+});
+
+test('without a sprint, the cards beyond the limit are on the page of the status', (t) => {
+  const b = makeBoard(t);
+  for (let n = 1; n <= 11; n += 1) b.write(`2 To Do/Task ${n}.md`, 'x\n');
+  b.update();
+  assert.match(b.read('boards.md'), /## No sprint · 11 items[\s\S]*\[\+ 1 more\]\(_Status\/2%20To%20Do\.md\)/);
+  assert.match(b.read('_Status/2 To Do.md'), /\[Task 11\]/);
 });
 
 test('each epic gets a colour, which its page can change', (t) => {

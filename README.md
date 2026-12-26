@@ -131,6 +131,8 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.
 - **Everything is listed in the order of the explorer**, by file name. Only the board shows the latest sprint first:
   give sprints a number, such as `Sprint 3`, or the year and week, such as `2026S02`.
+- **The board shows up to 10 cards per column in each sprint**, to stay short. Below them, a link such as
+  `+ 5 more` opens the page of the sprint, which shows them all. The figures always count every item.
 - **To rename a sprint or an epic, change the `#` title of its page**, in `_Sprints/` or `_Epics/`. Keep the file
   name: it links the page to its items.
 - **Epics have a color**: change the emoji after `Color :=` in their page, in `_Epics/`.
