@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/erwindavid/margile/main/site/logo-light.svg">
+  <img src="site/logo-dark.svg" width="96" height="96" alt="">
+</picture>
+
 # Margile
 
 **Agile boards made of Markdown files. Move a file, move the work.**
@@ -9,7 +14,7 @@ For solo developers whose project is outgrowing its `TODO.md`, and for the AI as
   <img src="example/media/margile-demo-dark.webp" alt="In VS Code, the file SHOP-Order refund.md is created in a sprint folder and gets a header with links once saved; a click opens the board, which shows its card; the file is then dragged to Done, and its card changes column">
 </picture>
 
-*Create a file, write, save: it is on the board. Drag it to another folder: the board follows.*
+*With `margile watch` running: create a file, write, save, and it is on the board. Drag it to another folder: the board follows.*
 
 Each item is a Markdown file, and each status is a folder. You work in the VS Code explorer, and __Margile__ writes the boards, the summaries and the links between pages.
 
@@ -25,8 +30,8 @@ __Margile__ requires Node.js 18 or later and has no other dependency:
 npm install -g margile
 ```
 
-To try it first without installing, use `npx margile init`, then `npx margile watch`. VS Code needs the installed
-version to start Margile for you.
+To try it first without installing, run `npx margile example`: it creates a `margile-example` folder with a board
+to play with. Delete the folder when you are done.
 
 Then, in your project, create the base folders and the VS Code settings:
 
@@ -65,6 +70,7 @@ board/
 |---|---|
 | create an item | create a file, such as `An idea.md` |
 | attach it to an epic | start its name with the epic in uppercase: `AUTH-Login page.md` |
+| start a sprint | create an empty `_Sprints/Sprint 3.md`: Margile fills it in and creates `2 To Do/Sprint 3` |
 | plan it in a sprint | drag it into a folder under a status, such as `2 To Do/Sprint 2` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog |
@@ -84,6 +90,8 @@ Your board is just files, so any assistant that can edit your project can use it
 no API key. It reads the board to see where things stand, writes new items, and moves them as the work
 progresses. You see it all on the same board.
 
+You can assign items to it too: give it a page, such as `_Users/AI.md`, and an emoji such as 🤖.
+
 Add this to your `CLAUDE.md` or `AGENTS.md`:
 
 ```
@@ -102,6 +110,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | Command | Effect |
 |---|---|
 | `margile init [folder]` | creates an empty board, without overwriting any file |
+| `margile example [folder]` | creates a `margile-example` folder, or the one you name, with an example board to try |
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md`; `@nobody` removes them |
@@ -126,6 +135,8 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
   public, use the `noreply` address of your git host.
 - **Titles are unique**, even across epics: `AUTH-Login page` and `SHOP-Login page` conflict.
 - **Any uppercase first word is an epic**: `API design` belongs to the epic `API`.
+- **Empty sprint folders tidy themselves up** when an item moves. The one in To Do stays until the sprint is over,
+  and the status folders always stay.
 - **Move files, not whole folders**, and save an item before you move it.
 - **Statuses are yours**: add, rename or delete the folders, and number them to order them. The page of each
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.

@@ -5,6 +5,11 @@ then restart `margile watch`.
 
 ## Unreleased
 
+- New command `margile example`: it creates a folder with an example board, to try Margile without touching your project.
+- An empty page created in `_Sprints/` also gives the sprint a folder in To Do, ready for its items.
+- When an item moves, the empty folders of its sprint are removed. The one in To Do stays until the sprint is over.
+- The emoji of a user is also shown after `Created: … by` in the header of the items.
+- The example shows a solo developer and their AI assistant, instead of a team of three.
 - When a column of the board has more than 10 cards, `+ 5 more` opens the page of the sprint, which shows them all,
   instead of the page of the status, which mixes the sprints.
 

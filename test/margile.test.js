@@ -891,3 +891,111 @@ test('summary tables show the title of a page when it has one', (t) => {
   assert.match(b.read('sprints.md'), /\[First week\]\(_Sprints\/S1\.md\)/);
   assert.match(b.read('status.md'), /\[To Do\]\(_Status\/2%20To%20Do\.md\)/);
 });
+
+test('the example is created in a folder of its own, ready to use', (t) => {
+  const b = makeBoard(t);
+  const output = [];
+  t.mock.method(console, 'log', (line) => output.push(line));
+  assert.strictEqual(main(['example', b.at('try')]), 0);
+  // nothing to repair in what is published
+  assert.match(output.join('\n'), /11 items, 0 moved, 0 rewritten, 0 errors[\s\S]*margile watch/);
+  assert.match(b.read('try/board/boards.md'), /Card payment\]\(\S+\) • \[SHOP\]\(\S+\) · 🤖 \[@AI\]/);
+  assert.doesNotMatch(b.read('try/board/boards.md'), /To fix|Recommendations/);
+  assert.match(b.read('try/board/history.md'), /No history yet/);
+  assert.match(b.read('try/board/5 Done/Sprint 1/AUTH-Login page.md'), /Created: 2026-11-23 by \[\S+ JD\]/);
+  assert.deepStrictEqual(fs.readdirSync(b.at('try/board/_Users')).sort(), ['AI.md', 'JD.md']);
+  assert.ok(b.has('try/.vscode/tasks.json'));
+  // a second run keeps what was changed
+  b.write('try/board/1 Backlog/Mine.md', 'x\n');
+  assert.strictEqual(main(['example', b.at('try')]), 1);
+  assert.ok(b.has('try/board/1 Backlog/Mine.md'));
+});
+
+test('a new sprint page comes with a folder to plan in, created once', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/Idea.md', 'x\n');
+  fs.mkdirSync(b.at('2 To Do'));
+  fs.mkdirSync(b.at('3 In Progress/Sprint 4'), { recursive: true });
+  b.write('_Sprints/Sprint 3.md', '');
+  b.write('_Sprints/Sprint 4.md', '');
+  b.update();
+  assert.ok(b.has('2 To Do/Sprint 3'));
+  assert.ok(!b.has('2 To Do/Sprint 4')); // it has a folder already
+  fs.rmdirSync(b.at('2 To Do/Sprint 3'));
+  b.update();
+  assert.ok(!b.has('2 To Do/Sprint 3'));
+  assert.ok(b.has('_Sprints/Sprint 3.md'));
+});
+
+test('the empty folders of a sprint go when its items move, except the one to plan in', (t) => {
+  const b = makeBoard(t);
+  for (const s of ['1 Backlog', '3 In Progress', '4 In Review', '5 Done']) fs.mkdirSync(b.at(s));
+  b.write('2 To Do/Now/One.md', 'x\n');
+  b.write('2 To Do/Now/Two.md', 'x\n');
+  for (const s of ['3 In Progress/Next', '4 In Review/Now']) fs.mkdirSync(b.at(s));
+  b.update();
+  assert.ok(b.has('4 In Review/Now')); // nothing moved: just created, maybe
+  b.move('2 To Do/Now/One.md', '3 In Progress');
+  assert.ok(b.has('3 In Progress/Now/One.md'));
+  assert.ok(!b.has('4 In Review/Now'));
+  b.move('2 To Do/Now/Two.md', '5 Done');
+  assert.ok(b.has('2 To Do/Now')); // the sprint goes on
+  b.write('3 In Progress/Now/.DS_Store', '');
+  b.move('3 In Progress/Now/One.md', '5 Done');
+  assert.ok(!b.has('3 In Progress/Now'));
+  assert.ok(!b.has('2 To Do/Now')); // the sprint is over
+  assert.ok(b.has('3 In Progress')); // a status is never removed
+  assert.ok(b.has('3 In Progress/Next')); // nor the folder of a sprint without items
+  // a folder that holds anything else stays
+  b.write('5 Done/Now/notes.txt', 'x');
+  b.move('5 Done/Now/One.md', '3 In Progress');
+  b.move('5 Done/Now/Two.md', '3 In Progress');
+  assert.ok(b.has('5 Done/Now/notes.txt'));
+});
+
+test('a sprint whose last item is unplanned keeps its page and folder', (t) => {
+  const b = makeBoard(t);
+  fs.mkdirSync(b.at('1 Backlog'));
+  b.write('2 To Do/Now/One.md', 'x\n');
+  b.update();
+  b.move('2 To Do/Now/One.md', '1 Backlog');
+  b.update();
+  assert.ok(b.has('2 To Do/Now'));
+  assert.ok(b.has('_Sprints/Now.md'));
+});
+
+test('a status folder is never removed, even empty and without a .gitkeep', (t) => {
+  const b = makeBoard(t);
+  const statuses = ['1 Backlog', '2 To Do', '3 In Progress', '4 In Review', '5 Done', '6 Dropped'];
+  for (const s of statuses) fs.mkdirSync(b.at(s));
+  b.write('1 Backlog/One.md', 'x\n');
+  b.update();
+  let from = '1 Backlog/One.md';
+  for (const folder of ['2 To Do/Now', '3 In Progress', '4 In Review', '6 Dropped', '5 Done']) {
+    b.move(from, folder);
+    from = `${folder.split('/')[0]}/Now/One.md`;
+    assert.ok(b.has(from));
+    assert.deepStrictEqual(statuses.filter((s) => !b.has(s)), []);
+  }
+  // all of them are really empty, but the last
+  for (const s of statuses.filter((name) => name !== '5 Done')) assert.deepStrictEqual(fs.readdirSync(b.at(s)), []);
+});
+
+test('the creator is shown with their emoji, and found again when their code changes', (t) => {
+  const b = makeBoard(t);
+  b.write('_Users/JD.md', '# Jane Doe\n\n## Settings\n\n- Initials := JD\n- Git :=\n- Emoji := 👦🏻\n');
+  b.write('1 Backlog/One.md', '[//]: # (navigation)\n\nCreated: 2026-01-01 by JD\n\n[//]: # (/navigation)\n\nx\n');
+  b.update();
+  assert.match(b.read('1 Backlog/One.md'), /\nAssignee: · Created: 2026-01-01 by \[👦🏻 JD\]\(\.\.\/_Users\/JD\.md\)\n/);
+  const before = b.read('1 Backlog/One.md');
+  b.update();
+  assert.strictEqual(b.read('1 Backlog/One.md'), before);
+  fs.renameSync(b.at('_Users/JD.md'), b.at('_Users/JANE.md'));
+  b.update();
+  assert.match(b.read('1 Backlog/One.md'), /by \[👦🏻 JANE\]\(\.\.\/_Users\/JANE\.md\)\n/);
+  assert.deepStrictEqual(fs.readdirSync(b.at('_Users')), ['JANE.md']);
+  // a page that is gone is created again under the code alone
+  fs.unlinkSync(b.at('_Users/JANE.md'));
+  b.update();
+  assert.deepStrictEqual(fs.readdirSync(b.at('_Users')), ['JANE.md']);
+});

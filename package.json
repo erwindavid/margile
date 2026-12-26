@@ -8,7 +8,9 @@
   "files": [
     "bin",
     "lib",
-    "templates"
+    "templates",
+    "example/board",
+    "!example/board/history.md"
   ],
   "engines": {
     "node": ">=18"
