@@ -14,6 +14,17 @@ Customers can create an account.
 
 ## Review
 
+Goal reached: customers can create an account and sign in.
+
+| Status | Items |
+| --- | --- |
+| Done | Create account, Login page |
+| Dropped | Login with fax: nobody asked for it |
+
+- **Went well**: asking for only three fields kept the form short.
+- **To improve**: check that an idea is needed before planning it in a sprint.
+- **Next**: let customers pay for an order, and reset a lost password.
+
 [//]: # (items)
 
 ## Items

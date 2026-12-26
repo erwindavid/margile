@@ -8,6 +8,10 @@
 
 # Sign-in
 
+## Description
+
+Everything a customer needs to create an account, sign in and get back in after losing a password. It should take less than a minute, on a phone as well as on a computer.
+
 ## Settings
 
 - Color := 🔵

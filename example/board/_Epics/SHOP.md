@@ -8,6 +8,10 @@
 
 # Checkout
 
+## Description
+
+From the cart to the receipt: show the total, take the payment and confirm the order. A customer should never pay twice, or lose a cart because a payment failed.
+
 ## Settings
 
 - Color := 🟢

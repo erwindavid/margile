@@ -67,6 +67,20 @@ board/
 Epics, sprints, statuses and users each get their own page, where you can add notes, and all pages are linked.
 Margile also writes a roadmap, progress figures and a history read from git.
 
+This repository contains an example project: open [`example/board/boards.md`](example/board/boards.md) to see
+a board with its epics, sprints, users and items.
+
+## Closing a sprint
+
+Items in a `done` status, such as Done and Dropped, stay in their sprint. You only sort the open ones:
+
+1. Move what you will not carry over to the backlog, or to Dropped: `margile move "Order receipt" Backlog`
+2. Create the page of the next sprint, `board/_Sprints/Sprint 3.md`, and write its goal.
+3. Carry over the rest, each item keeping its status: `margile move "Sprint 2" "Sprint 3"`
+4. Write the review in the page of the sprint you are closing.
+
+A sprint with no open item left is shown as closed.
+
 ## Working with an AI assistant
 
 Your board is just files, so any assistant that can edit your project can use it: no plugin, no connector,
@@ -95,13 +109,13 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md` |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
-Name an epic, a sprint or a status to take all its items at once. The items already done stay as they are
-when you name an epic or a sprint:
+Name an epic, a sprint or a status to take all its items at once. When you name an epic or a sprint, the items
+in Done or Dropped are skipped, and the terminal lists them. To take one anyway, name the item itself:
 
 ```
 margile assign AUTH @JD
 margile move "Login page" "In Progress"
-margile move "Sprint 1" "Sprint 2"          # carry over what is not done
+margile move "Sprint 1" "Sprint 2"          # carry over the open items; Sprint 2 must exist
 margile move AUTH "To Do/Sprint 3"          # create the sprint if needed
 ```
 

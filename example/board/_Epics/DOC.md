@@ -8,6 +8,10 @@
 
 # Documentation
 
+## Description
+
+Help pages for customers, and a guide for developers who connect their own tools to the shop. Each page answers one question, in plain words.
+
 ## Settings
 
 - Color := 🟡

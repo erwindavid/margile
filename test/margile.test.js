@@ -330,6 +330,7 @@ test('assign takes an epic, a sprint or a status for all its items', (t) => {
   const assign = (...args) => main(['assign', ...args]);
   assert.strictEqual(assign('auth', '@JD'), 0);
   assert.strictEqual(of('JD'), 'One,Two', 'the finished item keeps its user');
+  assert.ok(said.includes('Old: skipped, already in Done'));
   assert.strictEqual(assign('Sign-in', '@SR'), 0);
   assert.strictEqual(of('SR'), 'One,Two', 'by the title of the epic');
   assert.strictEqual(assign('S1', '@JD'), 0);
@@ -347,6 +348,9 @@ test('assign takes an epic, a sprint or a status for all its items', (t) => {
   b.write('3 Open/S1/Backlog.md', 'x\n');
   assert.strictEqual(assign('Backlog', '@JD'), 0);
   assert.strictEqual(of('SR'), 'Loose,One,Three', 'the title of an item comes first');
+  said.length = 0;
+  assert.strictEqual(assign('AUTH', 'S1', 'Old', '@JD'), 0);
+  assert.ok(!said.some((l) => /skipped/.test(l)), 'an item named itself is not skipped');
   b.write('2 To Do/auth/Other.md', 'x\n');
   assert.strictEqual(assign('AUTH', '@JD'), 1);
   assert.match(said.at(-1), /several things: epic AUTH, sprint auth/);
@@ -366,7 +370,7 @@ test('move takes items or groups to a status, a sprint or both', (t) => {
   const where = () => fs.readdirSync('.', { recursive: true }).filter((f) => /^\d.*\.md$/.test(f)).sort();
   const start = where();
   for (const [args, why] of [
-    [['Two', 'Sprnit'], /no status or sprint is named "Sprnit"\. To create a sprint, write "To Do\/Sprnit"/],
+    [['Two', 'Sprnit'], /no status or sprint is named "Sprnit"\. To create a sprint, add the page "_Sprints\/Sprnit\.md", or write "To Do\/Sprnit"/],
     [['Two', 'Missing', 'Done'], /no item, epic, sprint or status is named "Missing"/],
     [['Two', 'AUTH'], /no status or sprint is named "AUTH"/],
     [['Two', 'Nope/S1'], /no status is named "Nope"/],
@@ -386,6 +390,7 @@ test('move takes items or groups to a status, a sprint or both', (t) => {
   assert.strictEqual(move('S1', 'S2'), 0);
   assert.ok(b.has('3 In Progress/S2/AUTH-Two.md') && b.has('3 In Progress/S2/SHOP-Three.md'), 'a sprint keeps the status');
   assert.ok(b.has('5 Done/S1/AUTH-Old.md'), 'what is done stays');
+  assert.ok(said.includes('Old: skipped, already in Done'), 'and is listed');
   assert.strictEqual(move('One', 'S2'), 0);
   assert.ok(b.has('2 To Do/S2/AUTH-One.md'), 'a planned item leaves the backlog');
   assert.strictEqual(move('AUTH', 'Four', 'To Do/S3'), 0);
