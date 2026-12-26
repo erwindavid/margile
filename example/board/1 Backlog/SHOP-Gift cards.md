@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | [Sprints](../sprints.md) | [Status](../status.md) | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | [Epics](../epics.md) | [Users](../users.md) | [History](../history.md)
 
-**Item** · File: SHOP-Gift cards.md · Epic: 🟢 [SHOP](../_Epics/SHOP.md) · Status: [Backlog](../_Status/1%20Backlog.md) · Assignee: [LK](../_Users/LK.md) · Created: 2026-12-09 by [LK](../_Users/LK.md)
+🟢 [1 Backlog](../_Status/1%20Backlog.md) / [SHOP](../_Epics/SHOP.md)-Gift cards.md
+
+Assignee: [LK](../_Users/LK.md) · Created: 2026-12-09 by [LK](../_Users/LK.md)
 
 # Gift cards
 

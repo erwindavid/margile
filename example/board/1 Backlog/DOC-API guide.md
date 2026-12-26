@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | [Sprints](../sprints.md) | [Status](../status.md) | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | [Epics](../epics.md) | [Users](../users.md) | [History](../history.md)
 
-**Item** · File: DOC-API guide.md · Epic: 🟡 [DOC](../_Epics/DOC.md) · Status: [Backlog](../_Status/1%20Backlog.md) · Assignee: [JD](../_Users/JD.md) · Created: 2026-12-09 by [JD](../_Users/JD.md)
+🟡 [1 Backlog](../_Status/1%20Backlog.md) / [DOC](../_Epics/DOC.md)-API guide.md
+
+Assignee: [JD](../_Users/JD.md) · Created: 2026-12-09 by [JD](../_Users/JD.md)
 
 # API guide
 

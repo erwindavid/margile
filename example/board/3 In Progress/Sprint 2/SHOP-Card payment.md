@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../../boards.md) | [Epics](../../epics.md) | [Sprints](../../sprints.md) | [Status](../../status.md) | [Users](../../users.md) | [History](../../history.md)
+[Boards](../../boards.md) | [Status](../../status.md) | [Sprints](../../sprints.md) | [Epics](../../epics.md) | [Users](../../users.md) | [History](../../history.md)
 
-**Item** · File: SHOP-Card payment.md · Epic: 🟢 [SHOP](../../_Epics/SHOP.md) · Sprint: [Sprint 2](../../_Sprints/Sprint%202.md) · Status: [In Progress](../../_Status/3%20In%20Progress.md) · Assignee: [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
+🟢 [3 In Progress](../../_Status/3%20In%20Progress.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Card payment.md
+
+Assignee: [JD](../../_Users/JD.md) · Created: 2026-12-07 by [JD](../../_Users/JD.md)
 
 # Card payment
 

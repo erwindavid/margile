@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | [Sprints](../sprints.md) | **[Status](../status.md)** | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | **[Status](../status.md)** | [Sprints](../sprints.md) | [Epics](../epics.md) | [Users](../users.md) | [History](../history.md)
 
-**Status** · File: 4 In Review.md · Items: 1 · Epics: 1
+_Status / 4 In Review.md
+
+Items: 1 · Epics: 1
 
 [//]: # (/navigation)
 

@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../../boards.md) | [Epics](../../epics.md) | [Sprints](../../sprints.md) | [Status](../../status.md) | [Users](../../users.md) | [History](../../history.md)
+[Boards](../../boards.md) | [Status](../../status.md) | [Sprints](../../sprints.md) | [Epics](../../epics.md) | [Users](../../users.md) | [History](../../history.md)
 
-**Item** · File: AUTH-Reset password.md · Epic: 🔵 [AUTH](../../_Epics/AUTH.md) · Sprint: [Sprint 2](../../_Sprints/Sprint%202.md) · Status: [To Do](../../_Status/2%20To%20Do.md) · Assignee: [SR](../../_Users/SR.md) · Created: 2026-12-07 by [SR](../../_Users/SR.md)
+🔵 [2 To Do](../../_Status/2%20To%20Do.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [AUTH](../../_Epics/AUTH.md)-Reset password.md
+
+Assignee: [SR](../../_Users/SR.md) · Created: 2026-12-07 by [SR](../../_Users/SR.md)
 
 # Reset password
 

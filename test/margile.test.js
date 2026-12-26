@@ -45,7 +45,7 @@ test('any file name is an item; prefixes and folders create pages', (t) => {
   assert.match(b.read('epics.md'), /No epic/);
   assert.match(b.read('status.md'), /\| \[Backlog\]\(_Status\/1%20Backlog\.md\) \| backlog \| 2 \|/);
   assert.match(b.read('1 Backlog/AUTH-Login page.md'),
-    /\[Status\]\(\.\.\/status\.md\) \| \[Sprints\]\S+ \| \[Epics\].*\n\n\S+ \[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\)\/\[AUTH\]\S+-Login page\.md\n\nAssignee: /);
+    /\[Status\]\(\.\.\/status\.md\) \| \[Sprints\]\S+ \| \[Epics\].*\n\n\S+ \[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \/ \[AUTH\]\S+-Login page\.md\n\nAssignee: /);
 });
 
 test('file content is never read as data, and front matter is kept', (t) => {
@@ -151,7 +151,7 @@ test('statuses and sprints are whatever folders exist', (t) => {
   fs.renameSync(b.at('B Doing'), b.at('B Now'));
   b.update();
   assert.ok(b.has('_Sprints/S2.md') && !b.has('_Sprints/S1.md') && !b.has('B Doing'));
-  assert.match(b.read('A Ideas/S2/One.md'), /\/\[S2\]\(\.\.\/\.\.\/_Sprints\/S2\.md\)\/One\.md/);
+  assert.match(b.read('A Ideas/S2/One.md'), / \/ \[S2\]\(\.\.\/\.\.\/_Sprints\/S2\.md\) \/ One\.md/);
   b.write('_Sprints/S2.md', b.read('_Sprints/S2.md') + 'My goal\n');
   fs.rmSync(b.at('A Ideas/S2'), { recursive: true });
   b.update();
@@ -164,9 +164,9 @@ test('epic and sprint pages show figures and list their items below the notes', 
   b.write('5 Done/S1/AUTH-Two.md', 'y\n');
   b.update();
   const epic = b.read('_Epics/AUTH.md');
-  assert.match(epic, /\n\n🔴 _Epics\/AUTH\.md\n\nProgress: 50 % · Backlog: 1 · Done: 1\n\n/);
+  assert.match(epic, /\n\n🔴 _Epics \/ AUTH\.md\n\nProgress: 50 % · Backlog: 1 · Done: 1\n\n/);
   assert.match(epic, /\| \[Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \| 🔴 \[One\]\(\.\.\/1%20Backlog\/AUTH-One\.md\)/);
-  assert.match(b.read('_Sprints/S1.md'), /\n\n_Sprints\/S1\.md\n\nProgress: 100 % · Done: 1\n\n/);
+  assert.match(b.read('_Sprints/S1.md'), /\n\n_Sprints \/ S1\.md\n\nProgress: 100 % · Done: 1\n\n/);
   b.write('_Epics/AUTH.md', epic + 'Written after the list\n');
   b.update();
   const after = b.read('_Epics/AUTH.md');
@@ -186,7 +186,7 @@ test('the type written in a status page drives the board and follows a rename', 
   }
   b.update();
   assert.match(b.read('_Sprints/S1.md'), /Progress: 66 %/);
-  assert.match(b.read('_Status/Shipped.md'), /\n\n_Status\/Shipped\.md\n\nItems: 1 · Epics: 0\n[\s\S]*Type := done[\s\S]*\[Two\]/);
+  assert.match(b.read('_Status/Shipped.md'), /\n\n_Status \/ Shipped\.md\n\nItems: 1 · Epics: 0\n[\s\S]*Type := done[\s\S]*\[Two\]/);
   b.move('Shipped/S1/Two.md', 'Ideas');
   assert.ok(b.has('Ideas/Two.md'), 'a backlog status removes the sprint');
 
@@ -539,7 +539,7 @@ test('a status move is not reported as an edited text', () => {
     '-': { file: '2 To Do/S1/A-x.md', lines: header('To Do') },
     '+': { file: '5 Done/S1/A-x.md', lines: header('Done') },
   }), ['To Do → **Done**']);
-  const place = (status) => [`🔴 [${status}](../../_Status/x.md)/[S1](../../_Sprints/S1.md)/[A](../../_Epics/A.md)-x.md`];
+  const place = (status) => [`🔴 [${status}](../../_Status/x.md) / [S1](../../_Sprints/S1.md) / [A](../../_Epics/A.md)-x.md`];
   assert.deepStrictEqual(events({
     '-': { file: '2 To Do/S1/A-x.md', lines: header('To Do') },
     '+': { file: '5 Done/S1/A-x.md', lines: place('5 Done') },
@@ -598,11 +598,11 @@ test('a detail page shows its file, and its label as title', (t) => {
   const b = makeBoard(t);
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.update();
-  assert.match(b.read('_Status/2 To Do.md'), /\n\n_Status\/2 To Do\.md\n\n[\s\S]*\n# To Do\n/);
-  assert.match(b.read('_Epics/AA.md'), /_Epics\/AA\.md\n[\s\S]*\n# AA\n/);
+  assert.match(b.read('_Status/2 To Do.md'), /\n\n_Status \/ 2 To Do\.md\n\n[\s\S]*\n# To Do\n/);
+  assert.match(b.read('_Epics/AA.md'), /_Epics \/ AA\.md\n[\s\S]*\n# AA\n/);
   b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# AA\n', '\n# Accounts\n'));
   b.update();
-  assert.match(b.read('_Epics/AA.md'), /_Epics\/AA\.md\n[\s\S]*\n# Accounts\n/);
+  assert.match(b.read('_Epics/AA.md'), /_Epics \/ AA\.md\n[\s\S]*\n# Accounts\n/);
   b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# Accounts\n', '\n'));
   b.update();
   assert.match(b.read('_Epics/AA.md'), /\n# AA\n/);
@@ -669,15 +669,15 @@ test('the second line is the path of the file, the third what is known about it'
   b.write('1 Backlog/Plain.md', 'y\n');
   b.update();
   const plain = b.read('2 To Do/S1/AA-One.md').replace(/\]\([^)]*\)|\[(?!\/\/)/g, '');
-  assert.match(plain, /^🔴 2 To Do\/S1\/AA-One\.md\n\nAssignee: Bob · Created: \d{4}-\d\d-\d\d by \S+\n\n# One$/m);
-  assert.match(b.read('1 Backlog/Plain.md'), /^\[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\)\/Plain\.md$/m);
-  assert.match(b.read('_Epics/AA.md'), /^🔴 _Epics\/AA\.md\n\nProgress: — · To Do: 1$/m);
-  assert.match(b.read('_Users/Bob.md'), /^_Users\/Bob\.md\n\nProgress: — · To Do: 1$/m);
+  assert.match(plain, /^🔴 2 To Do \/ S1 \/ AA-One\.md\n\nAssignee: Bob · Created: \d{4}-\d\d-\d\d by \S+\n\n# One$/m);
+  assert.match(b.read('1 Backlog/Plain.md'), /^\[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \/ Plain\.md$/m);
+  assert.match(b.read('_Epics/AA.md'), /^🔴 _Epics \/ AA\.md\n\nProgress: — · To Do: 1$/m);
+  assert.match(b.read('_Users/Bob.md'), /^_Users \/ Bob\.md\n\nProgress: — · To Do: 1$/m);
   fs.rmSync(b.at('2 To Do/S1/AA-One.md'));
   b.write('_Epics/AA.md', b.read('_Epics/AA.md') + 'My notes\n');
   b.update();
-  assert.match(b.read('_Epics/AA.md'), /^🔴 _Epics\/AA\.md\n\nNo item$/m);
-  assert.match(b.read('_Status/2 To Do.md'), /^_Status\/2 To Do\.md\n\nNo item$/m);
+  assert.match(b.read('_Epics/AA.md'), /^🔴 _Epics \/ AA\.md\n\nNo item$/m);
+  assert.match(b.read('_Status/2 To Do.md'), /^_Status \/ 2 To Do\.md\n\nNo item$/m);
 });
 
 test('the former second line is converted, its users and date kept', (t) => {

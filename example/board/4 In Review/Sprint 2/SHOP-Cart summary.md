@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../../boards.md) | [Epics](../../epics.md) | [Sprints](../../sprints.md) | [Status](../../status.md) | [Users](../../users.md) | [History](../../history.md)
+[Boards](../../boards.md) | [Status](../../status.md) | [Sprints](../../sprints.md) | [Epics](../../epics.md) | [Users](../../users.md) | [History](../../history.md)
 
-**Item** · File: SHOP-Cart summary.md · Epic: 🟢 [SHOP](../../_Epics/SHOP.md) · Sprint: [Sprint 2](../../_Sprints/Sprint%202.md) · Status: [In Review](../../_Status/4%20In%20Review.md) · Assignee: [LK](../../_Users/LK.md) · Created: 2026-12-07 by [LK](../../_Users/LK.md)
+🟢 [4 In Review](../../_Status/4%20In%20Review.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Cart summary.md
+
+Assignee: [LK](../../_Users/LK.md) · Created: 2026-12-07 by [LK](../../_Users/LK.md)
 
 # Cart summary
 

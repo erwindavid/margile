@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | [Sprints](../sprints.md) | [Status](../status.md) | **[Users](../users.md)** | [History](../history.md)
+[Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | [Epics](../epics.md) | **[Users](../users.md)** | [History](../history.md)
 
-**User** · File: JD.md · Backlog: 1 · To Do: 0 · In Progress: 1 · In Review: 0 · Done: 1 · Dropped: 0 · Progress: 33 %
+_Users / JD.md
+
+Progress: 33 % · Backlog: 1 · In Progress: 1 · Done: 1
 
 [//]: # (/navigation)
 

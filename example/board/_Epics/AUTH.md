@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | **[Epics](../epics.md)** | [Sprints](../sprints.md) | [Status](../status.md) | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | **[Epics](../epics.md)** | [Users](../users.md) | [History](../history.md)
 
-**Epic** · File: AUTH.md · Backlog: 1 · To Do: 1 · In Progress: 0 · In Review: 0 · Done: 2 · Dropped: 1 · Progress: 60 %
+🔵 _Epics / AUTH.md
+
+Progress: 60 % · Backlog: 1 · To Do: 1 · Done: 2 · Dropped: 1
 
 [//]: # (/navigation)
 

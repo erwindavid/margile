@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | **[Sprints](../sprints.md)** | [Status](../status.md) | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | [Status](../status.md) | **[Sprints](../sprints.md)** | [Epics](../epics.md) | [Users](../users.md) | [History](../history.md)
 
-**Sprint** · File: Sprint 2.md · Backlog: 0 · To Do: 2 · In Progress: 1 · In Review: 1 · Done: 1 · Dropped: 0 · Progress: 20 %
+_Sprints / Sprint 2.md
+
+Progress: 20 % · To Do: 2 · In Progress: 1 · In Review: 1 · Done: 1
 
 [//]: # (/navigation)
 

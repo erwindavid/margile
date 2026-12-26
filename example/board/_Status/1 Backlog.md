@@ -1,8 +1,10 @@
 [//]: # (navigation)
 
-[Boards](../boards.md) | [Epics](../epics.md) | [Sprints](../sprints.md) | **[Status](../status.md)** | [Users](../users.md) | [History](../history.md)
+[Boards](../boards.md) | **[Status](../status.md)** | [Sprints](../sprints.md) | [Epics](../epics.md) | [Users](../users.md) | [History](../history.md)
 
-**Status** · File: 1 Backlog.md · Items: 3 · Epics: 3
+_Status / 1 Backlog.md
+
+Items: 3 · Epics: 3
 
 [//]: # (/navigation)
 
