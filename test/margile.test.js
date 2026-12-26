@@ -45,7 +45,7 @@ test('any file name is an item; prefixes and folders create pages', (t) => {
   assert.match(b.read('epics.md'), /No epic/);
   assert.match(b.read('status.md'), /\| \[Backlog\]\(_Status\/1%20Backlog\.md\) \| backlog \| 2 \|/);
   assert.match(b.read('1 Backlog/AUTH-Login page.md'),
-    /\[Status\]\(\.\.\/status\.md\) \| \[Sprints\]\S+ \| \[Epics\].*\n\n\S+ \[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \/ \[AUTH\]\S+-Login page\.md\n\nAssignee: /);
+    /\[Status\]\(\.\.\/status\.md\) \| \[Sprints\]\S+ \| \[Epics\].*\n\n\S+ \[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \/ \[AUTH\]\S+-Login page\.md\n\nAssignee: · Created: /);
 });
 
 test('file content is never read as data, and front matter is kept', (t) => {
@@ -218,11 +218,11 @@ test('users are kept in the header; the former "@" words leave the file names', 
   assert.ok(b.has('_Users/JD.md') && b.has('_Users/bob.md') && !b.has('_Users/b.com.md'));
   assert.match(b.read(login), /\[AUTH\]\(\S+\)-Login\.md[\s\S]*Assignee: \[JD\]\(.*JD\.md\), \[bob\][\s\S]*# Login\n/);
   assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /\[login\]\(AUTH-Login\.md\)/);
-  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /Assignee: \[(\S+)\]\(.*Created: \S+ by \[\1\]/, 'the creator by default');
+  assert.match(b.read('2 To Do/S1/Mail a@b.com.md'), /\nAssignee: · Created: /, 'nobody by default');
   b.write('_Users/JD.md', b.read('_Users/JD.md').replace('\n# JD\n', '\n# Jane Doe\n'));
   b.move(login, '3 In Progress');
   assert.match(b.read('3 In Progress/S1/AUTH-Login.md'), /Assignee: \[JD\]\(\S+\), \[bob\]/, 'a move keeps the users');
-  assert.match(b.read('boards.md'), /\*\[AUTH\]\(_Epics\/AUTH\.md\) · \[@JD\]\(_Users\/JD\.md\) \[@bob\]\(_Users\/bob\.md\)\*/);
+  assert.match(b.read('boards.md'), / • \[AUTH\]\(_Epics\/AUTH\.md\) · \[@JD\]\(_Users\/JD\.md\) \[@bob\]\(_Users\/bob\.md\) \|/);
   assert.match(b.read('users.md'), /\[Jane Doe\]\(_Users\/JD\.md\)/);
   const before = b.read('3 In Progress/S1/AUTH-Login.md');
   b.update();
@@ -246,6 +246,17 @@ test('history tells a change of users, from the header or a former file name', (
   assert.deepStrictEqual(change({ file: '1 Backlog/One @JD.md', lines: header('JD') }, now('JD')), []);
   assert.deepStrictEqual(change({ file: '1 Backlog/One @JD.md', lines: [] }, { file: '1 Backlog/One @SR.md', lines: [] }),
     ['assignee: JD → **SR**']);
+});
+
+test('history tells when an item is given to nobody, or an emoji changes nothing', () => {
+  const line = (users) => [`Assignee: ${users ? `${users} ` : ''}· Created: 2026-01-01 by [JD](../_Users/JD.md)`];
+  const change = (from, to) => events({ '-': { file: '1 Backlog/One.md', lines: line(from) }, '+': { file: '1 Backlog/One.md', lines: line(to) } });
+  const jd = '[JD](../_Users/JD.md)';
+  assert.deepStrictEqual(change('', jd), ['assignee: nobody → **JD**']);
+  assert.deepStrictEqual(change(jd, ''), ['assignee: JD → **nobody**']);
+  assert.deepStrictEqual(change(jd, `🦊 ${jd}`), []);
+  const moved = { file: '5 Done/One.md', lines: line('') };
+  assert.deepStrictEqual(events({ '-': { file: '1 Backlog/One.md', lines: line('') }, '+': moved }), ['Backlog → **Done**']);
 });
 
 test('authors are matched by git e-mail, and empty "Git" lines are filled', (t) => {
@@ -275,7 +286,7 @@ test('a new user page is named after the initials, and holds the git e-mail', (t
   git('config', 'user.email', 'sam@example.com');
   b.write('1 Backlog/Item.md', 'x\n');
   b.update();
-  assert.match(b.read('_Users/SR.md'), /\n# Sam Roe\n\n## Settings\n\n- Git := sam@example\.com\n/);
+  assert.match(b.read('_Users/SR.md'), /\n# Sam Roe\n\n## Settings\n\n- Initials := SR\n- Git := sam@example\.com\n- Emoji :=\n/);
 });
 
 test('assign writes the header of an item and keeps its file name, for known users only', (t) => {
@@ -297,7 +308,7 @@ test('assign writes the header of an item and keeps its file name, for known use
     assert.strictEqual(main(['assign', name, '@SR', '@Jane Doe']), 0, name);
     assert.strictEqual(users(item), 'SR, JD', 'a full name is written as its code');
   }
-  for (const args of [['Move out', '@Nobody'], ['Move out', '@JD', '@Nobody'], ['Missing', '@JD'], ['IMM Move out', '@JD']]) {
+  for (const args of [['Move out', '@Somebody'], ['Move out', '@JD', '@Somebody'], ['Move out', '@JD', '@nobody'], ['Missing', '@JD'], ['IMM Move out', '@JD']]) {
     assert.strictEqual(main(['assign', ...args]), 1, args.join());
   }
   assert.strictEqual(main(['assign', 'Move out']), 2);
@@ -311,6 +322,139 @@ test('assign writes the header of an item and keeps its file name, for known use
   assert.strictEqual(main(['assign', 'Former', '@JD']), 0);
   assert.strictEqual(users('1 Backlog/Former.md'), 'JD');
   assert.deepStrictEqual(fs.readdirSync('.').filter((f) => f.includes('@')), []);
+});
+
+test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('2 To Do/S1/AA-One.md', 'x\n');
+  b.write('_Users/JD.md', '# Jane Doe\n\nMy notes\n');
+  b.update();
+  const item = '2 To Do/S1/AA-One.md';
+  const pages = () => fs.readdirSync(b.at('_Users')).sort().join();
+  const before = pages();
+  const free = () => {
+    assert.match(b.read(item), /AA\]\(\S+\)-One\.md\n\nAssignee: · Created: \S+ by /);
+    assert.match(b.read('users.md'), /\| Unassigned \|[\s\S]*## Unassigned\n\n.*\n.*\n.*\[One\]/);
+    assert.match(b.read('boards.md'), /\[One\]\(\S+\) • \[AA\]\(\S+\) /);
+    assert.strictEqual(pages(), before, 'nobody has no page');
+  };
+  free();
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  assert.strictEqual(main(['assign', 'One', '@JD']), 0);
+  assert.match(b.read(item), /\n\nAssignee: \[JD\]\(\S+\) · Created: /);
+  b.update();
+  assert.match(b.read(item), /Assignee: \[JD\]/, 'an assigned item stays so');
+  assert.doesNotMatch(b.read('users.md'), /Unassigned/);
+  assert.strictEqual(main(['assign', 'One', '@Nobody']), 0);
+  assert.ok(said.includes('One: nobody'));
+  free();
+  assert.match(b.read(item), /\nx\n$/);
+});
+
+test('initials change from their setting or from the file name, and the items follow', (t) => {
+  const b = makeBoard(t);
+  const item = '2 To Do/S1/AA-One.md';
+  const pages = () => fs.readdirSync(b.at('_Users')).filter((f) => /^(J|S)/.test(f)).sort().join();
+  const set = (code, from, to) => b.write(`_Users/${code}.md`, b.read(`_Users/${code}.md`).replace(`Initials := ${from}`, `Initials := ${to}`));
+  b.write('_Users/JD.md', '# Jane Doe\n\nMy notes\n');
+  b.write('_Users/SR.md', '# Sam Roe\n\nMore notes\n');
+  b.write('2 To Do/S1/AA-One @JD @SR.md', 'x\n');
+  b.update();
+  const own = '# Jane Doe\n\n## Settings\n\n- Initials := JD\n- Git :=\n- Emoji :=\n\nMy notes\n';
+  assert.ok(b.read('_Users/JD.md').includes(own), 'the settings are all shown');
+
+  set('JD', 'JD', 'JAD');
+  b.update();
+  assert.strictEqual(pages(), 'JAD.md,SR.md');
+  assert.match(b.read(item), /Assignee: \[JAD\]\(\.\.\/\.\.\/_Users\/JAD\.md\), \[SR\]/);
+  assert.ok(b.read('_Users/JAD.md').includes(own.replace(':= JD', ':= JAD')));
+
+  fs.renameSync(b.at('_Users/JAD.md'), b.at('_Users/JX.md'));
+  b.update();
+  assert.strictEqual(pages(), 'JX.md,SR.md');
+  assert.match(b.read(item), /Assignee: \[JX\]\(\S+\), \[SR\]/);
+  assert.match(b.read('_Users/JX.md'), /Initials := JX\n/);
+
+  set('JX', 'JX', 'SR');
+  assert.strictEqual(b.update(), 1, 'already taken');
+  assert.match(b.read('boards.md'), /To fix[\s\S]*"SR" is already taken/);
+  assert.strictEqual(pages(), 'JX.md,SR.md');
+  assert.match(b.read(item), /Assignee: \[JX\]\(\S+\), \[SR\]/);
+  set('JX', 'SR', 'JX');
+
+  b.write('_Users/JZ.md', b.read('_Users/JX.md').replace('Jane Doe', 'Jo Zed')); // a copy, to add someone
+  assert.strictEqual(b.update(), 0);
+  assert.match(b.read('_Users/JZ.md'), /# Jo Zed\n\n## Settings\n\n- Initials := JZ\n/);
+  assert.match(b.read(item), /Assignee: \[JX\]\(\S+\), \[SR\]/, 'the items stay with the first one');
+});
+
+test('the creator of an item follows their initials too', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/One.md', 'x\n');
+  b.update();
+  const me = fs.readdirSync(b.at('_Users'))[0].replace('.md', '');
+  b.write(`_Users/${me}.md`, b.read(`_Users/${me}.md`).replace(`Initials := ${me}`, 'Initials := NEW'));
+  b.update();
+  assert.deepStrictEqual(fs.readdirSync(b.at('_Users')), ['NEW.md']);
+  assert.match(b.read('1 Backlog/One.md'), /Created: \S+ by \[NEW\]\(\.\.\/_Users\/NEW\.md\)/);
+});
+
+test('an empty page of a user, a sprint or an epic is filled in, and kept without items', (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/One.md', 'x\n');
+  b.write('1 Backlog/Empty.md', '');
+  const files = ['_Users/SR.md', '_Users/Jane Doe.md', '_Sprints/Sprint 3.md', '_Epics/SHOP.md'];
+  for (const f of files) b.write(f, '');
+  for (let n = 0; n < 3; n += 1) b.update();
+  assert.match(b.read('_Users/SR.md'), /\n_Users \/ SR\.md\n\nNo item\n[\s\S]*\n# SR\n\n## Settings\n\n- Initials := SR\n- Git :=\n- Emoji :=\n/);
+  assert.match(b.read('_Users/JD.md'), /\n# Jane Doe\n\n## Settings\n\n- Initials := JD\n/);
+  assert.ok(!b.has('_Users/Jane Doe.md'));
+  assert.match(b.read('_Sprints/Sprint 3.md'), /\n# Sprint 3\n\n## Goal\n\n## Review\n/);
+  assert.match(b.read('_Epics/SHOP.md'), /\n# SHOP\n\n## Settings\n\n- Color := \S+\n/);
+  assert.strictEqual(b.read('1 Backlog/Empty.md'), '', 'an empty item is left until it is written');
+  assert.strictEqual(b.read('_Epics/SHOP.md').match(/created by hand/g).length, 1);
+});
+
+test('users can be typed after "Assignee:" in the header, or removed there', (t) => {
+  const b = makeBoard(t);
+  const item = '2 To Do/S1/AA-One.md';
+  b.write('_Users/JD.md', '# Jane Doe\n\nMy notes\n');
+  b.write('_Users/SR.md', '# Sam Roe\n\nMy notes\n');
+  b.write(item, 'x\n');
+  b.update();
+  const pages = fs.readdirSync(b.at('_Users')).sort().join();
+  const users = () => b.read(item).match(/\nAssignee: (.*?)· Created: \d{4}-\d\d-\d\d by \[/)[1].replace(/\]\([^)]*\)|\[/g, '').trim();
+  for (const [typed, expected] of [['Assignee: JD ', 'JD'], ['Assignee: ', ''], ['Assignee:SR', 'SR'], ['Assignee:', ''],
+    ['Assignee: @jd, Sam Roe ', 'JD, SR'], ['Assignee: nobody ', '']]) {
+    b.write(item, b.read(item).replace(/\nAssignee:[^·]*/, `\n${typed}`));
+    b.update();
+    assert.strictEqual(users(), expected, typed);
+  }
+  assert.strictEqual(fs.readdirSync(b.at('_Users')).sort().join(), pages, 'no other page');
+});
+
+test('the emoji of a user, if any, shows before their name', (t) => {
+  const b = makeBoard(t);
+  const item = '2 To Do/S1/AA-One.md';
+  b.write('2 To Do/S1/AA-One @JD @SR.md', 'x\n');
+  b.update();
+  assert.match(b.read('_Users/JD.md'), /- Git :=.*\n- Emoji :=\n/, 'none by default');
+  assert.match(b.read(item), /\nAssignee: \[JD\]\(\S+\), \[SR\]/);
+  b.write('_Users/JD.md', b.read('_Users/JD.md').replace('Emoji :=', 'Emoji := 🦊'));
+  b.update();
+  b.update();
+  assert.match(b.read(item), /\nAssignee: 🦊 \[JD\]\(\S+\), \[SR\]\(\S+\) · Created: \S+ by \[/);
+  assert.match(b.read('boards.md'), / · 🦊 \[@JD\]\(\S+\) \[@SR\]/);
+  assert.match(b.read('users.md'), /\| 🦊 \[JD\]\(_Users\/JD\.md\)/);
+  assert.match(b.read('_Users/JD.md'), /\n\n🦊 _Users \/ JD\.md\n\n/);
+  fs.rmSync(b.at(item));
+  b.write('1 Backlog/Two.md', 'y\n');
+  b.update();
+  assert.ok(b.has('_Users/JD.md') && !b.has('_Users/SR.md'), 'a chosen emoji keeps the page');
 });
 
 test('assign takes an epic, a sprint or a status for all its items', (t) => {
@@ -490,8 +634,7 @@ test('former user pages are renamed after their initials', (t) => {
   b.update();
   b.update();
   assert.ok(!b.has('_Users/Jane Doe.md'));
-  assert.match(b.read('_Users/JD.md'), /# Jane Doe\n\n## Settings\n\n- Git := jane@example\.com\n/);
-  assert.doesNotMatch(b.read('_Users/JD.md'), /Initials/);
+  assert.match(b.read('_Users/JD.md'), /# Jane Doe\n\n## Settings\n\n- Initials := JD\n- Git := jane@example\.com\n- Emoji :=\n/);
   assert.match(b.read('1 Backlog/Item.md'), /Assignee: \[JD\]/);
 });
 
@@ -550,6 +693,45 @@ test('a status move is not reported as an edited text', () => {
   }), ['To Do → **Done**']);
 });
 
+test('the board shows the latest sprints first, the Sprints page follows the explorer', (t) => {
+  const b = makeBoard(t);
+  for (const s of ['Sprint 1', 'Sprint 2', 'Sprint 10']) b.write(`2 To Do/${s}/Open ${s}.md`, 'x\n');
+  for (const s of ['2026S2', '2026S11', '2025S52', '2026S03']) b.write(`5 Done/${s}/Old ${s}.md`, 'x\n');
+  b.write('2 To Do/Loose.md', 'x\n');
+  b.update();
+  const names = (page, pattern) => [...b.read(page).matchAll(pattern)].map((m) => m[1]).join();
+  assert.strictEqual(names('boards.md', /^## \[?((?:No s|S|2)[^\] ]*(?: \w+)?)/gm), 'Sprint 10,Sprint 2,Sprint 1,No sprint,2026S11,2026S03,2026S2,2025S52');
+  assert.strictEqual(names('sprints.md', /^\| \[([^\]]+)\]\(_Sprints/gm), '2025S52,2026S2,2026S03,2026S11,Sprint 1,Sprint 2,Sprint 10');
+  b.write('1 Backlog/AA-Epic.md', 'x\n');
+  b.update();
+  assert.match(b.read('epics.md'), /\| Epic \| \[2025S52\].*\[Sprint 1\].*\[Sprint 10\]/, 'the roadmap reads from left to right');
+});
+
+test('items are listed as in the explorer everywhere: by epic, then by title', (t) => {
+  const b = makeBoard(t);
+  for (const f of ['SHOP-Apples', 'AUTH-Zip', 'AUTH-Step 10', 'AUTH-Step 2', 'Middle']) b.write(`2 To Do/S1/${f} @JD.md`, 'x\n');
+  b.write('1 Backlog/ZZ-First.md', 'x\n');
+  b.update();
+  const order = (page) => [...b.read(page).matchAll(/\[(Apples|Zip|Step 10|Step 2|Middle|First)\]/g)].map((m) => m[1]).join();
+  const all = 'Step 2,Step 10,Zip,Middle,Apples';
+  for (const page of ['boards.md', '_Sprints/S1.md', '_Status/2 To Do.md', '_Users/JD.md']) assert.strictEqual(order(page), all, page);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  assert.strictEqual(main(['assign', 'S1', '@nobody']), 0);
+  assert.strictEqual(said.filter((l) => l.endsWith(': nobody')).map((l) => l.split(':')[0]).join(), all, 'the terminal');
+  assert.strictEqual(order('users.md'), `First,${all}`, 'by status first');
+  const git = (...args) => execFileSync('git', ['-C', b.at('.'), ...args], { stdio: 'ignore' });
+  git('init', '-q');
+  git('add', '.');
+  git('-c', 'user.name=Jane', '-c', 'user.email=jane@example.com', 'commit', '-qm', 'one');
+  b.update();
+  assert.strictEqual(order('history.md'), 'Step 2,Step 10,Zip,Middle,Apples,First', 'the history');
+  assert.strictEqual(order('_Epics/AUTH.md'), 'Step 2,Step 10,Zip');
+});
+
 test('closed sprints can be reduced to a line, from the settings', (t) => {
   const b = makeBoard(t);
   b.write('5 Done/Old/Finished.md', 'x\n');
@@ -572,16 +754,15 @@ test('a board without a backlog or done type is warned about, without failing', 
 
 test('summary pages do not repeat the detail pages, only what has no page', (t) => {
   const b = makeBoard(t);
-  b.write('2 To Do/S1/AA-Grouped.md', 'x\n');
+  b.write('2 To Do/S1/AA-Grouped @JD.md', 'x\n');
   b.write('1 Backlog/Alone.md', 'y\n');
   b.update();
-  for (const [page, none] of [['epics.md', 'No epic'], ['sprints.md', 'No sprint']]) {
+  for (const [page, none] of [['epics.md', 'No epic'], ['sprints.md', 'No sprint'], ['users.md', 'Unassigned']]) {
     const text = b.read(page);
     assert.doesNotMatch(text, /Grouped/, page);
     assert.match(text, new RegExp(`## ${none}[\\s\\S]*Alone`), page);
   }
   assert.doesNotMatch(b.read('status.md'), /Grouped|Alone|## /);
-  assert.doesNotMatch(b.read('users.md'), /Grouped|## /);
 });
 
 test('a detail page shows its family in bold in the menu', (t) => {

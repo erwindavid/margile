@@ -65,10 +65,11 @@ board/
 | plan it in a sprint | drag it into a folder under a status, such as `2 To Do/Sprint 2` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog |
-| assign it | run `margile assign "Login page" @JD`, or name an epic, a sprint or a status |
+| assign it | write `JD` after `Assignee:` in its header, or run `margile assign "Login page" @JD`. Until then it belongs to nobody |
 | close a sprint | create `_Sprints/Sprint 3.md`, then run `margile move "Sprint 2" "Sprint 3"`: only the open items move. You can also drag them yourself |
 
 Epics, sprints, statuses and users each get their own page, where you can add notes, and all pages are linked.
+To add a user, a sprint or an epic yourself, create an empty file, such as `_Users/SR.md`: Margile fills it in.
 Margile also writes a roadmap, progress figures and a history read from git.
 
 This repository contains an example project: open [`example/board/boards.md`](example/board/boards.md) to see
@@ -88,7 +89,8 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 - To create an item, add board/1 Backlog/EPIC-Title.md. Titles must be unique.
   EPIC is one uppercase word, A to Z and digits only.
 - To change its status, move the file to another status folder.
-- Never edit the header at the top of an item, or the generated pages.
+- To assign it, write a user after `Assignee:` in its header, such as JD for _Users/JD.md.
+- Never edit the rest of the header, or the generated pages.
 - If `margile watch` is not running, run `margile update` after your changes.
 ```
 
@@ -99,7 +101,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile init [folder]` | creates an empty board, without overwriting any file |
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
-| `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md` |
+| `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
 Name an epic, a sprint or a status to take all its items at once. When you name an epic or a sprint, the items
@@ -124,7 +126,13 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
 - **Move files, not whole folders**, and save an item before you move it.
 - **Statuses are yours**: add, rename or delete the folders, and number them to order them. The page of each
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.
+- **Everything is listed in the order of the explorer**, by file name. Only the board shows the latest sprint first:
+  give sprints a number, such as `Sprint 3`, or the year and week, such as `2026S02`.
+- **To rename a sprint or an epic, change the `#` title of its page**, in `_Sprints/` or `_Epics/`. Keep the file
+  name: it links the page to its items.
 - **Epics have a color**: change the emoji after `Color :=` in their page, in `_Epics/`.
+- **The page of a user, in `_Users/`, holds their initials and an emoji if they want one.** Change the initials
+  there or rename the file: the other follows, and so do the items.
 - **What is new** in each version is in the [changelog](CHANGELOG.md).
 
 ## License

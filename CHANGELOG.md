@@ -3,6 +3,19 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.5.0 (2026-12-26)
+
+- A new item belongs to nobody until you assign it, instead of its creator. Items you already have keep their users.
+- To assign an item, you can write `JD` after `Assignee:` in its header. Empty it, or run
+  `margile assign "Login page" @nobody`, to remove its users.
+- A user can have an emoji, shown before their name: write it after `Emoji :=` in their page, in `_Users/`.
+- The page of a user shows their initials, after `Initials :=`. Change them there or rename the file: the other
+  follows, and so do the items. Before, the items stayed with a new page under the former initials.
+- An empty page created in `_Users/`, `_Sprints/` or `_Epics/` is filled in with its sections and settings.
+- Everything is listed in the order of the explorer, by file name: items come by epic, then by title.
+  One exception: the board shows the latest sprint first, those in progress before the closed ones.
+- The cards of a board are no longer in italics.
+
 ## 0.4.1 (2026-12-26)
 
 - The path in a header has spaces around its slashes: `3 In Progress / Sprint 2 / SHOP-Card payment.md`.
