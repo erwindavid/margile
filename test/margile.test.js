@@ -324,6 +324,49 @@ test('assign writes the header of an item and keeps its file name, for known use
   assert.deepStrictEqual(fs.readdirSync('.').filter((f) => f.includes('@')), []);
 });
 
+test('next shows what to start, without changing anything', (t) => {
+  const b = makeBoard(t);
+  let said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  b.write('_Users/JD.md', '# Jane Doe\n');
+  b.write('_Users/AI.md', '# Assistant\n');
+  b.write('1 Backlog/Idea.md', 'x\n');
+  for (const [file, user] of [['S10/Late', '@AI'], ['S2/AA-Free', ''], ['S2/BB-Mine', '@AI'], ['S2/AB-Hers', '@JD'], ['Loose', '@AI']]) {
+    b.write(`2 To Do/${file}${user && ` ${user}`}.md`, 'x\n');
+  }
+  b.write('3 In Progress/S2/Running @AI.md', 'x\n');
+  b.write('4 In Review/S2/Checked @JD.md', 'x\n');
+  fs.mkdirSync(b.at('5 Done'));
+  b.update();
+  process.chdir(b.at('.'));
+  const next = (...args) => {
+    said = [];
+    const code = main(['next', ...args]);
+    return { code, text: said.join('\n') };
+  };
+  const all = () => fs.readdirSync(b.at('.'), { recursive: true }).filter((f) => f.endsWith('.md')).sort()
+    .map((f) => `${f} ${fs.statSync(b.at(f)).mtimeMs} ${b.read(f)}`);
+  const before = all();
+
+  assert.deepStrictEqual(next('@ai'), { code: 0, text: ['Already started by @AI:', '  Running · In Progress', '',
+    'Next: Mine · S2 · @AI', `  File: ${path.join('2 To Do', 'S2', 'BB-Mine.md')}`,
+    '  To start it: margile move "Mine" "In Progress"', '  3 more in To Do'].join('\n') });
+  const anyone = next().text;
+  assert.match(anyone, /^Already started:\n {2}Running · In Progress · @AI\n {2}Checked · In Review · @JD\n\nNext: Free · S2 · nobody\n/);
+  assert.match(anyone, /4 more in To Do$/, 'never the backlog');
+  assert.match(next('@Jane Doe').text, /Next: Hers · S2 · @JD/, 'a full name works too');
+  assert.deepStrictEqual(all(), before, 'nothing is written');
+
+  assert.strictEqual(next('@Bob').code, 1);
+  assert.match(said.join(), /unknown user "Bob". Known: AI \(Assistant\), .*JD \(Jane Doe\)/);
+  for (const args of [['AI'], ['@'], ['@AI', '@JD']]) assert.strictEqual(next(...args).code, 2, args.join());
+
+  main(['move', 'To Do', 'Done']);
+  assert.match(next('@JD').text, /Next: nothing in To Do for @JD\n {2}1 in the backlog: plan one in a sprint first$/);
+});
+
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
   const b = makeBoard(t);
   const said = [];

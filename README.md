@@ -96,7 +96,8 @@ Add this to your `CLAUDE.md` or `AGENTS.md`:
 
 ```
 Work is tracked in board/. Each item is a Markdown file, and its folder is its status.
-- Read board/boards.md for an overview.
+- Read board/boards.md for an overview. To know what to do next, run `margile next`,
+  or `margile next @AI` for the items of _Users/AI.md and those of nobody.
 - To create an item, add board/1 Backlog/EPIC-Title.md. Titles must be unique.
   EPIC is one uppercase word, A to Z and digits only.
 - To change its status, move the file to another status folder.
@@ -113,6 +114,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile example [folder]` | creates a `margile-example` folder, or the one you name, with an example board to try |
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
+| `margile next [@<user>]` | shows the next item to start, from the oldest sprint: one of this user, or of nobody. It changes nothing |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/ME.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
