@@ -463,11 +463,11 @@ test('the last item moved comes first once the work has started, and its header 
   fs.mkdirSync(b.at('5 Done'));
   b.update();
   const order = (page) => [...b.read(page).matchAll(/\[(Alpha|Beta|Gamma)\]/g)].map((m) => m[1]).join();
-  assert.doesNotMatch(b.read('2 To Do/S1/Beta.md'), /Moved:/, 'not before a move');
+  assert.doesNotMatch(b.read('2 To Do/S1/Beta.md'), /Status changed:/, 'not before a move');
   for (const f of ['Alpha', 'Beta', 'Gamma']) b.move(`2 To Do/S1/${f}.md`, '5 Done');
-  assert.match(b.read('5 Done/S1/Beta.md'), /Created: \S+ by \[[^\n]+\) · Moved: \d{4}-\d\d-\d\d \d\d:\d\d\n/);
+  assert.match(b.read('5 Done/S1/Beta.md'), /Created: \S+ by \[[^\n]+\) · Status changed: \d{4}-\d\d-\d\d \d\d:\d\d\n/);
   assert.strictEqual(order('_Sprints/S1.md'), 'Alpha,Beta,Gamma', 'by name in the same minute');
-  const date = (f, when) => b.write(`5 Done/S1/${f}.md`, b.read(`5 Done/S1/${f}.md`).replace(/Moved: .*/, `Moved: ${when}`));
+  const date = (f, when) => b.write(`5 Done/S1/${f}.md`, b.read(`5 Done/S1/${f}.md`).replace(/Status changed: .*/, `Status changed: ${when}`));
   date('Alpha', '2026-01-02 09:59');
   date('Beta', '2026-01-02 10:00');
   date('Gamma', '2025-12-31 23:00');
@@ -478,11 +478,11 @@ test('the last item moved comes first once the work has started, and its header 
   fs.renameSync(b.at('5 Done'), b.at('5 Finished'));
   renameStatus(b.at('.'), ['2 To Do', '5 Done'], ['2 To Do', '5 Finished']);
   b.update();
-  assert.match(b.read('5 Finished/S1/Alpha.md'), /Moved: 2026-01-02 09:59\n/);
+  assert.match(b.read('5 Finished/S1/Alpha.md'), /Status changed: 2026-01-02 09:59\n/);
   // back to be planned: in the order of the explorer again
   b.move('5 Finished/S1/Gamma.md', '2 To Do');
   b.move('5 Finished/S1/Alpha.md', '2 To Do');
-  b.write('2 To Do/S1/Alpha.md', b.read('2 To Do/S1/Alpha.md').replace(/Moved: .*/, 'Moved: 2020-01-01 00:00'));
+  b.write('2 To Do/S1/Alpha.md', b.read('2 To Do/S1/Alpha.md').replace(/Status changed: .*/, 'Status changed: 2020-01-01 00:00'));
   b.update();
   assert.strictEqual(order('_Status/2 To Do.md'), 'Alpha,Gamma');
 });
@@ -499,8 +499,8 @@ test('the date of a former move is read from git', (t) => {
   fs.renameSync(b.at('2 To Do/Old.md'), b.at('5 Done/Old.md'));
   commit('2026-01-05T11:30:00');
   b.update();
-  assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Moved: 2026-01-05 11:30\n/);
-  assert.doesNotMatch(b.read('5 Done/Never moved.md'), /Moved:/);
+  assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Status changed: 2026-01-05 11:30\n/);
+  assert.doesNotMatch(b.read('5 Done/Never moved.md'), /Status changed:/);
 });
 
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {

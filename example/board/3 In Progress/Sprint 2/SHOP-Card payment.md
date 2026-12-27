@@ -4,7 +4,7 @@
 
 🟢 [3 In Progress](../../_Status/3%20In%20Progress.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Card payment.md
 
-Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 ME](../../_Users/ME.md) · Moved: 2026-12-10 09:15
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 ME](../../_Users/ME.md) · Status changed: 2026-12-10 09:15
 
 # Card payment
 

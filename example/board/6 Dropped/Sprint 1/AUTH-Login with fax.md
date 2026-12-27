@@ -4,7 +4,7 @@
 
 🔵 [6 Dropped](../../_Status/6%20Dropped.md) / [Sprint 1](../../_Sprints/Sprint%201.md) / [AUTH](../../_Epics/AUTH.md)-Login with fax.md
 
-Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-11-24 by [🤖 AI](../../_Users/AI.md) · Moved: 2026-11-25 14:10
+Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-11-24 by [🤖 AI](../../_Users/AI.md) · Status changed: 2026-11-25 14:10
 
 # Login with fax
 

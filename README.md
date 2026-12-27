@@ -145,7 +145,7 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
 - **Statuses are yours**: add, rename or delete the folders, and number them to order them. The page of each
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.
 - **The last item moved comes first** in the columns of the work started or finished. The header of each item
-  says when it last changed status, after `Moved:`.
+  says when it last changed status, after `Status changed:`.
 - **The rest is listed in the order of the explorer**, by file name. Only the board shows the latest sprint first:
   give sprints a number, such as `Sprint 3`, or the year and week, such as `2026S02`.
 - **The board shows up to 10 cards per column in each sprint**, to stay short. Below them, a link such as

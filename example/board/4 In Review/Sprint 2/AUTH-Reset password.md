@@ -4,7 +4,7 @@
 
 🔵 [4 In Review](../../_Status/4%20In%20Review.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [AUTH](../../_Epics/AUTH.md)-Reset password.md
 
-Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-12-07 by [👦🏻 ME](../../_Users/ME.md) · Moved: 2026-12-11 11:05
+Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-12-07 by [👦🏻 ME](../../_Users/ME.md) · Status changed: 2026-12-11 11:05
 
 # Reset password
 

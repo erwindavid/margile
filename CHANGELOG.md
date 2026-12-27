@@ -9,7 +9,7 @@ then restart `margile watch`.
   misplaced files, and links in your text that lead nowhere, with their line. It ends with an error code, for a script
   or a git hook.
 - The last item moved now comes first in In Progress, In Review, Done and Dropped, on the board and on the pages of the
-  sprints and statuses. The header of an item says when it last changed status, as in `Moved: 2026-12-27 14:23`; for
+  sprints and statuses. The header of an item says when it last changed status, as in `Status changed: 2026-12-27 14:23`; for
   the items moved before, the date comes from git. The first update writes it in their files.
 - When an item moves, the links in its text to your code, images and other files keep working. Until now, planning an
   item in a sprint broke them.
