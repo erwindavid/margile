@@ -367,6 +367,69 @@ test('next shows what to start, without changing anything', (t) => {
   assert.match(next('@JD').text, /Next: nothing in To Do for @JD\n {2}1 in the backlog: plan one in a sprint first$/);
 });
 
+test('check shows what is wrong, without changing anything', (t) => {
+  const b = makeBoard(t);
+  let said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const check = () => {
+    said = [];
+    const code = main(['check', b.at('.')]);
+    return { code, lines: said };
+  };
+  b.write('1 Backlog/Good.md', ['[item](Other.md#part) [folder](../_Epics) [web](https://example.com/none) [part](#here)',
+    '`[code](none.md)` <!-- [comment](none.md) -->', '```', '[code](none.md)', '```', '![image](<a b(1).png>) ![same](a%20b(1).png "Title")'].join('\n'));
+  b.write('1 Backlog/a b(1).png', '');
+  b.write('1 Backlog/X-Other.md', 'x\n');
+  fs.mkdirSync(b.at('_Epics'));
+  fs.mkdirSync(b.at('2 To Do'));
+  fs.mkdirSync(b.at('5 Done'));
+  b.update();
+  assert.deepStrictEqual(check(), { code: 0, lines: ['2 items checked, 0 errors, 0 warnings'] });
+
+  // the lines are those of the file, header included
+  const lines = b.read('1 Backlog/X-Other.md').split('\n').length;
+  fs.appendFileSync(b.at('1 Backlog/X-Other.md'), '[gone](None.md)\n![gone](img/none.png "Title")\n');
+  fs.appendFileSync(b.at('_Epics/X.md'), '\n[gone](../none.txt)\n');
+  b.write('2 To Do/Y-Good.md', 'x\n');
+  b.write('Lost.md', 'x\n');
+  b.write('_Status/9 Gone.md', '# Gone\n\nMy notes\n');
+  b.write('_Users/JD.md', '# Jane\n');
+  b.write('_Users/Joe.md', '# Joe\n\n- Initials := JD\n');
+  const all = () => fs.readdirSync(b.at('.'), { recursive: true }).sort()
+    .map((f) => `${f} ${fs.statSync(b.at(f)).mtimeMs}`);
+  const before = all();
+  const { code, lines: found } = check();
+  assert.strictEqual(code, 1);
+  assert.deepStrictEqual(all(), before, 'nothing is written');
+  const text = found.join('\n');
+  assert.match(text, /Y-Good\.md: another item is already named "Good"/);
+  assert.match(text, /Lost\.md: move it into a status folder/);
+  assert.match(text, /9 Gone\.md: no status folder has this name/);
+  assert.match(text, /Joe\.md: its code "JD" is already taken/);
+  assert.ok(found.includes(`ERROR  1 Backlog/X-Other.md:${lines}: broken link to None.md`), text);
+  assert.ok(found.includes(`ERROR  1 Backlog/X-Other.md:${lines + 1}: broken link to img/none.png`), text);
+  assert.match(text, /_Epics\/X\.md:\d+: broken link to \.\.\/none\.txt/);
+  assert.match(found.at(-1), /^2 items checked, 7 errors, 0 warnings$/);
+});
+
+test('check asks for an update when files moved, instead of calling their links broken', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('1 Backlog/One.md', '[two](Two.md "Title")\n');
+  b.write('1 Backlog/Two.md', 'x\n');
+  fs.mkdirSync(b.at('2 To Do'));
+  fs.mkdirSync(b.at('5 Done'));
+  b.update();
+  fs.renameSync(b.at('1 Backlog/Two.md'), b.at('2 To Do/Two.md'));
+  assert.strictEqual(main(['check', b.at('.')]), 1);
+  assert.match(said[0], /^ERROR {2}2 files are not up to date, such as .*: run "margile update", then check again$/);
+  assert.strictEqual(said.length, 2);
+  b.update();
+  assert.match(b.read('1 Backlog/One.md'), /\[two\]\(\.\.\/2%20To%20Do\/Two\.md "Title"\)/);
+  assert.strictEqual(main(['check', b.at('.')]), 0);
+});
+
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
   const b = makeBoard(t);
   const said = [];

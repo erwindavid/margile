@@ -104,6 +104,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 - To assign it, write a user after `Assignee:` in its header, such as ME for _Users/ME.md.
 - Never edit the rest of the header, or the generated pages.
 - If `margile watch` is not running, run `margile update` after your changes.
+- Then run `margile check`, and fix the errors it shows.
 ```
 
 ## Commands
@@ -114,6 +115,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile example [folder]` | creates a `margile-example` folder, or the one you name, with an example board to try |
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
+| `margile check [folder]` | shows what is wrong, with the file and the line: titles used twice, misplaced files, broken links. It changes nothing, and ends with an error code for your scripts |
 | `margile next [@<user>]` | shows the next item to start, from the oldest sprint: one of this user, or of nobody. It changes nothing |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/ME.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |

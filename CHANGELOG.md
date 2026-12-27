@@ -5,6 +5,10 @@ then restart `margile watch`.
 
 ## Unreleased
 
+- New command `margile check`: it shows what is wrong in the board, without changing anything: titles used twice,
+  misplaced files, and links in your text that lead nowhere, with their line. It ends with an error code, for a script
+  or a git hook.
+- The links with a title, as in `[text](page.md "title")`, are also repaired when an item moves.
 - New command `margile next`: it shows the next item to start, its file and what is already started. With a user, as in
   `margile next @AI`, it looks at their items, then at those of nobody. Handy for an AI assistant.
 - The developer of the example is now Morgan Ellis, whose initials are `ME`.
