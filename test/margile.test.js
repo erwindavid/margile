@@ -430,6 +430,30 @@ test('check asks for an update when files moved, instead of calling their links 
   assert.strictEqual(main(['check', b.at('.')]), 0);
 });
 
+test('the links of an item to code, images and pages still work after it moves', (t) => {
+  const b = makeBoard(t);
+  t.mock.method(console, 'log', () => {});
+  const root = b.at('board');
+  const main1 = (...args) => { process.chdir(b.at('.')); return main(args); };
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  b.write('src/my app.js', '');
+  b.write('docs/Guide.md', '');
+  b.write('board/1 Backlog/shot.png', '');
+  for (const status of ['2 To Do', '5 Done', '_Epics']) fs.mkdirSync(`${root}/${status}`);
+  const text = '[a](../../src/my%20app.js#L10) [b](<../../src/my app.js> "App") ![c](shot.png) [d](../../docs/Guide.md) [e](../../none.js) `[f](../../src/my%20app.js)`';
+  b.write('board/1 Backlog/Idea.md', `${text}\n`);
+  main1('update');
+  main1('move', 'Idea', 'To Do/S 1');
+  const moved = b.read('board/2 To Do/S 1/Idea.md');
+  assert.ok(moved.endsWith('[a](../../../src/my%20app.js#L10) [b](../../../src/my%20app.js "App") ![c](../../1%20Backlog/shot.png) '
+    + '[d](../../../docs/Guide.md) [e](../../none.js) `[f](../../src/my%20app.js)`\n'), moved);
+  main1('update');
+  assert.strictEqual(b.read('board/2 To Do/S 1/Idea.md'), moved, 'a second run changes nothing');
+  main1('move', 'Idea', 'Backlog');
+  assert.match(b.read('board/1 Backlog/Idea.md'), /\[a\]\(\.\.\/\.\.\/src\/my%20app\.js#L10\).*!\[c\]\(shot\.png\)/);
+});
+
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
   const b = makeBoard(t);
   const said = [];
