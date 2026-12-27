@@ -4,7 +4,7 @@
 
 🟢 [3 In Progress](../../_Status/3%20In%20Progress.md) / [Sprint 2](../../_Sprints/Sprint%202.md) / [SHOP](../../_Epics/SHOP.md)-Card payment.md
 
-Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 JD](../../_Users/JD.md)
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 ME](../../_Users/ME.md)
 
 # Card payment
 
@@ -25,7 +25,7 @@ Accept credit and debit cards. The answers for customers are in the
 
 It would make the next order faster, but we would have to protect them.
 
-### JD: No, never.
+### ME: No, never.
 
 The payment provider keeps them. We only receive a reference to the payment and the last four digits.
 
@@ -33,7 +33,7 @@ The payment provider keeps them. We only receive a reference to the payment and 
 
 The customer should not have to fill the cart again.
 
-### JD: The cart is kept.
+### ME: The cart is kept.
 
 The customer stays on the payment page, with a message that depends on the reason.
 

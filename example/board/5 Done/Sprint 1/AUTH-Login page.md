@@ -4,7 +4,7 @@
 
 🔵 [5 Done](../../_Status/5%20Done.md) / [Sprint 1](../../_Sprints/Sprint%201.md) / [AUTH](../../_Epics/AUTH.md)-Login page.md
 
-Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 JD](../../_Users/JD.md)
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 ME](../../_Users/ME.md)
 
 # Login page
 

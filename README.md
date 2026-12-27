@@ -74,7 +74,7 @@ board/
 | plan it in a sprint | drag it into a folder under a status, such as `2 To Do/Sprint 2` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | unplan it | drag it onto the backlog |
-| assign it | write `JD` after `Assignee:` in its header, or run `margile assign "Login page" @JD`. Until then it belongs to nobody |
+| assign it | write `ME` after `Assignee:` in its header, or run `margile assign "Login page" @ME`. Until then it belongs to nobody |
 | close a sprint | create `_Sprints/Sprint 3.md`, then run `margile move "Sprint 2" "Sprint 3"`: only the open items move. You can also drag them yourself |
 
 Epics, sprints, statuses and users each get their own page, where you can add notes, and all pages are linked.
@@ -100,7 +100,7 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 - To create an item, add board/1 Backlog/EPIC-Title.md. Titles must be unique.
   EPIC is one uppercase word, A to Z and digits only.
 - To change its status, move the file to another status folder.
-- To assign it, write a user after `Assignee:` in its header, such as JD for _Users/JD.md.
+- To assign it, write a user after `Assignee:` in its header, such as ME for _Users/ME.md.
 - Never edit the rest of the header, or the generated pages.
 - If `margile watch` is not running, run `margile update` after your changes.
 ```
@@ -113,14 +113,14 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile example [folder]` | creates a `margile-example` folder, or the one you name, with an example board to try |
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
-| `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/JD.md`; `@nobody` removes them |
+| `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/ME.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
 Name an epic, a sprint or a status to take all its items at once. When you name an epic or a sprint, the items
 in Done or Dropped are skipped, and the terminal lists them. To take one anyway, name the item itself:
 
 ```
-margile assign AUTH @JD
+margile assign AUTH @ME
 margile move "Login page" "In Progress"
 margile move "Sprint 1" "Sprint 2"          # carry over the open items; Sprint 2 must exist
 margile move AUTH "To Do/Sprint 3"          # create the sprint if needed

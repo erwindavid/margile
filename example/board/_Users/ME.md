@@ -2,18 +2,18 @@
 
 [Boards](../boards.md) | [Status](../status.md) | [Sprints](../sprints.md) | [Epics](../epics.md) | **[Users](../users.md)** | [History](../history.md)
 
-👦🏻 _Users / JD.md
+👦🏻 _Users / ME.md
 
 Progress: 33 % · In Review: 2 · Dropped: 1
 
 [//]: # (/navigation)
 
-# Jane Doe
+# Morgan Ellis
 
 ## Settings
 
-- Initials := JD
-- Git := jane@example.com
+- Initials := ME
+- Git := morgan@example.com
 - Emoji := 👦🏻
 
 [//]: # (items)

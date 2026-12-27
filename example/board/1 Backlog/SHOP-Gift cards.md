@@ -4,7 +4,7 @@
 
 🟢 [1 Backlog](../_Status/1%20Backlog.md) / [SHOP](../_Epics/SHOP.md)-Gift cards.md
 
-Assignee: · Created: 2026-12-09 by [👦🏻 JD](../_Users/JD.md)
+Assignee: · Created: 2026-12-09 by [👦🏻 ME](../_Users/ME.md)
 
 # Gift cards
 

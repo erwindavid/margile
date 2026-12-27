@@ -902,8 +902,8 @@ test('the example is created in a folder of its own, ready to use', (t) => {
   assert.match(b.read('try/board/boards.md'), /Card payment\]\(\S+\) • \[SHOP\]\(\S+\) · 🤖 \[@AI\]/);
   assert.doesNotMatch(b.read('try/board/boards.md'), /To fix|Recommendations/);
   assert.match(b.read('try/board/history.md'), /No history yet/);
-  assert.match(b.read('try/board/5 Done/Sprint 1/AUTH-Login page.md'), /Created: 2026-11-23 by \[\S+ JD\]/);
-  assert.deepStrictEqual(fs.readdirSync(b.at('try/board/_Users')).sort(), ['AI.md', 'JD.md']);
+  assert.match(b.read('try/board/5 Done/Sprint 1/AUTH-Login page.md'), /Created: 2026-11-23 by \[\S+ ME\]/);
+  assert.deepStrictEqual(fs.readdirSync(b.at('try/board/_Users')).sort(), ['AI.md', 'ME.md']);
   assert.ok(b.has('try/.vscode/tasks.json'));
   // a second run keeps what was changed
   b.write('try/board/1 Backlog/Mine.md', 'x\n');

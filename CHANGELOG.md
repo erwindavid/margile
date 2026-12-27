@@ -3,6 +3,10 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## Unreleased
+
+- The developer of the example is now Morgan Ellis, whose initials are `ME`.
+
 ## 0.6.0 (2026-12-26)
 
 - New command `margile example`: it creates a folder with an example board, to try Margile without touching your project.

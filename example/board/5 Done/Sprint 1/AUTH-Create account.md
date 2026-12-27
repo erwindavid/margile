@@ -4,7 +4,7 @@
 
 🔵 [5 Done](../../_Status/5%20Done.md) / [Sprint 1](../../_Sprints/Sprint%201.md) / [AUTH](../../_Epics/AUTH.md)-Create account.md
 
-Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 JD](../../_Users/JD.md)
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 ME](../../_Users/ME.md)
 
 # Create account
 
@@ -26,6 +26,6 @@ Ask only for a name, an e-mail and a password.
 
 The delivery company may ask for one, so we could collect it right away.
 
-### JD: No, an e-mail is enough.
+### ME: No, an e-mail is enough.
 
 We can ask for it at the first delivery. A shorter form is easier to complete.
