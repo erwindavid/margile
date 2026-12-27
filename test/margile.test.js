@@ -376,7 +376,9 @@ test('check shows what is wrong, without changing anything', (t) => {
     const code = main(['check', b.at('.')]);
     return { code, lines: said };
   };
-  b.write('1 Backlog/Good.md', ['[item](Other.md#part) [folder](../_Epics) [web](https://example.com/none) [part](#here)',
+  // "/..." starts from the folder that holds the board
+  const root = `/${path.basename(b.at('.'))}/1%20Backlog/Good.md`;
+  b.write('1 Backlog/Good.md', [`[item](Other.md#part) [folder](../_Epics) [web](https://example.com/none) [part](#here) [root](${root})`,
     '`[code](none.md)` <!-- [comment](none.md) -->', '```', '[code](none.md)', '```', '![image](<a b(1).png>) ![same](a%20b(1).png "Title")'].join('\n'));
   b.write('1 Backlog/a b(1).png', '');
   b.write('1 Backlog/X-Other.md', 'x\n');
@@ -389,7 +391,7 @@ test('check shows what is wrong, without changing anything', (t) => {
   // the lines are those of the file, header included
   const lines = b.read('1 Backlog/X-Other.md').split('\n').length;
   fs.appendFileSync(b.at('1 Backlog/X-Other.md'), '[gone](None.md)\n![gone](img/none.png "Title")\n');
-  fs.appendFileSync(b.at('_Epics/X.md'), '\n[gone](../none.txt)\n');
+  fs.appendFileSync(b.at('_Epics/X.md'), '\n[gone](../none.txt) [root](/docs/none.md#a)\n');
   b.write('2 To Do/Y-Good.md', 'x\n');
   b.write('Lost.md', 'x\n');
   b.write('_Status/9 Gone.md', '# Gone\n\nMy notes\n');
@@ -409,7 +411,8 @@ test('check shows what is wrong, without changing anything', (t) => {
   assert.ok(found.includes(`ERROR  1 Backlog/X-Other.md:${lines}: broken link to None.md`), text);
   assert.ok(found.includes(`ERROR  1 Backlog/X-Other.md:${lines + 1}: broken link to img/none.png`), text);
   assert.match(text, /_Epics\/X\.md:\d+: broken link to \.\.\/none\.txt/);
-  assert.match(found.at(-1), /^2 items checked, 7 errors, 0 warnings$/);
+  assert.match(text, /broken link to \/docs\/none\.md#a/);
+  assert.match(found.at(-1), /^2 items checked, 8 errors, 0 warnings$/);
 });
 
 test('check asks for an update when files moved, instead of calling their links broken', (t) => {
@@ -452,6 +455,52 @@ test('the links of an item to code, images and pages still work after it moves',
   assert.strictEqual(b.read('board/2 To Do/S 1/Idea.md'), moved, 'a second run changes nothing');
   main1('move', 'Idea', 'Backlog');
   assert.match(b.read('board/1 Backlog/Idea.md'), /\[a\]\(\.\.\/\.\.\/src\/my%20app\.js#L10\).*!\[c\]\(shot\.png\)/);
+});
+
+test('the last item moved comes first once the work has started, and its header says when', (t) => {
+  const b = makeBoard(t);
+  for (const f of ['Alpha', 'Beta', 'Gamma']) b.write(`2 To Do/S1/${f}.md`, 'x\n');
+  fs.mkdirSync(b.at('5 Done'));
+  b.update();
+  const order = (page) => [...b.read(page).matchAll(/\[(Alpha|Beta|Gamma)\]/g)].map((m) => m[1]).join();
+  assert.doesNotMatch(b.read('2 To Do/S1/Beta.md'), /Moved:/, 'not before a move');
+  for (const f of ['Alpha', 'Beta', 'Gamma']) b.move(`2 To Do/S1/${f}.md`, '5 Done');
+  assert.match(b.read('5 Done/S1/Beta.md'), /Created: \S+ by \[[^\n]+\) · Moved: \d{4}-\d\d-\d\d \d\d:\d\d\n/);
+  assert.strictEqual(order('_Sprints/S1.md'), 'Alpha,Beta,Gamma', 'by name in the same minute');
+  const date = (f, when) => b.write(`5 Done/S1/${f}.md`, b.read(`5 Done/S1/${f}.md`).replace(/Moved: .*/, `Moved: ${when}`));
+  date('Alpha', '2026-01-02 09:59');
+  date('Beta', '2026-01-02 10:00');
+  date('Gamma', '2025-12-31 23:00');
+  b.update();
+  for (const page of ['boards.md', '_Sprints/S1.md', '_Status/5 Done.md']) assert.strictEqual(order(page), 'Beta,Alpha,Gamma', page);
+  // neither an edit nor the new name of a status is a move
+  fs.appendFileSync(b.at('5 Done/S1/Alpha.md'), 'more\n');
+  fs.renameSync(b.at('5 Done'), b.at('5 Finished'));
+  renameStatus(b.at('.'), ['2 To Do', '5 Done'], ['2 To Do', '5 Finished']);
+  b.update();
+  assert.match(b.read('5 Finished/S1/Alpha.md'), /Moved: 2026-01-02 09:59\n/);
+  // back to be planned: in the order of the explorer again
+  b.move('5 Finished/S1/Gamma.md', '2 To Do');
+  b.move('5 Finished/S1/Alpha.md', '2 To Do');
+  b.write('2 To Do/S1/Alpha.md', b.read('2 To Do/S1/Alpha.md').replace(/Moved: .*/, 'Moved: 2020-01-01 00:00'));
+  b.update();
+  assert.strictEqual(order('_Status/2 To Do.md'), 'Alpha,Gamma');
+});
+
+test('the date of a former move is read from git', (t) => {
+  const b = makeBoard(t);
+  const git = (date, ...args) => execFileSync('git', ['-C', b.at('.'), '-c', 'user.name=Jane', '-c', 'user.email=jane@example.com', ...args],
+    { stdio: 'ignore', env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } });
+  b.write('2 To Do/Old.md', 'x\n');
+  b.write('5 Done/Never moved.md', 'x\n');
+  const commit = (date) => { git(date, 'add', '-A'); git(date, 'commit', '-qm', 'x'); };
+  git('', 'init', '-q');
+  commit('2026-01-01T10:00:00');
+  fs.renameSync(b.at('2 To Do/Old.md'), b.at('5 Done/Old.md'));
+  commit('2026-01-05T11:30:00');
+  b.update();
+  assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Moved: 2026-01-05 11:30\n/);
+  assert.doesNotMatch(b.read('5 Done/Never moved.md'), /Moved:/);
 });
 
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
