@@ -3,23 +3,21 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
-## Unreleased
+## 0.7.0 (2026-12-27)
 
-- New command `margile check`: it shows what is wrong in the board, without changing anything: titles used twice,
-  misplaced files, and links in your text that lead nowhere, with their line. It ends with an error code, for a script
-  or a git hook.
-- The last item moved now comes first in In Progress, In Review, Done and Dropped, on the board and on the pages of the
-  sprints and statuses. The header of an item says when it last changed status, as in `Status changed: 2026-12-27 14:23`; for
-  the items moved before, the date comes from git. The first update writes it in their files.
-- When an item moves, the links in its text to your code, images and other files keep working. Until now, planning an
-  item in a sprint broke them.
-- The links with a title, as in `[text](page.md "title")`, are also repaired when an item moves.
 - New command `margile next`: what waits for you, from the items to review to the next one to start. An AI assistant runs
   `margile next @AI`, and also gets the text of the item to work on.
 - New command `margile guide`: the rules of the board for an AI assistant. A single line in `CLAUDE.md` or `AGENTS.md`
   leads to it, and replaces the block to copy from the README. `margile init` writes this line in a new project.
-- `margile watch` tells you when an item comes to be reviewed, and shows each item that moves:
-  `SHOP-Order receipt.md: To Do/Sprint 2 → In Progress/Sprint 2`. `margile update` shows them too.
+- New command `margile check`: what is wrong in the board, such as titles used twice, misplaced files, and links in your
+  text that lead nowhere. It changes nothing, and ends with an error code, for a script or a git hook.
+- The last item moved comes first in In Progress, In Review, Done and Dropped. The header of an item says when it last
+  changed status, after `Status changed:`. For the items moved before, the date comes from git: the first update writes
+  it in their files.
+- When an item moves, the links in its text to your code, images and other files keep working. Until now, planning an
+  item in a sprint broke them. The links with a title, as in `[text](page.md "title")`, are repaired too.
+- `margile watch` shows each item that moves, as in `SHOP-Order receipt.md: To Do/Sprint 2 → In Progress/Sprint 2`, and
+  tells you when one comes to be reviewed.
 - The developer of the example is now Morgan Ellis, whose initials are `ME`.
 
 ## 0.6.0 (2026-12-26)
