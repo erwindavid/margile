@@ -3,10 +3,11 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
-## Unreleased
+## 0.7.2 (2026-12-28)
 
 - There is now an [extension for VS Code](https://margile.erwindavid.com/docs#extension): it opens the board in one click,
   counts the items to review, and notifies you when an item changes status.
+- The [documentation](https://margile.erwindavid.com/docs) is now a page of the site, and the README is shorter.
 - A second `margile watch` on the same board says so and stops, instead of repeating every message.
 - The page that Margile creates for you with your first item goes away with it, if you wrote nothing in the page.
 
