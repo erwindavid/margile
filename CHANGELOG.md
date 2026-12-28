@@ -3,6 +3,13 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.7.3 (2026-12-28)
+
+- The [VS Code extension](https://margile.erwindavid.com/docs#extension) no longer needs the `margile` command: it creates
+  the board with a button, and keeps it up to date while VS Code is open. If you installed it before, install the new file.
+- In a board created by the extension, the rules for an AI assistant are in `board/guide.md`. The command keeps this file
+  up to date too; earlier versions report it as a misplaced item.
+
 ## 0.7.2 (2026-12-28)
 
 - There is now an [extension for VS Code](https://margile.erwindavid.com/docs#extension): it opens the board in one click,
