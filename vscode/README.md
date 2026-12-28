@@ -8,10 +8,9 @@ status is a folder.
 - The icon in the activity bar opens the preview of the board.
 - The status bar counts the items to review. Hover to read their titles.
 - A notification says when an item changes status, with a button to open it.
-- If the board is not kept up to date, the extension offers to start `margile watch`.
+- The board stays up to date while VS Code is open, once you agree. If `margile watch` is running, the extension leaves it to it.
 
-The icon and the counter appear when the project has a board. To create one, follow the
-[README of Margile](https://github.com/erwindavid/margile#readme).
+If the project has no board, click the icon, then "Create a Board". The `margile` command is not needed.
 
-The extension only reads the files of the board. To report a problem,
+The extension only changes files once you agree. To report a problem,
 [open an issue](https://github.com/erwindavid/margile/issues).

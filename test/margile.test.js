@@ -570,6 +570,25 @@ test('guide shows the rules with the names of this board', (t) => {
   assert.match(said[0], /Then run `margile move "<item>" "Done"`\./, 'without a review');
 });
 
+test('a board made by the VS Code extension does not need the command', (t) => {
+  const b = makeBoard(t);
+  const { init } = require('../lib/init');
+  const lines = [];
+  assert.strictEqual(init(b.at('.'), (line) => lines.push(line), true), 0);
+  assert.ok(!fs.existsSync(b.at('.vscode/tasks.json')));
+  assert.match(fs.readFileSync(b.at('AGENTS.md'), 'utf8'), /to change its status, move the file/);
+  assert.strictEqual(lines.length, 1); // nothing left to do by hand
+});
+
+test('a board is held while its process keeps the lock alive', (t) => {
+  const b = makeBoard(t);
+  const { hold, held } = require('../lib/lock');
+  assert.strictEqual(held(b.at('.')), false);
+  assert.strictEqual(hold(b.at('.')), undefined);
+  assert.strictEqual(held(b.at('.')), true);
+  assert.strictEqual(held(b.at('missing')), false);
+});
+
 test('init leads the assistant to the guide, and leaves existing instructions alone', (t) => {
   const b = makeBoard(t);
   const said = [];

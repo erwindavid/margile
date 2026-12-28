@@ -1,13 +1,23 @@
 'use strict';
-// A button for the board, the number of items to review, and a notification when an item changes status. It only reads: "margile watch" does the work.
+// A button for the board, the number of items to review, and a notification when an item changes status.
+// It can also create the board, and keep it up to date once the user agrees.
+const { fork } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
-const B = require('./board'); // the one of margile, copied when the extension is packaged
+// the code of margile, copied by build.js
+const B = require('./margile/lib/board');
+const { held } = require('./margile/lib/lock');
+const { init } = require('./margile/lib/init');
 
 const TITLES_MAX = 10;
 const TOASTS_MAX = 3;
 const LATE = 5000; // "margile watch" writes the header of an item within a second or two
-const START = 'Start margile watch';
+const CHECK = 5000; // leaves the time to a "margile watch" started with the project to come first
+const FAILURES_MAX = 3;
+const YES = 'Keep Up to Date';
+const NEVER = 'Not for This Project';
+const DETAILS = 'Show Details';
 
 function activate(context) {
   let page; // the boards.md of this project
@@ -17,6 +27,10 @@ function activate(context) {
   let late = 0; // since when an item has waited for its header
   let offered = false;
   let places; // the status of each item, by title, at the last count
+  let updating; // the process that updates the board
+  let failures = 0;
+  let problems = ''; // the errors already told
+  const output = vscode.window.createOutputChannel('Margile');
   const api = { toast: vscode.window.showInformationMessage }; // replaced in the tests
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
   bar.name = 'Margile';
@@ -28,21 +42,88 @@ function activate(context) {
     if (item) await vscode.commands.executeCommand('markdown.showPreview', vscode.Uri.joinPath(page, '..', item.path));
   };
 
-  /** Runs the task that "margile init" installs, or the command in a terminal. */
-  const startWatch = async () => {
-    const task = (await vscode.tasks.fetchTasks()).find((t) => t.name === 'Margile: watch');
-    if (task) {
-      await vscode.tasks.executeTask(task);
-      return;
-    }
-    const terminal = vscode.window.createTerminal({ name: 'Margile: watch', cwd: vscode.Uri.joinPath(page, '..') });
-    terminal.sendText('margile watch');
-    terminal.show(true);
+  const details = (answer) => answer === DETAILS && output.show(true);
+
+  // whether the user wants this board kept up to date: true, false, or undefined when never asked
+  const choice = () => page && context.workspaceState.get(`watch:${page.fsPath}`);
+  const choose = async (value) => {
+    if (!page) return;
+    await context.workspaceState.update(`watch:${page.fsPath}`, value);
+    failures = 0;
+    if (value) keep();
+    else stop();
   };
 
-  /** Offers to start "margile watch", once, when items stay without an up to date header. */
+  const stop = () => {
+    updating?.kill();
+    updating = undefined;
+  };
+
+  /** Tells the errors of the board, which nobody would see otherwise, once each time they change. */
+  const tellProblems = (text) => {
+    const found = text.split('\n').filter((l) => l.startsWith('ERROR ')).map((l) => l.replace(/^ERROR +/, ''));
+    if (found.length && found.join('\n') !== problems) {
+      api.toast(`${found[0]}${found.length > 1 ? ` (+ ${found.length - 1} more)` : ''}`, DETAILS).then(details);
+    }
+    problems = found.join('\n');
+  };
+
+  /** Updates the board, if the user agreed and if no "margile watch" does. */
+  const keep = () => {
+    if (updating || !choice() || failures >= FAILURES_MAX) return;
+    const board = path.dirname(page.fsPath);
+    if (!fs.existsSync(board) || held(board)) return;
+    const child = fork(path.join(__dirname, 'watch.js'), [board], {
+      silent: true, execArgv: [], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    });
+    updating = child;
+    child.stdout.setEncoding('utf8').on('data', (text) => {
+      output.append(text);
+      tellProblems(text);
+    });
+    child.stderr.setEncoding('utf8').on('data', (text) => output.append(text));
+    const ended = (code) => {
+      if (updating !== child) return; // stopped on purpose
+      updating = undefined;
+      if (!code) return; // a "margile watch" took over
+      failures += 1;
+      if (failures === FAILURES_MAX) api.toast('The board cannot be kept up to date.', DETAILS).then(details);
+    };
+    child.on('exit', (code, signal) => ended(code ?? signal));
+    child.on('error', (e) => {
+      output.appendLine(e.message);
+      ended(1);
+    });
+  };
+
+  /** "margile init", in the folder of the project. */
+  const create = async () => {
+    const folders = vscode.workspace.workspaceFolders || [];
+    const folder = folders.length > 1 ? await vscode.window.showWorkspaceFolderPick() : folders[0];
+    if (!folder) return;
+    const lines = [];
+    try {
+      init(folder.uri.fsPath, (line) => lines.push(line), true);
+    } catch (e) {
+      lines.push(`ERROR  ${e.message}`);
+    }
+    output.appendLine(lines.join('\n'));
+    const failed = lines.find((l) => l.startsWith('ERROR '));
+    if (failed) {
+      api.toast(failed.replace(/^ERROR +/, ''), DETAILS).then(details);
+      return;
+    }
+    await find();
+    await choose(true); // the button says it
+    await open();
+    if (lines.some((l) => l.startsWith('TO DO '))) {
+      api.toast('The board is created. Your own settings were left as they are: some lines are to add.', DETAILS).then(details);
+    }
+  };
+
+  /** Offers to keep the board up to date, once, when nothing does. */
   const checkWatch = (data) => {
-    if (![...data.items.values()].some((i) => !i.duplicate && i.text.trim() && B.lastStatus(i.text) !== i.status)) {
+    if (fs.existsSync(page.fsPath) && ![...data.items.values()].some((i) => !i.duplicate && i.text.trim() && B.lastStatus(i.text) !== i.status)) {
       late = 0;
       offered = false;
       return;
@@ -52,9 +133,10 @@ function activate(context) {
     if (left > 0) {
       clearTimeout(lateTimer);
       lateTimer = setTimeout(count, left + 50);
-    } else if (!offered) {
+    } else if (!offered && choice() === undefined) {
       offered = true;
-      api.toast('The board is not being updated.', START).then((answer) => answer && startWatch());
+      api.toast('The board is not up to date. Margile can update its files while VS Code is open.', YES, NEVER)
+        .then((answer) => answer && choose(answer === YES));
     }
   };
 
@@ -107,9 +189,14 @@ function activate(context) {
   /** The board closest to the root of the project. */
   const find = async () => {
     const depth = (uri) => uri.path.split('/').length;
-    const found = await vscode.workspace.findFiles('**/boards.md', '**/node_modules/**');
+    // git ignores boards.md: in a new clone, only the pages of the statuses tell where the board is
+    const found = (await vscode.workspace.findFiles('**/{boards.md,_Status/*.md}', '**/node_modules/**'))
+      .map((uri) => (uri.path.endsWith('/boards.md') ? uri : vscode.Uri.joinPath(uri, '..', '..', 'boards.md')));
     const [first] = found.sort((a, b) => depth(a) - depth(b) || a.path.localeCompare(b.path));
     if (first?.toString() !== page?.toString()) {
+      stop();
+      failures = 0;
+      problems = '';
       page = first;
       places = undefined;
       late = 0;
@@ -121,12 +208,14 @@ function activate(context) {
       watcher?.onDidChange(later);
     }
     await vscode.commands.executeCommand('setContext', 'margile.hasBoard', !!page);
+    await vscode.commands.executeCommand('setContext', 'margile.noBoard', !page);
     count();
   };
 
   const open = async () => {
     if (!page) await find();
-    if (page) await vscode.commands.executeCommand('markdown.showPreview', page);
+    if (!page) return; // the panel shows the button that creates a board
+    if (fs.existsSync(page.fsPath)) await vscode.commands.executeCommand('markdown.showPreview', page);
     await vscode.commands.executeCommand('workbench.view.explorer');
   };
 
@@ -135,13 +224,17 @@ function activate(context) {
     treeDataProvider: { getChildren: () => [], getTreeItem: (item) => item },
   });
   const boards = vscode.workspace.createFileSystemWatcher('**/boards.md', false, true, false);
-  context.subscriptions.push(bar, view, boards,
+  const keeper = setInterval(keep, CHECK);
+  context.subscriptions.push(bar, view, boards, output,
     vscode.commands.registerCommand('margile.open', open),
+    vscode.commands.registerCommand('margile.create', create),
+    vscode.commands.registerCommand('margile.keep', () => choose(true)),
+    vscode.commands.registerCommand('margile.stop', () => choose(false)),
     view.onDidChangeVisibility(({ visible }) => { if (visible) open(); }),
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
-    { dispose: () => { clearTimeout(timer); clearTimeout(lateTimer); watcher?.dispose(); } });
-  return find().then(() => Object.assign(api, { bar, view })); // for the tests
+    { dispose: () => { clearTimeout(timer); clearTimeout(lateTimer); clearInterval(keeper); stop(); watcher?.dispose(); } });
+  return find().then(() => Object.assign(api, { bar, view, choice, updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };

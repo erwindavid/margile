@@ -1,8 +1,8 @@
 {
   "name": "margile",
   "displayName": "Margile",
-  "description": "Open your Margile board from the activity bar and see the items to review.",
-  "version": "0.1.0",
+  "description": "Create a Margile board, keep it up to date and see the items to review.",
+  "version": "0.2.0",
   "publisher": "erwindavid",
   "icon": "icon.png",
   "keywords": [
@@ -39,12 +39,39 @@
         "command": "margile.open",
         "title": "Open the Board",
         "category": "Margile"
+      },
+      {
+        "command": "margile.create",
+        "title": "Create a Board",
+        "category": "Margile"
+      },
+      {
+        "command": "margile.keep",
+        "title": "Keep the Board Up to Date",
+        "category": "Margile"
+      },
+      {
+        "command": "margile.stop",
+        "title": "Stop Updating the Board",
+        "category": "Margile"
       }
     ],
     "menus": {
       "commandPalette": [
         {
           "command": "margile.open",
+          "when": "margile.hasBoard"
+        },
+        {
+          "command": "margile.create",
+          "when": "margile.noBoard && workspaceFolderCount > 0"
+        },
+        {
+          "command": "margile.keep",
+          "when": "margile.hasBoard"
+        },
+        {
+          "command": "margile.stop",
           "when": "margile.hasBoard"
         }
       ]
@@ -63,14 +90,20 @@
         {
           "id": "margile.board",
           "name": "Board",
-          "when": "margile.hasBoard"
+          "when": "margile.hasBoard || margile.noBoard && workspaceFolderCount > 0"
         }
       ]
     },
     "viewsWelcome": [
       {
         "view": "margile.board",
-        "contents": "[Open the board](command:margile.open)"
+        "contents": "[Open the Board](command:margile.open)",
+        "when": "margile.hasBoard"
+      },
+      {
+        "view": "margile.board",
+        "contents": "This project has no board yet. A board is a folder of Markdown files: each file is an item, each folder a status.\n[Create a Board](command:margile.create)\nThis adds a board folder, with instructions for your AI assistant. Margile then keeps the board up to date while VS Code is open.",
+        "when": "margile.noBoard"
       }
     ]
   },
