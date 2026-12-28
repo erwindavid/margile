@@ -14,8 +14,12 @@ then restart `margile watch`.
 - When an item moves, the links in its text to your code, images and other files keep working. Until now, planning an
   item in a sprint broke them.
 - The links with a title, as in `[text](page.md "title")`, are also repaired when an item moves.
-- New command `margile next`: it shows the next item to start, its file and what is already started. With a user, as in
-  `margile next @AI`, it looks at their items, then at those of nobody. Handy for an AI assistant.
+- New command `margile next`: what waits for you, from the items to review to the next one to start. An AI assistant runs
+  `margile next @AI`, and also gets the text of the item to work on.
+- New command `margile guide`: the rules of the board for an AI assistant. A single line in `CLAUDE.md` or `AGENTS.md`
+  leads to it, and replaces the block to copy from the README. `margile init` writes this line in a new project.
+- `margile watch` tells you when an item comes to be reviewed, and shows each item that moves:
+  `SHOP-Order receipt.md: To Do/Sprint 2 → In Progress/Sprint 2`. `margile update` shows them too.
 - The developer of the example is now Morgan Ellis, whose initials are `ME`.
 
 ## 0.6.0 (2026-12-26)

@@ -9,6 +9,7 @@ const { update, renameStatus } = require('../lib/update');
 const { events } = require('../lib/history');
 const { main } = require('../lib/cli');
 const { parseName } = require('../lib/board');
+const { reminder } = require('../lib/next');
 
 function makeBoard(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'margile-'));
@@ -350,13 +351,18 @@ test('next shows what to start, without changing anything', (t) => {
     .map((f) => `${f} ${fs.statSync(b.at(f)).mtimeMs} ${b.read(f)}`);
   const before = all();
 
-  assert.deepStrictEqual(next('@ai'), { code: 0, text: ['Already started by @AI:', '  Running · In Progress', '',
+  const ai = next('@ai');
+  assert.strictEqual(ai.code, 0);
+  assert.strictEqual(ai.text, ['Already started (1)', '  Running · In Progress', '',
     'Next: Mine · S2 · @AI', `  File: ${path.join('2 To Do', 'S2', 'BB-Mine.md')}`,
-    '  To start it: margile move "Mine" "In Progress"', '  3 more in To Do'].join('\n') });
-  const anyone = next().text;
-  assert.match(anyone, /^Already started:\n {2}Running · In Progress · @AI\n {2}Checked · In Review · @JD\n\nNext: Free · S2 · nobody\n/);
-  assert.match(anyone, /4 more in To Do$/, 'never the backlog');
-  assert.match(next('@Jane Doe').text, /Next: Hers · S2 · @JD/, 'a full name works too');
+    '  To start it: margile move "Mine" "In Progress"', '  3 more in To Do', '',
+    `--- Running · In Progress · ${path.join('3 In Progress', 'S2', 'Running.md')}`, '', 'x', '', '---',
+    'When it is finished: write its result in the file, then margile move "Running" "In Review"'].join('\n'));
+  const mine = next().text;
+  assert.match(mine, /^To review \(1\)\n {2}Checked · @JD\n\nNext: Free · S2 · nobody\n/, 'for whoever runs it');
+  assert.doesNotMatch(mine, /---/, 'the text is for a named user');
+  const jane = next('@Jane Doe').text;
+  assert.match(jane, /^In Review \(1\)\n {2}Checked\n\nNext: Hers · S2 · @JD/, 'a full name works too');
   assert.deepStrictEqual(all(), before, 'nothing is written');
 
   assert.strictEqual(next('@Bob').code, 1);
@@ -501,6 +507,108 @@ test('the date of a former move is read from git', (t) => {
   b.update();
   assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Status changed: 2026-01-05 11:30\n/);
   assert.doesNotMatch(b.read('5 Done/Never moved.md'), /Status changed:/);
+});
+
+test('next gives the links of the item, and how long the reviews have waited', (t) => {
+  const b = makeBoard(t);
+  let said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('_Users/AI.md', '');
+  b.write('2 To Do/S1/Now.md', 'After [that](Before.md#x).\n');
+  b.write('5 Done/S1/Before.md', 'x\n');
+  fs.mkdirSync(b.at('3 In Progress'));
+  for (const f of ['New', 'Old']) b.write(`4 In Review/S1/${f} @AI.md`, 'x\n');
+  b.update();
+  const date = (f, days) => {
+    const when = new Date(Date.now() - days * 86400000).toLocaleDateString('sv-SE');
+    b.write(`4 In Review/S1/${f}.md`, b.read(`4 In Review/S1/${f}.md`).replace(/( · Created: .*)/, `$1 · Status changed: ${when} 10:00`));
+  };
+  date('New', 1);
+  date('Old', 3);
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  main(['next']);
+  assert.match(said.join('\n'), /^To review \(2\)\n {2}Old · @AI · for 3 days\n {2}New · @AI · since yesterday\n/);
+  said = [];
+  main(['next', '@AI']);
+  assert.match(said.join('\n'), /It belongs to nobody: margile assign "Now" @AI\n[\s\S]*\nItems it links to: Before \(Done\)\n/);
+});
+
+test('guide shows the rules with the names of this board', (t) => {
+  const b = makeBoard(t);
+  let said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('_Users/ROBOT.md', '');
+  for (const s of ['0 Ideas backlog', '1 Ready', '2 Doing', '3 Checking', '4 Done']) fs.mkdirSync(b.at(s));
+  b.update();
+  said = [];
+  assert.strictEqual(main(['guide', b.at('.')]), 0);
+  assert.match(said[0], /ROBOT \(ROBOT\)[\s\S]*move "<item>" "Doing"[\s\S]*\/0 Ideas backlog\/EPIC-Title\.md[\s\S]*move "<item>" "Checking"/);
+  fs.rmdirSync(b.at('3 Checking'));
+  b.update();
+  said = [];
+  main(['guide', b.at('.')]);
+  assert.match(said[0], /Then run `margile move "<item>" "Done"`\./, 'without a review');
+});
+
+test('init leads the assistant to the guide, and leaves existing instructions alone', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  main(['init', b.at('new')]);
+  assert.match(b.read('new/AGENTS.md'), /`margile guide`/);
+  assert.strictEqual(b.read('new/CLAUDE.md'), '@AGENTS.md\n');
+  assert.doesNotMatch(said.join('\n'), /TO DO/);
+  b.write('old/CLAUDE.md', 'Mine\n');
+  main(['init', b.at('old')]);
+  assert.strictEqual(b.read('old/CLAUDE.md'), 'Mine\n');
+  assert.ok(!b.has('old/AGENTS.md'));
+  assert.match(said.join('\n'), /TO DO {2}for your AI assistant, add this line to .*CLAUDE\.md:[\s\S]*margile guide/);
+});
+
+test('update tells where the items that moved were, and where they are', (t) => {
+  const b = makeBoard(t);
+  for (const s of ['1 Backlog', '3 In Progress', '5 Done']) fs.mkdirSync(b.at(s), { recursive: true });
+  b.write('2 To Do/S1/SHOP-One.md', 'x\n');
+  b.write('2 To Do/S1/Two.md', 'x\n');
+  const run = () => { const said = []; update(b.at('.'), (l) => said.push(l)); return said; };
+  assert.strictEqual(run().length, 1, 'a new item did not move');
+  // dropped on the status: margile puts it back into its sprint, and tells one move
+  fs.renameSync(b.at('2 To Do/S1/SHOP-One.md'), b.at('3 In Progress/SHOP-One.md'));
+  let said = run();
+  assert.strictEqual(said[0], 'SHOP-One.md: To Do/S1 → In Progress/S1');
+  assert.match(said[1], /^2 items, 1 moved, /);
+  assert.match(run().join(), /^2 items, 0 moved, 0 rewritten/);
+  fs.renameSync(b.at('3 In Progress/S1/SHOP-One.md'), b.at('1 Backlog/SHOP-One.md'));
+  assert.strictEqual(run()[0], 'SHOP-One.md: In Progress/S1 → Backlog');
+  fs.renameSync(b.at('5 Done'), b.at('5 Finished'));
+  assert.doesNotMatch(run().join(), /→/);
+  // "margile move" tells it once
+  said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  main(['move', 'Two', 'In Progress']);
+  assert.strictEqual(said.filter((l) => l.includes('→')).length, 1);
+});
+
+test('watch tells which items come to be reviewed, once', (t) => {
+  const b = makeBoard(t);
+  t.mock.method(console, 'log', () => {});
+  b.write('_Users/AI.md', '');
+  for (const s of ['2 To Do', '3 In Progress', '4 In Review', '5 Done']) fs.mkdirSync(b.at(s));
+  b.write('4 In Review/One.md', 'x\n');
+  b.write('3 In Progress/Two @AI.md', 'x\n');
+  b.update();
+  let said = [];
+  const remind = reminder(b.at('.'), (l) => said.push(l));
+  const again = () => { said = []; remind(); return said.join('\n'); };
+  assert.match(again(), /^👀 To review: One · nobody$/);
+  assert.strictEqual(again(), '');
+  b.move('3 In Progress/Two.md', '4 In Review');
+  assert.match(again(), /^👀 To review: Two · @AI · since today$/);
 });
 
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {

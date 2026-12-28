@@ -92,20 +92,27 @@ progresses. You see it all on the same board.
 
 You can assign items to it too: give it a page, such as `_Users/AI.md`, and an emoji such as 🤖.
 
-Add this to your `CLAUDE.md` or `AGENTS.md`:
+`margile init` adds this line to `AGENTS.md`, included by `CLAUDE.md`. If your project already has one of these files,
+add it yourself:
 
 ```
-Work is tracked in board/. Each item is a Markdown file, and its folder is its status.
-- Read board/boards.md for an overview. To know what to do next, run `margile next`,
-  or `margile next @AI` for the items of _Users/AI.md and those of nobody.
-- To create an item, add board/1 Backlog/EPIC-Title.md. Titles must be unique.
-  EPIC is one uppercase word, A to Z and digits only.
-- To change its status, move the file to another status folder.
-- To assign it, write a user after `Assignee:` in its header, such as ME for _Users/ME.md.
-- Never edit the rest of the header, or the generated pages.
-- If `margile watch` is not running, run `margile update` after your changes.
-- Then run `margile check`, and fix the errors it shows.
+Work is tracked in board/. Before working on it, run `margile guide` and follow it.
 ```
+
+`margile guide` prints the rules for the assistant: how to choose an item, write down the decisions and the result,
+and report to you. They come with Margile, so they stay up to date. Keep the rules of your own project in your file.
+
+Then "go on with the next item" is enough. The assistant runs `margile next @AI`, does the work and moves the item to
+In Review. You run `margile next` to see what waits for you:
+
+```
+To review (1)
+  Order receipt · @AI · since yesterday
+
+Next: Gift cards · Sprint 2 · @ME
+```
+
+`margile watch` also tells you when an item comes to be reviewed.
 
 ## Commands
 
@@ -116,7 +123,8 @@ Work is tracked in board/. Each item is a Markdown file, and its folder is its s
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
 | `margile check [folder]` | shows what is wrong, with the file and the line: titles used twice, misplaced files, broken links. It changes nothing, and ends with an error code for your scripts |
-| `margile next [@<user>]` | shows the next item to start, from the oldest sprint: one of this user, or of nobody. It changes nothing |
+| `margile next [@<user>]` | shows what waits for you: the items to review, those you started, and the next one, from the oldest sprint. Name a user, such as `@AI`, to see theirs, with the text of the item to work on. It changes nothing |
+| `margile guide [folder]` | shows the rules of the board for an AI assistant |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/ME.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
 
@@ -142,6 +150,8 @@ VS Code can run `margile watch` for you when the folder opens, once you allow au
 - **Empty sprint folders tidy themselves up** when an item moves. The one in To Do stays until the sprint is over,
   and the status folders always stay.
 - **Move files, not whole folders**, and save an item before you move it.
+- **The items to review are those of the last `open` status**, here In Review, when there are at least three.
+  `margile next` shows them all, whoever they are assigned to.
 - **Statuses are yours**: add, rename or delete the folders, and number them to order them. The page of each
   one, in `_Status/`, says whether it counts as `backlog`, `open` or `done`.
 - **The last item moved comes first** in the columns of the work started or finished. The header of each item
