@@ -279,6 +279,24 @@ test('authors are matched by git e-mail, and empty "Git" lines are filled', (t) 
   assert.match(b.read('_Users/JA.md'), /Git := jane@example\.com\n/);
 });
 
+test('my page goes with my only item, unless something was written in it', (t) => {
+  const b = makeBoard(t);
+  execFileSync('git', ['-C', b.at('.'), 'init', '-q']);
+  for (const [key, value] of [['name', 'Jane Doe'], ['email', 'jane@example.com']]) execFileSync('git', ['-C', b.at('.'), 'config', `user.${key}`, value]);
+  fs.mkdirSync(b.at('1 Backlog'));
+  const trial = (change) => {
+    b.write('1 Backlog/Try.md', 'x\n');
+    b.update();
+    assert.match(b.read('_Users/JD.md'), /# Jane Doe[\s\S]*Git := jane@example\.com/);
+    change?.();
+    fs.unlinkSync(b.at('1 Backlog/Try.md'));
+    b.update();
+    return b.has('_Users/JD.md');
+  };
+  assert.strictEqual(trial(), false);
+  assert.strictEqual(trial(() => b.write('_Users/JD.md', b.read('_Users/JD.md').replace('Emoji :=', 'Emoji := 🦊'))), true);
+});
+
 test('a new user page is named after the initials, and holds the git e-mail', (t) => {
   const b = makeBoard(t);
   const git = (...args) => execFileSync('git', ['-C', b.at('.'), ...args], { stdio: 'ignore' });

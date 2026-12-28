@@ -6,6 +6,7 @@ then restart `margile watch`.
 ## Unreleased
 
 - A second `margile watch` on the same board says so and stops, instead of repeating every message.
+- The page that Margile creates for you with your first item goes away with it, if you wrote nothing in the page.
 
 ## 0.7.1 (2026-12-27)
 
