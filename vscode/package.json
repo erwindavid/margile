@@ -1,25 +1,80 @@
 {
   "name": "margile",
   "displayName": "Margile",
-  "description": "Open your Margile board in one click, and see what waits for a review.",
-  "version": "0.0.3",
+  "description": "Open your Margile board from the activity bar and see the items to review.",
+  "version": "0.1.0",
   "publisher": "erwindavid",
+  "icon": "icon.png",
+  "keywords": [
+    "kanban",
+    "board",
+    "markdown"
+  ],
+  "homepage": "https://margile.erwindavid.com",
+  "bugs": {
+    "url": "https://github.com/erwindavid/margile/issues"
+  },
   "license": "MIT",
-  "private": true,
-  "repository": { "type": "git", "url": "https://github.com/erwindavid/margile.git", "directory": "vscode" },
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Other"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/erwindavid/margile.git",
+    "directory": "vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
-  "extensionKind": ["workspace"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
   "contributes": {
-    "commands": [{ "command": "margile.open", "title": "Open the Board", "category": "Margile" }],
-    "menus": { "commandPalette": [{ "command": "margile.open", "when": "margile.hasBoard" }] },
-    "viewsContainers": { "activitybar": [{ "id": "margile", "title": "Margile", "icon": "icon.svg" }] },
-    "views": { "margile": [{ "id": "margile.board", "name": "Board", "when": "margile.hasBoard" }] },
-    "viewsWelcome": [{ "view": "margile.board", "contents": "[Open the board](command:margile.open)" }]
+    "commands": [
+      {
+        "command": "margile.open",
+        "title": "Open the Board",
+        "category": "Margile"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "margile.open",
+          "when": "margile.hasBoard"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "margile",
+          "title": "Margile",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "margile": [
+        {
+          "id": "margile.board",
+          "name": "Board",
+          "when": "margile.hasBoard"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "margile.board",
+        "contents": "[Open the board](command:margile.open)"
+      }
+    ]
   },
   "scripts": {
-    "vscode:prepublish": "node -e \"require('fs').copyFileSync('../lib/board.js', 'board.js')\""
+    "vscode:prepublish": "node build.js"
   }
 }

@@ -2,3 +2,4 @@
 *.vsix
 **/._*
 **/.DS_Store
+build.js
