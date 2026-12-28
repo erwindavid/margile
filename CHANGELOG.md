@@ -3,7 +3,7 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
-## Unreleased
+## 0.7.1 (2026-12-27)
 
 - `margile next` always shows its three parts, even when one is empty: to review, in progress and to do. Without a user,
   it shows what everyone has in progress, and how many items of To Do are for others.
