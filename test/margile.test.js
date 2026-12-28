@@ -353,16 +353,16 @@ test('next shows what to start, without changing anything', (t) => {
 
   const ai = next('@ai');
   assert.strictEqual(ai.code, 0);
-  assert.strictEqual(ai.text, ['Already started (1)', '  Running · In Progress', '',
-    'Next: Mine · S2 · @AI', `  File: ${path.join('2 To Do', 'S2', 'BB-Mine.md')}`,
-    '  To start it: margile move "Mine" "In Progress"', '  3 more in To Do', '',
+  assert.strictEqual(ai.text, ['In Review: none', '', 'In progress: 1', '  Running · In Progress', '',
+    'To Do: 4', '  Next: Mine · S2 · @AI', `  File: ${path.join('2 To Do', 'S2', 'BB-Mine.md')}`,
+    '  To start it: margile move "Mine" "In Progress"', '  1 for others: @JD', '',
     `--- Running · In Progress · ${path.join('3 In Progress', 'S2', 'Running.md')}`, '', 'x', '', '---',
     'When it is finished: write its result in the file, then margile move "Running" "In Review"'].join('\n'));
   const mine = next().text;
-  assert.match(mine, /^To review \(1\)\n {2}Checked · @JD\n\nNext: Free · S2 · nobody\n/, 'for whoever runs it');
+  assert.match(mine, /^To review: 1\n {2}Checked · @JD\n\nIn progress: 1\n {2}Running · In Progress · @AI\n\nTo Do: 1\n {2}Next: Free · S2 · nobody\n[\s\S]*\n {2}4 for others: @AI @JD$/, 'for whoever runs it');
   assert.doesNotMatch(mine, /---/, 'the text is for a named user');
   const jane = next('@Jane Doe').text;
-  assert.match(jane, /^In Review \(1\)\n {2}Checked\n\nNext: Hers · S2 · @JD/, 'a full name works too');
+  assert.match(jane, /^In Review: 1\n {2}Checked\n\nIn progress: none\n\nTo Do: 2\n {2}Next: Hers · S2 · @JD/, 'a full name works too');
   assert.deepStrictEqual(all(), before, 'nothing is written');
 
   assert.strictEqual(next('@Bob').code, 1);
@@ -370,7 +370,7 @@ test('next shows what to start, without changing anything', (t) => {
   for (const args of [['AI'], ['@'], ['@AI', '@JD']]) assert.strictEqual(next(...args).code, 2, args.join());
 
   main(['move', 'To Do', 'Done']);
-  assert.match(next('@JD').text, /Next: nothing in To Do for @JD\n {2}1 in the backlog: plan one in a sprint first$/);
+  assert.match(next('@JD').text, /In progress: none\n\nTo Do: none for @JD\n {2}1 in the backlog: plan one in a sprint first$/);
 });
 
 test('check shows what is wrong, without changing anything', (t) => {
@@ -529,7 +529,7 @@ test('next gives the links of the item, and how long the reviews have waited', (
   t.after(() => process.chdir(cwd));
   process.chdir(b.at('.'));
   main(['next']);
-  assert.match(said.join('\n'), /^To review \(2\)\n {2}Old · @AI · for 3 days\n {2}New · @AI · since yesterday\n/);
+  assert.match(said.join('\n'), /^To review: 2\n {2}Old · @AI · for 3 days\n {2}New · @AI · since yesterday\n/);
   said = [];
   main(['next', '@AI']);
   assert.match(said.join('\n'), /It belongs to nobody: margile assign "Now" @AI\n[\s\S]*\nItems it links to: Before \(Done\)\n/);

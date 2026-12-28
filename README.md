@@ -106,10 +106,16 @@ Then "go on with the next item" is enough. The assistant runs `margile next @AI`
 In Review. You run `margile next` to see what waits for you:
 
 ```
-To review (1)
+To review: 1
   Order receipt · @AI · since yesterday
 
-Next: Gift cards · Sprint 2 · @ME
+In progress: none
+
+To Do: 2
+  Next: Gift cards · Sprint 2 · @ME
+  File: board/2 To Do/Sprint 2/SHOP-Gift cards.md
+  To start it: margile move "Gift cards" "In Progress"
+  1 for others: @AI
 ```
 
 `margile watch` also tells you when an item comes to be reviewed.
@@ -123,7 +129,7 @@ Next: Gift cards · Sprint 2 · @ME
 | `margile watch [folder]` | updates the board each time you save or move a file, until you press `Ctrl+C` |
 | `margile update [folder]` | updates the board once |
 | `margile check [folder]` | shows what is wrong, with the file and the line: titles used twice, misplaced files, broken links. It changes nothing, and ends with an error code for your scripts |
-| `margile next [@<user>]` | shows what waits for you: the items to review, those you started, and the next one, from the oldest sprint. Name a user, such as `@AI`, to see theirs, with the text of the item to work on. It changes nothing |
+| `margile next [@<user>]` | shows the items to review, those in progress, and the next one for you, from the oldest sprint. Name a user, such as `@AI`, to see only theirs, with the text of the item to work on. It changes nothing |
 | `margile guide [folder]` | shows the rules of the board for an AI assistant |
 | `margile assign "<item>"... @<user>...` | assigns items to users who have a page, such as `_Users/ME.md`; `@nobody` removes them |
 | `margile move "<item>"... "<destination>"` | moves items to a status, a sprint or both |
