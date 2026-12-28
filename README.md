@@ -48,7 +48,14 @@ margile watch
 Now create your first items, such as `board/1 Backlog/AUTH-Login page.md`. No title needed, the file name is
 the title: just focus on the content, and Margile takes care of the metadata.
 
-To see the board, right-click `board/boards.md` and choose **Open Preview**.
+## See your board
+
+In VS Code, right-click `board/boards.md` and choose **Open Preview**, or open the file and press `Cmd+Shift+V`
+(`Ctrl+Shift+V` on Windows and Linux). The preview shows the board instead of its text. Click a card, a sprint or an
+epic: its page opens in the same tab, as on a website.
+
+Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show
+the board, but they open each page in another tab.
 
 ## How it works
 
