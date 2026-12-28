@@ -3,6 +3,10 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## Unreleased
+
+- A second `margile watch` on the same board says so and stops, instead of repeating every message.
+
 ## 0.7.1 (2026-12-27)
 
 - `margile next` always shows its three parts, even when one is empty: to review, in progress and to do. Without a user,

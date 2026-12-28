@@ -914,6 +914,32 @@ test('watch stops when its board is moved, without creating another one', { time
   assert.ok(!fs.existsSync(b.at('.')));
 });
 
+test('a second watch on the same board stops, and another can start once the first is gone', { timeout: 20000 }, async (t) => {
+  const b = makeBoard(t);
+  b.write('1 Backlog/One.md', 'x\n');
+  b.update();
+  const start = () => {
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'margile.js'), 'watch', b.at('.')]);
+    t.after(() => child.kill());
+    let out = '';
+    const seen = (pattern) => new Promise((resolve) => {
+      const look = () => pattern.test(out) && resolve(out);
+      child.stdout.on('data', look);
+      look();
+    });
+    child.stdout.on('data', (d) => { out += d; });
+    return { child, seen, exit: new Promise((resolve) => { child.on('exit', (code) => resolve({ code, out })); }) };
+  };
+  const first = start();
+  await first.seen(/1 items/);
+  const second = await start().exit;
+  assert.strictEqual(second.code, 0);
+  assert.match(second.out, new RegExp(`already updates this board \\(process ${first.child.pid}\\)`));
+  first.child.kill();
+  await first.exit;
+  await start().seen(/1 items/);
+});
+
 test('former user pages are renamed after their initials', (t) => {
   const b = makeBoard(t);
   b.write('1 Backlog/Item @JD.md', 'x\n');
