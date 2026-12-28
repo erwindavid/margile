@@ -57,6 +57,14 @@ margile watch</pre>
       <p>In VS Code, right-click <code>board/boards.md</code> and choose <strong>Open Preview</strong>, or open the file and press <kbd>Cmd+Shift+V</kbd> (<kbd>Ctrl+Shift+V</kbd> on Windows and Linux). The preview shows the board instead of its text. Click a card, a sprint or an epic: its page opens in the same tab.</p>
       <p>Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show the board, but they open each page in another tab.</p>
 
+      <h3 id="extension">Add the VS Code extension</h3>
+      <p>It is optional. Its icon in the activity bar opens the board in one click. The status bar counts the items to review, and a notification tells you when an item changes status, with a button to open it.</p>
+      <ol>
+        <li>Download <a href="https://github.com/erwindavid/margile/raw/main/vscode/margile.vsix">margile.vsix</a>.</li>
+        <li>In the Extensions view of VS Code, open the <code>…</code> menu, choose <strong>Install from VSIX…</strong> and select the file.</li>
+      </ol>
+      <p>It is not on the Marketplace yet, so it does not update by itself. To update it, do the same with the new file.</p>
+
       <h3>Create your first item</h3>
       <p>Create the file <code>board/1 Backlog/AUTH-Login page.md</code>, write a few words in it and save. It is on the board, in the epic <code>AUTH</code>, with the title “Login page”.</p>
       <p>Margile adds a header at the top of the file, and leaves your text as it is:</p>

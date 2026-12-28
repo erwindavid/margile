@@ -52,6 +52,9 @@ To see your board in VS Code, right-click `board/boards.md` and choose **Open Pr
 epic: its page opens in the same tab, as on a website. [Other editors](https://margile.erwindavid.com/docs#start) with
 a Markdown preview work too.
 
+The optional [VS Code extension](https://margile.erwindavid.com/docs#extension) opens the board in one click, and tells
+you when an item is ready for review.
+
 ## How it works
 
 ```
