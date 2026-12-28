@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margile documentation</title>
+<meta name="description" content="How to use Margile: create and move items, plan sprints, work with an AI assistant, and change the statuses.">
+<link rel="canonical" href="https://margile.erwindavid.com/docs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Margile documentation">
+<meta property="og:description" content="How to use Margile: create and move items, plan sprints, work with an AI assistant, and change the statuses.">
+<meta property="og:url" content="https://margile.erwindavid.com/docs">
+<meta property="og:image" content="https://margile.erwindavid.com/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="name" href="/"><svg viewBox="2 7 60 50" width="30" height="25" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 13a6 6 0 0 1 6-6h13.5a5 5 0 0 1 3.8 1.8L29 13h27a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6zM12.72 20.12h4a1.6 1.6 0 0 1 1.6 1.6v14.16a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-14.16a1.6 1.6 0 0 1 1.6-1.6zM12.72 39.34h4a1.6 1.6 0 0 1 1.6 1.6v7.34a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-7.34a1.6 1.6 0 0 1 1.6-1.6zM21.36 23.84h4a1.6 1.6 0 0 1 1.6 1.6v6.72a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-6.72a1.6 1.6 0 0 1 1.6-1.6zM30 30.04h4a1.6 1.6 0 0 1 1.6 1.6v6.72a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-6.72a1.6 1.6 0 0 1 1.6-1.6zM38.64 23.84h4a1.6 1.6 0 0 1 1.6 1.6v6.72a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-6.72a1.6 1.6 0 0 1 1.6-1.6zM47.28 20.12h4a1.6 1.6 0 0 1 1.6 1.6v7.34a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-7.34a1.6 1.6 0 0 1 1.6-1.6zM47.28 32.52h4a1.6 1.6 0 0 1 1.6 1.6v14.16a1.6 1.6 0 0 1-1.6 1.6h-4a1.6 1.6 0 0 1-1.6-1.6v-14.16a1.6 1.6 0 0 1 1.6-1.6z"/></svg>Margile</a>
+  <nav aria-label="Links">
+    <a href="/docs" aria-current="page">Docs</a>
+    <a href="https://github.com/erwindavid/margile">GitHub</a>
+    <a href="https://www.npmjs.com/package/margile">npm</a>
+  </nav>
+</header>
+
+<main class="docs wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#start">Start</a>
+    <a href="#every-day">Every day</a>
+    <a href="#ai">With an AI assistant</a>
+    <a href="#yours">Make it yours</a>
+    <a href="#commands">Commands</a>
+    <a href="#wrong">When something is wrong</a>
+  </nav>
+
+  <article>
+    <h1>Documentation</h1>
+    <p class="lead">The folder is the status, the file name is the title. This page covers the rest.</p>
+
+    <section id="start">
+      <h2>Start</h2>
+      <h3>Install</h3>
+      <p>Margile needs Node.js 18 or later. Install it once, then create the board in your project:</p>
+      <pre>npm install -g margile
+cd my-project
+margile init
+margile watch</pre>
+      <p><code>margile init</code> creates the <code>board</code> folder, the VS Code settings, and the line that leads an AI assistant to the board. It never overwrites a file. If you already have one of these files, it tells you what to add.</p>
+      <p><code>margile watch</code> updates the board each time you save or move a file. Keep it running while you work. VS Code can start it when you open the project: accept when it asks to allow automatic tasks.</p>
+      <p>To try Margile on an example first, run <code>npx margile example</code>.</p>
+
+      <h3>See the board</h3>
+      <p>In VS Code, right-click <code>board/boards.md</code> and choose <strong>Open Preview</strong>, or open the file and press <kbd>Cmd+Shift+V</kbd> (<kbd>Ctrl+Shift+V</kbd> on Windows and Linux). The preview shows the board instead of its text. Click a card, a sprint or an epic: its page opens in the same tab.</p>
+      <p>Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show the board, but they open each page in another tab.</p>
+
+      <h3>Create your first item</h3>
+      <p>Create the file <code>board/1 Backlog/AUTH-Login page.md</code>, write a few words in it and save. It is on the board, in the epic <code>AUTH</code>, with the title “Login page”.</p>
+      <p>Margile adds a header at the top of the file, and leaves your text as it is:</p>
+      <pre>1 Backlog / AUTH-Login page.md
+
+Assignee: · Created: 2026-12-28 by ME
+
+# Login page</pre>
+      <p>In this header, only type after <code>Assignee:</code>. Margile writes the rest, and adds <code>Status changed:</code> with the date once the item moves.</p>
+    </section>
+
+    <section id="every-day">
+      <h2>Every day</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="What to do for each task">
+      <table>
+        <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
+        <tbody>
+          <tr><td>change the status of an item</td><td>Drag its file onto another status folder. It keeps its sprint.</td></tr>
+          <tr><td>put it in an epic</td><td>Start its name with one uppercase word: <code>SHOP-Gift cards.md</code>.</td></tr>
+          <tr><td>start a sprint</td><td>Create an empty file, <code>board/_Sprints/Sprint 3.md</code>. Margile fills it in, and creates the folder <code>2 To Do/Sprint 3</code>.</td></tr>
+          <tr><td>plan an item</td><td>Drag it into the folder of the sprint, such as <code>2 To Do/Sprint 3</code>.</td></tr>
+          <tr><td>take it out of a sprint</td><td>Drag it back to the backlog.</td></tr>
+          <tr><td>assign it</td><td>Type a user after <code>Assignee:</code>, such as <code>ME</code>, or several: <code>ME, AI</code>.</td></tr>
+          <tr><td>close a sprint</td><td>Create the next one, then run <code>margile move "Sprint 2" "Sprint 3"</code>. Only the unfinished items move.</td></tr>
+          <tr><td>know what to do now</td><td>Run <code>margile next</code>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Save an item before you move it, and move files rather than whole folders.</p>
+
+      <h3>What the board shows</h3>
+      <ul>
+        <li>The sprints in progress come first, then the closed ones. The latest is always on top, so give sprints a number, as in <code>Sprint 3</code>, or a year and week, as in <code>2026S02</code>.</li>
+        <li>Once the work has started, from In Progress to Dropped, the last item moved is on top. In the backlog and To Do, items follow the order of the file names.</li>
+        <li>A column shows ten cards at most in each sprint. A link such as <code>+ 5 more</code> leads to all of them.</li>
+      </ul>
+      <p>The menu at the top of each page leads to the statuses, the sprints, the epics with their roadmap, the users, and the history. The history is read from git on your computer, so it works with any git host. It shows what is committed.</p>
+
+      <h3>Link items together</h3>
+      <p>Write ordinary Markdown links. When an item moves, Margile repairs the links that lead to it, and those in its text that lead to other items, code or images. It cannot follow an item whose title you change: <code>margile check</code> shows the links to fix.</p>
+    </section>
+
+    <section id="ai">
+      <h2>With an AI assistant</h2>
+      <p>Your board is made of files, so any assistant that can edit your project and run a command can use it.</p>
+
+      <h3>Set it up once</h3>
+      <ol>
+        <li>In a new project, <code>margile init</code> has done the first step. Otherwise, add this line to your <code>CLAUDE.md</code> or <code>AGENTS.md</code>:
+          <pre class="long">Work is tracked in board/. Before working on it, run `margile guide` and follow it.</pre></li>
+        <li>Give the assistant a user: create an empty file, <code>board/_Users/AI.md</code>. You can add an emoji after <code>Emoji :=</code>, such as 🤖.</li>
+      </ol>
+      <p><code>margile guide</code> prints the rules for the assistant. They come with Margile, so they stay up to date. The rules of your own project stay in your file, and come first when they differ.</p>
+
+      <h3>A day together</h3>
+      <ol>
+        <li><strong>You plan.</strong> Drag items from the backlog to To Do. The assistant never takes one from the backlog by itself.</li>
+        <li><strong>You say “go on with the next item”.</strong> It runs <code>margile next @AI</code>, which gives it the item to work on and its text, and moves the item to In Progress.</li>
+        <li><strong>It works.</strong> It writes the decisions you make in the chat into the item, so that they are not lost.</li>
+        <li><strong>It finishes.</strong> It writes the result in the item, moves it to In Review, and sums it up in a few lines in the chat.</li>
+        <li><strong>You review.</strong> <code>margile next</code> shows what waits for you, and <code>margile watch</code> tells you when an item arrives. Drag it to Done when you agree.</li>
+      </ol>
+      <pre>To review: 1
+  Order receipt · @AI · since yesterday
+
+In progress: none
+
+To Do: 2
+  Next: Gift cards · Sprint 2 · @ME
+  File: board/2 To Do/Sprint 2/SHOP-Gift cards.md
+  To start it: margile move "Gift cards" "In Progress"
+  1 for others: @AI</pre>
+      <p>These are instructions, and an assistant can forget one. If it does, ask it to run <code>margile guide</code> again.</p>
+    </section>
+
+    <section id="yours">
+      <h2>Make it yours</h2>
+      <h3>Statuses</h3>
+      <p>Add, rename or delete the status folders as you like. The number at the start of a name sets its place, and is not shown on the board. Rename a folder while <code>margile watch</code> is running, so that its page follows.</p>
+      <p>The page of a status, such as <code>_Status/3 In Progress.md</code>, says how it counts, after <code>Type :=</code>:</p>
+      <ul>
+        <li><code>backlog</code>: ideas, outside any sprint</li>
+        <li><code>open</code>: work to do or in progress. With three or more, the last one holds the items to review</li>
+        <li><code>done</code>: finished or dropped, counted in the progress</li>
+      </ul>
+
+      <h3>Epics and sprints</h3>
+      <p>Each has a page in <code>_Epics/</code> or <code>_Sprints/</code>, where you can write a goal and notes. To give it another name, change the <code>#</code> title of its page and keep the file name, which links it to its items. The color of an epic is the emoji after <code>Color :=</code>. Leave it empty for no color.</p>
+
+      <h3>Users</h3>
+      <p>Each user has a page in <code>_Users/</code>. Its <code>#</code> title is their full name. Below it:</p>
+      <ul>
+        <li><code>Initials :=</code> is the name to use on the board. Change it, and the items follow.</li>
+        <li><code>Git :=</code> is the e-mail of their commits, to link them to the history. Separate several with commas.</li>
+        <li><code>Emoji :=</code> is optional.</li>
+      </ul>
+      <p>Margile fills in your own e-mail from git. If your repository is public, use the <code>noreply</code> address of your git host.</p>
+
+      <h3>Settings</h3>
+      <p>In the <code>.vscode/settings.json</code> of your project:</p>
+      <ul>
+        <li><code>"margile.showClosedSprints": false</code> reduces the closed sprints to one line on the board.</li>
+        <li><code>"margile.showRecommendations": false</code> hides the advice at the bottom of the board.</li>
+      </ul>
+    </section>
+
+    <section id="commands">
+      <h2>Commands</h2>
+      <p>Run them anywhere in your project: Margile finds the board.</p>
+      <dl>
+        <dt><code>margile init [folder]</code></dt>
+        <dd>Creates an empty board, without overwriting any file.</dd>
+        <dt><code>margile example [folder]</code></dt>
+        <dd>Creates a <code>margile-example</code> folder, or the one you name, with a board to try. Delete it when you are done.</dd>
+        <dt><code>margile watch [folder]</code></dt>
+        <dd>Updates the board each time a file is saved or moved, until you press <kbd>Ctrl+C</kbd>. It shows the items that move and those to review.</dd>
+        <dt><code>margile update [folder]</code></dt>
+        <dd>Updates the board once.</dd>
+        <dt><code>margile next [@user]</code></dt>
+        <dd>Shows the items to review, those in progress, and the next one to start. With a user, shows only theirs, with the text of the item to work on. Changes nothing.</dd>
+        <dt><code>margile check [folder]</code></dt>
+        <dd>Shows what is wrong, with the file and, for a link, its line. Changes nothing. It ends with an error code when there is an error, for a script or a git hook.</dd>
+        <dt><code>margile guide [folder]</code></dt>
+        <dd>Shows the rules of the board for an AI assistant.</dd>
+        <dt><code>margile assign "item"... @user...</code></dt>
+        <dd>Assigns items to users who have a page. <code>@nobody</code> removes them.</dd>
+        <dt><code>margile move "item"... "destination"</code></dt>
+        <dd>Moves items to a status, a sprint, or both. Only the last form creates a sprint that does not exist.</dd>
+      </dl>
+      <pre>margile move "Login page" "In Progress"
+margile move "Login page" "Sprint 2"
+margile move AUTH "To Do/Sprint 3"</pre>
+      <p>With <code>assign</code> and <code>move</code>, the name of an epic, a sprint or a status stands for all its items. With an epic or a sprint, the items in Done or Dropped are left alone. To take one anyway, name it.</p>
+    </section>
+
+    <section id="wrong">
+      <h2>When something is wrong</h2>
+      <p>Run <code>margile check</code>. Most problems are also listed at the top of the board, under “To fix”. Margile never overwrites a file to solve one: it waits for you.</p>
+      <dl>
+        <dt>another item is already named “…”</dt>
+        <dd>Titles are unique, even in different epics: <code>AUTH-Login page</code> and <code>SHOP-Login page</code> conflict. Rename one of the files.</dd>
+        <dt>move it into a status folder</dt>
+        <dd>The file is at the root of the board. Drag it into a status.</dd>
+        <dt>too many folders</dt>
+        <dd>An item is in a status, or in a sprint inside a status, and no deeper.</dd>
+        <dt>broken link to …</dt>
+        <dd>The link leads nowhere on your computer. Web addresses and <code>#sections</code> are not checked.</dd>
+        <dt>… files are not up to date</dt>
+        <dd>They were added or moved while <code>margile watch</code> was not running. Run <code>margile update</code>.</dd>
+        <dt>“…” is not read as an epic</dt>
+        <dd>An epic is one uppercase word, with only A to Z and digits.</dd>
+        <dt>no status folder has this name any more</dt>
+        <dd>A status folder was renamed or deleted, but its page holds your notes or its type. Copy them to the page of the new status, then delete the old one.</dd>
+      </dl>
+      <h3>Surprises</h3>
+      <ul>
+        <li><strong>A title became an epic.</strong> Any uppercase first word is one: <code>API design</code> belongs to the epic <code>API</code>.</li>
+        <li><strong>A sprint folder disappeared.</strong> Margile removes the empty ones when their items move. The one in To Do stays until the sprint is over.</li>
+        <li><strong>A user page appeared.</strong> Margile notes who creates an item from the git identity, and gives them a page.</li>
+      </ul>
+      <p>If you find a bug, <a href="https://github.com/erwindavid/margile/issues">open an issue</a>. What is new in each version is in the <a href="https://github.com/erwindavid/margile/blob/main/CHANGELOG.md">changelog</a>.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://github.com/erwindavid">erwindavid</a>, with Claude. MIT license.</p>
+</footer>
+
+</body>
+</html>

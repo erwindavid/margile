@@ -72,6 +72,37 @@ tbody tr:last-child td { border-bottom: 0; }
 footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color: var(--muted); }
 footer p { margin: 0; }
 
+/* documentation */
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+.docs { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 4rem; padding-top: 1.5rem; }
+.toc { position: sticky; top: 1.5rem; align-self: start; flex-direction: column; gap: .2rem; }
+.toc a { color: var(--muted); padding: .25rem 0; text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+.docs h1 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); margin-bottom: 1rem; }
+.docs section { margin-bottom: 4.5rem; }
+.docs h2 { border-top: 1px solid var(--line); padding-top: 1.75rem; }
+.docs h3 { font-size: 1.2rem; line-height: 1.3; margin: 2.25rem 0 .6rem; }
+.docs pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: 0 0 1.25rem; overflow-x: auto; }
+.docs :is(ul, ol) { margin: 0 0 1.25rem; padding-left: 1.3rem; max-width: 62ch; }
+.docs li { margin-bottom: .5rem; }
+.docs li pre { margin-top: .6rem; }
+.docs .long { white-space: pre-wrap; }
+.docs :is(p, li, dd, td) code { overflow-wrap: anywhere; }
+.docs table { margin-bottom: 1.25rem; }
+.docs :is(th, td) { width: auto; }
+.docs td:first-child { min-width: 11rem; }
+dt { font-weight: 650; margin-top: 1.1rem; }
+dd { margin: .15rem 0 0; max-width: 62ch; }
+dl { margin: 0 0 1.5rem; }
+kbd { font: inherit; font-size: .9em; border: 1px solid var(--line); border-radius: 5px; padding: .05em .4em; background: var(--panel); white-space: nowrap; }
+nav a[aria-current] { color: inherit; font-weight: 650; text-decoration: none; }
+@media (max-width: 56rem) {
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .toc { position: static; order: 1; }
+  .docs article { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 @media (max-width: 46rem) {
   .pair, .split { grid-template-columns: minmax(0, 1fr); }
   .tree { border-right: 0; border-bottom: 1px solid var(--line); }

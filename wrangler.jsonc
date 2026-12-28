@@ -1,5 +1,5 @@
 {
-  // Serves the one-page site on Cloudflare Workers
+  // Serves the site on Cloudflare Workers
   "name": "margile",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site" }
