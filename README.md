@@ -14,7 +14,7 @@ For solo developers whose project is outgrowing its `TODO.md`, and for the AI as
   <img src="example/media/margile-demo-dark.webp" alt="In VS Code, the file SHOP-Order refund.md is created in a sprint folder of To Do and gets a header with links once saved; a click opens the board, which shows its card; the file is then dragged to Done, and its card changes column">
 </picture>
 
-*With `margile watch` running: create a file, write, save, and it is on the board. Drag it to another folder: the board follows.*
+*Create a file, write, save, and it is on the board. Drag it to another folder: the board follows.*
 
 Each item is a Markdown file, and each status is a folder. You work in the VS Code explorer, and __Margile__ writes the boards, the summaries and the links between pages.
 
@@ -24,36 +24,37 @@ There is little to learn: **the folder is the status, the file name is the title
 
 ## Quick start
 
+### In VS Code, without a terminal
+
+1. Install the [VS Code extension](https://margile.erwindavid.com/docs#extension).
+2. Open your project, click the Margile icon on the left, then **Create a Board**.
+
+The board stays up to date while VS Code is open, and a notification tells you when an item is ready for review.
+
+### With the command line
+
 __Margile__ requires Node.js 18 or later and has no other dependency:
 
 ```
 npm install -g margile
+margile init
+margile watch
 ```
+
+`init` creates the board and the VS Code settings in your project. `watch` updates the boards and links in real time as
+you work on your files.
 
 To try it first without installing, run `npx margile example`: it creates a `margile-example` folder with a board
 to play with. Delete the folder when you are done.
 
-Then, in your project, create the base folders and the VS Code settings:
+### Your first items
 
-```
-margile init
-```
-
-Then start Margile. It updates the boards and links in real time as you work on your files:
-
-```
-margile watch
-```
-
-Now create your first items, such as `board/1 Backlog/AUTH-Login page.md`. No title needed, the file name is
+Create your first items, such as `board/1 Backlog/AUTH-Login page.md`. No title needed, the file name is
 the title: just focus on the content, and Margile takes care of the metadata.
 
-To see your board in VS Code, right-click `board/boards.md` and choose **Open Preview**. Click a card, a sprint or an
-epic: its page opens in the same tab, as on a website. [Other editors](https://margile.erwindavid.com/docs#start) with
-a Markdown preview work too.
-
-The optional [VS Code extension](https://margile.erwindavid.com/docs#extension) opens the board in one click, and tells
-you when an item is ready for review.
+To see your board, click the Margile icon. Without the extension, right-click `board/boards.md` and choose **Open
+Preview**. Click a card, a sprint or an epic: its page opens in the same tab, as on a website. [Other
+editors](https://margile.erwindavid.com/docs#start) with a Markdown preview work too.
 
 ## How it works
 
@@ -88,8 +89,9 @@ a board with its epics, sprints, users and items.
 
 ## Working with an AI assistant
 
-Your board is just files, so any assistant that can edit your project can use it: no plugin, no connector,
-no API key. `margile init` adds this line to `AGENTS.md`, included by `CLAUDE.md`. If your project already has one of
+Your board is just files, so any assistant that can edit your project can use it: no plugin, no connector, no API key.
+The **Create a Board** button writes the rules for it in `board/guide.md`, and leads it there from `AGENTS.md`.
+`margile init` adds this line to `AGENTS.md`, included by `CLAUDE.md`, instead. If your project already has one of
 these files, add it yourself:
 
 ```

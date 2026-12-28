@@ -576,8 +576,23 @@ test('a board made by the VS Code extension does not need the command', (t) => {
   const lines = [];
   assert.strictEqual(init(b.at('.'), (line) => lines.push(line), true), 0);
   assert.ok(!fs.existsSync(b.at('.vscode/tasks.json')));
-  assert.match(fs.readFileSync(b.at('AGENTS.md'), 'utf8'), /to change its status, move the file/);
+  assert.match(b.read('AGENTS.md'), /read `board\/guide\.md`/);
+  const guide = b.read('board/guide.md');
+  assert.match(guide, /Take an item from board\/2 To Do\//);
+  assert.match(guide, /move the file to board\/4 In Review\//);
+  assert.doesNotMatch(guide, /`margile |undefined|null/);
   assert.strictEqual(lines.length, 1); // nothing left to do by hand
+  // the names follow those of the board
+  fs.renameSync(b.at('board/2 To Do'), b.at('board/2 Ready'));
+  assert.strictEqual(update(b.at('board'), () => {}), 0);
+  assert.match(b.read('board/guide.md'), /Take an item from board\/2 Ready\//);
+  // deleted, it does not come back; written by the user, it is left alone
+  fs.rmSync(b.at('board/guide.md'));
+  update(b.at('board'), () => {});
+  assert.ok(!b.has('board/guide.md'));
+  b.write('board/guide.md', 'Mine\n');
+  update(b.at('board'), () => {});
+  assert.strictEqual(b.read('board/guide.md'), 'Mine\n');
 });
 
 test('a board is held while its process keeps the lock alive', (t) => {

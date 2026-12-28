@@ -43,27 +43,33 @@
 
     <section id="start">
       <h2>Start</h2>
-      <h3>Install</h3>
+      <p>There are two ways to use Margile: the VS Code extension, without a terminal, or the command line. They make the same board, and you can use both.</p>
+
+      <h3 id="extension">With the VS Code extension</h3>
+      <ol>
+        <li>Download <a href="https://github.com/erwindavid/margile/raw/main/vscode/margile.vsix">margile.vsix</a>.</li>
+        <li>In the Extensions view of VS Code, open the <code>…</code> menu, choose <strong>Install from VSIX…</strong> and select the file.</li>
+        <li>Open your project, click the Margile icon in the activity bar, then <strong>Create a Board</strong>.</li>
+      </ol>
+      <p>The board opens, and stays up to date while VS Code is open. For a board that already exists, the extension asks first. To change your mind, run <strong>Margile: Stop Updating the Board</strong> or <strong>Margile: Keep the Board Up to Date</strong> from the Command Palette.</p>
+      <p>The icon then opens the board in one click. The status bar counts the items to review, and a notification tells you when an item changes status, with a button to open it.</p>
+      <p>The extension is not on the Marketplace yet, so it does not update by itself. To update it, install the new file the same way.</p>
+
+      <h3>With the command line</h3>
       <p>Margile needs Node.js 18 or later. Install it once, then create the board in your project:</p>
       <pre>npm install -g margile
 cd my-project
 margile init
 margile watch</pre>
-      <p><code>margile init</code> creates the <code>board</code> folder, the VS Code settings, and the line that leads an AI assistant to the board. It never overwrites a file. If you already have one of these files, it tells you what to add.</p>
-      <p><code>margile watch</code> updates the board each time you save or move a file. Keep it running while you work. VS Code can start it when you open the project: accept when it asks to allow automatic tasks.</p>
+      <p><code>margile watch</code> updates the board each time you save or move a file. Keep it running while you work. VS Code can start it when you open the project: accept when it asks to allow automatic tasks. If you also have the extension, it lets <code>margile watch</code> do the work.</p>
       <p>To try Margile on an example first, run <code>npx margile example</code>.</p>
 
-      <h3>See the board</h3>
-      <p>In VS Code, right-click <code>board/boards.md</code> and choose <strong>Open Preview</strong>, or open the file and press <kbd>Cmd+Shift+V</kbd> (<kbd>Ctrl+Shift+V</kbd> on Windows and Linux). The preview shows the board instead of its text. Click a card, a sprint or an epic: its page opens in the same tab.</p>
-      <p>Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show the board, but they open each page in another tab.</p>
+      <h3>What is created</h3>
+      <p>Both ways create the <code>board</code> folder, the VS Code settings, and the instructions that lead an AI assistant to the board. They never overwrite a file. If you already have one of these files, Margile tells you what to add.</p>
 
-      <h3 id="extension">Add the VS Code extension</h3>
-      <p>It is optional. Its icon in the activity bar opens the board in one click. The status bar counts the items to review, and a notification tells you when an item changes status, with a button to open it.</p>
-      <ol>
-        <li>Download <a href="https://github.com/erwindavid/margile/raw/main/vscode/margile.vsix">margile.vsix</a>.</li>
-        <li>In the Extensions view of VS Code, open the <code>…</code> menu, choose <strong>Install from VSIX…</strong> and select the file.</li>
-      </ol>
-      <p>It is not on the Marketplace yet, so it does not update by itself. To update it, do the same with the new file.</p>
+      <h3>See the board</h3>
+      <p>Click the Margile icon. Without the extension, right-click <code>board/boards.md</code> and choose <strong>Open Preview</strong>, or open the file and press <kbd>Cmd+Shift+V</kbd> (<kbd>Ctrl+Shift+V</kbd> on Windows and Linux). The preview shows the board instead of its text. Click a card, a sprint or an epic: its page opens in the same tab.</p>
+      <p>Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show the board, but they open each page in another tab.</p>
 
       <h3>Create your first item</h3>
       <p>Create the file <code>board/1 Backlog/AUTH-Login page.md</code>, write a few words in it and save. It is on the board, in the epic <code>AUTH</code>, with the title “Login page”.</p>
@@ -109,15 +115,15 @@ Assignee: · Created: 2026-12-28 by ME
 
     <section id="ai">
       <h2>With an AI assistant</h2>
-      <p>Your board is made of files, so any assistant that can edit your project and run a command can use it.</p>
+      <p>Your board is made of files, so any assistant that can edit your project can use it.</p>
 
       <h3>Set it up once</h3>
       <ol>
-        <li>In a new project, <code>margile init</code> has done the first step. Otherwise, add this line to your <code>CLAUDE.md</code> or <code>AGENTS.md</code>:
+        <li>If the board was created in a project without a <code>CLAUDE.md</code> or <code>AGENTS.md</code>, this step is done. Otherwise, add this line to your <code>CLAUDE.md</code> or <code>AGENTS.md</code>:
           <pre class="long">Work is tracked in board/. Before working on it, run `margile guide` and follow it.</pre></li>
         <li>Give the assistant a user: create an empty file, <code>board/_Users/AI.md</code>. You can add an emoji after <code>Emoji :=</code>, such as 🤖.</li>
       </ol>
-      <p><code>margile guide</code> prints the rules for the assistant. They come with Margile, so they stay up to date. The rules of your own project stay in your file, and come first when they differ.</p>
+      <p><code>margile guide</code> prints the rules for the assistant. They come with Margile, so they stay up to date. If you only have the extension, the assistant cannot run this command: <strong>Create a Board</strong> writes the same rules in <code>board/guide.md</code> instead, without commands, and <code>AGENTS.md</code> leads to this file. Margile keeps it up to date, with the names of your statuses and users. The rules of your own project stay in your file, and come first when they differ.</p>
 
       <h3>A day together</h3>
       <ol>
@@ -125,7 +131,7 @@ Assignee: · Created: 2026-12-28 by ME
         <li><strong>You say “go on with the next item”.</strong> It runs <code>margile next @AI</code>, which gives it the item to work on and its text, and moves the item to In Progress.</li>
         <li><strong>It works.</strong> It writes the decisions you make in the chat into the item, so that they are not lost.</li>
         <li><strong>It finishes.</strong> It writes the result in the item, moves it to In Review, and sums it up in a few lines in the chat.</li>
-        <li><strong>You review.</strong> <code>margile next</code> shows what waits for you, and <code>margile watch</code> tells you when an item arrives. Drag it to Done when you agree.</li>
+        <li><strong>You review.</strong> <code>margile next</code> shows what waits for you, and the extension or <code>margile watch</code> tells you when an item arrives. Drag it to Done when you agree.</li>
       </ol>
       <pre>To review: 1
   Order receipt · @AI · since yesterday
