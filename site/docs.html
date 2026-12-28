@@ -234,5 +234,20 @@ margile move AUTH "To Do/Sprint 3"</pre>
   <p>Made by <a href="https://github.com/erwindavid">erwindavid</a>, with Claude. MIT license.</p>
 </footer>
 
+<script>
+  // the section being read stands out in the menu
+  const links = [...document.querySelectorAll('.toc a')];
+  const sections = links.map((link) => document.querySelector(link.hash));
+  const mark = () => {
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const read = atEnd ? sections.length - 1
+      : sections.findLastIndex((section) => section.getBoundingClientRect().top < innerHeight / 3);
+    links.forEach((link, i) => (i === Math.max(read, 0)
+      ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', mark, { passive: true });
+  addEventListener('resize', mark);
+  mark();
+</script>
 </body>
 </html>
