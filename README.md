@@ -27,7 +27,8 @@ There is little to learn: **the folder is the status, the file name is the title
 ### In VS Code, without a terminal
 
 1. Install the [VS Code extension](https://margile.erwindavid.com/docs#extension).
-2. Open your project, click the Margile icon on the left, then **Create a Board**.
+2. Open your project, click the Margile icon on the left, then **Create a Board**. **Try an Example** creates one
+   that is already filled in, to play with.
 
 The board stays up to date while VS Code is open, and a notification tells you when an item is ready for review.
 
@@ -79,6 +80,7 @@ board/
 | change its status | drag it onto a status folder: it keeps its sprint |
 | start a sprint | create an empty `_Sprints/Sprint 3.md`: Margile fills it in and creates `2 To Do/Sprint 3` |
 | plan it in a sprint | drag it into `2 To Do/Sprint 3` |
+| close a sprint | right-click its folder, then **Close Sprint** (with the extension) |
 | assign it | write `ME` after `Assignee:` in its header |
 
 Epics, sprints, statuses and users each get their own page, and all pages are linked. Margile also writes a roadmap,
