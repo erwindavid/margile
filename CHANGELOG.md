@@ -3,6 +3,15 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.7.5 (2026-12-29)
+
+- The History page lists the commits behind each item: those that change both the item and the code, or whose message has
+  the title of the item. Each item outside the backlog has a link to its own, so the first update changes the header of
+  these files once.
+- The History page shows the number of each commit. If the project is on a site such as GitHub, it leads to the commit there.
+- The [VS Code extension](https://margile.erwindavid.com/docs#extension) shows the code behind an item: right-click it, then
+  "Show Commits". To get it, install the new file.
+
 ## 0.7.4 (2026-12-28)
 
 - The Sprints page shows the latest sprint first, like the board.
