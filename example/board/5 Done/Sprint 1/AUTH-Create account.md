@@ -4,7 +4,7 @@
 
 🔵 [5 Done](../../_Status/5%20Done.md) / [Sprint 1](../../_Sprints/Sprint%201.md) / [AUTH](../../_Epics/AUTH.md)-Create account.md
 
-Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 ME](../../_Users/ME.md) · Status changed: 2026-11-26 15:30
+Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-11-23 by [👦🏻 ME](../../_Users/ME.md) · Status changed: 2026-11-26 15:30 · [Commits](../../history.md#create-account)
 
 # Create account
 

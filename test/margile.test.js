@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { update, renameStatus } = require('../lib/update');
-const { events } = require('../lib/history');
+const { events, cited, commitUrl, changesOf, contentAt } = require('../lib/history');
 const { main } = require('../lib/cli');
 const { parseName } = require('../lib/board');
 const { reminder } = require('../lib/next');
@@ -489,7 +489,7 @@ test('the last item moved comes first once the work has started, and its header 
   const order = (page) => [...b.read(page).matchAll(/\[(Alpha|Beta|Gamma)\]/g)].map((m) => m[1]).join();
   assert.doesNotMatch(b.read('2 To Do/S1/Beta.md'), /Status changed:/, 'not before a move');
   for (const f of ['Alpha', 'Beta', 'Gamma']) b.move(`2 To Do/S1/${f}.md`, '5 Done');
-  assert.match(b.read('5 Done/S1/Beta.md'), /Created: \S+ by \[[^\n]+\) · Status changed: \d{4}-\d\d-\d\d \d\d:\d\d\n/);
+  assert.match(b.read('5 Done/S1/Beta.md'), /Created: \S+ by \[[^\n]+\) · Status changed: \d{4}-\d\d-\d\d \d\d:\d\d · \[Commits\]/);
   assert.strictEqual(order('_Sprints/S1.md'), 'Alpha,Beta,Gamma', 'by name in the same minute');
   const date = (f, when) => b.write(`5 Done/S1/${f}.md`, b.read(`5 Done/S1/${f}.md`).replace(/Status changed: .*/, `Status changed: ${when}`));
   date('Alpha', '2026-01-02 09:59');
@@ -502,7 +502,7 @@ test('the last item moved comes first once the work has started, and its header 
   fs.renameSync(b.at('5 Done'), b.at('5 Finished'));
   renameStatus(b.at('.'), ['2 To Do', '5 Done'], ['2 To Do', '5 Finished']);
   b.update();
-  assert.match(b.read('5 Finished/S1/Alpha.md'), /Status changed: 2026-01-02 09:59\n/);
+  assert.match(b.read('5 Finished/S1/Alpha.md'), /Status changed: 2026-01-02 09:59 · \[Commits\]/);
   // back to be planned: in the order of the explorer again
   b.move('5 Finished/S1/Gamma.md', '2 To Do');
   b.move('5 Finished/S1/Alpha.md', '2 To Do');
@@ -523,7 +523,7 @@ test('the date of a former move is read from git', (t) => {
   fs.renameSync(b.at('2 To Do/Old.md'), b.at('5 Done/Old.md'));
   commit('2026-01-05T11:30:00');
   b.update();
-  assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Status changed: 2026-01-05 11:30\n/);
+  assert.match(b.read('5 Done/Old.md'), /Created: 2026-01-01 by .* · Status changed: 2026-01-05 11:30 · \[Commits\]/);
   assert.doesNotMatch(b.read('5 Done/Never moved.md'), /Status changed:/);
 });
 
@@ -1249,7 +1249,7 @@ test('the second line is the path of the file, the third what is known about it'
   b.write('1 Backlog/Plain.md', 'y\n');
   b.update();
   const plain = b.read('2 To Do/S1/AA-One.md').replace(/\]\([^)]*\)|\[(?!\/\/)/g, '');
-  assert.match(plain, /^🔴 2 To Do \/ S1 \/ AA-One\.md\n\nAssignee: Bob · Created: \d{4}-\d\d-\d\d by \S+\n\n# One$/m);
+  assert.match(plain, /^🔴 2 To Do \/ S1 \/ AA-One\.md\n\nAssignee: Bob · Created: \d{4}-\d\d-\d\d by \S+ · Commits\n\n# One$/m);
   assert.match(b.read('1 Backlog/Plain.md'), /^\[1 Backlog\]\(\.\.\/_Status\/1%20Backlog\.md\) \/ Plain\.md$/m);
   assert.match(b.read('_Epics/AA.md'), /^🔴 _Epics \/ AA\.md\n\nProgress: — · To Do: 1$/m);
   assert.match(b.read('_Users/Bob.md'), /^_Users \/ Bob\.md\n\nProgress: — · To Do: 1$/m);
@@ -1268,7 +1268,7 @@ test('the former second line is converted, its users and date kept', (t) => {
   b.update();
   const text = b.read('2 To Do/S1/AA-One.md');
   assert.doesNotMatch(text, /\*\*Item\*\*|Epic: /);
-  assert.match(text, /\n\nAssignee: \[SR\]\(\S+\) · Created: 2020-01-02 by \[JD\]\(\S+\)\n\n# One\n[\s\S]*\nMy text\n$/);
+  assert.match(text, /\n\nAssignee: \[SR\]\(\S+\) · Created: 2020-01-02 by \[JD\]\(\S+\) · \[Commits\]\(\S+\)\n\n# One\n[\s\S]*\nMy text\n$/);
 });
 
 test('summary tables show the title of a page when it has one', (t) => {
@@ -1389,4 +1389,93 @@ test('the creator is shown with their emoji, and found again when their code cha
   fs.unlinkSync(b.at('_Users/JANE.md'));
   b.update();
   assert.deepStrictEqual(fs.readdirSync(b.at('_Users')), ['JANE.md']);
+});
+
+test('the history lists the commits behind each item, and the item leads to them', (t) => {
+  const b = makeBoard(t);
+  const root = b.at('.');
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  const save = (message) => { git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', '--short=7', 'HEAD').trim(); };
+  const refresh = () => update(b.at('board'), () => {});
+  git('init', '-q');
+  git('config', 'user.name', 'Jane');
+  git('config', 'user.email', 'jane@example.com');
+  git('config', 'commit.gpgsign', 'false');
+  b.write('board/1 Backlog/AUTH-Été: login (v2).md', 'x\n');
+  b.write('board/1 Backlog/Some idea.md', 'x\n');
+  b.write('board/3 In Progress/Other work.md', 'x\n');
+  b.write('board/2 To Do/Planned work.md', 'x\n');
+  refresh();
+  save('the board');
+  const item = () => b.read('board/3 In Progress/AUTH-Été: login (v2).md');
+  assert.doesNotMatch(b.read('board/1 Backlog/Some idea.md'), /Commits/, 'nothing to show before the work starts');
+
+  fs.renameSync(b.at('board/1 Backlog/AUTH-Été: login (v2).md'), b.at('board/3 In Progress/AUTH-Été: login (v2).md'));
+  b.write('board/1 Backlog/Some idea.md', `${b.read('board/1 Backlog/Some idea.md')}more\n`);
+  b.write('app.js', '1');
+  b.write('board/2 To Do/Planned work.md', `${b.read('board/2 To Do/Planned work.md')}more\n`);
+  refresh();
+  const both = save('add the form');
+  b.write('app.js', '2');
+  const quoted = save('Fix a typo\n\nFor été: login (v2).');
+  b.write('board/3 In Progress/Other work.md', `${b.read('board/3 In Progress/Other work.md')}more\n`);
+  const text = save('only the board');
+  const before = item();
+  refresh();
+  assert.strictEqual(item(), before, 'a commit does not change the item');
+  assert.match(before, /Status changed: \S+ \S+ · \[Commits\]\(\.\.\/history\.md#%C3%A9t%C3%A9-login-v2\)\n/);
+
+  const [byDate, byItem] = b.read('board/history.md').split('## By item');
+  assert.ok(byDate.includes(`\`${text}\` only the board`));
+  const part = (name) => byItem.split('### ').find((p) => p.startsWith(`${name}\n`));
+  assert.deepStrictEqual(part('Été: login (v2)').match(/^- `\w+`/gm), [`- \`${quoted}\``, `- \`${both}\``]);
+  assert.match(part('Other work'), /No commit found/);
+  assert.strictEqual(part('Some idea'), undefined);
+  assert.match(part('Planned work'), /No commit found/, 'planned next to some code');
+
+  // git does not keep an empty "2 To Do": in a clone, In Progress is not where the work waits
+  fs.rmSync(b.at('board/2 To Do'), { recursive: true });
+  refresh();
+  assert.strictEqual(item(), before);
+  assert.ok(b.read('board/history.md').split('## By item')[1].includes(`\`${both}\``));
+
+  git('remote', 'add', 'origin', 'git@github.com:jane/app.git');
+  refresh();
+  assert.match(b.read('board/history.md'), new RegExp(`\\[\`${both}\`\\]\\(https://github\\.com/jane/app/commit/${both}\\w{33}\\)`));
+});
+
+test('a message cites an item by its title, whole and not too short', () => {
+  const items = ['AUTH-Login', 'Login page', 'Login page design'].map(parseName);
+  assert.deepStrictEqual(cited('login page design done', items), ['Login page design']);
+  assert.deepStrictEqual(cited('AUTH-Login: fix the login pages', items), ['Login']);
+  assert.deepStrictEqual(cited('fix login', items), []);
+});
+
+test('the web address of a commit never shows a password, and is not guessed', () => {
+  const at = (remote) => commitUrl(remote)?.('abc');
+  assert.strictEqual(at('https://jane:secret@github.com/jane/app.git\n'), 'https://github.com/jane/app/commit/abc');
+  assert.strictEqual(at('git@gitlab.com:team/sub/app.git'), 'https://gitlab.com/team/sub/app/-/commit/abc');
+  assert.strictEqual(at('ssh://git@bitbucket.org/jane/app'), 'https://bitbucket.org/jane/app/commits/abc');
+  for (const remote of ['', '/srv/app.git', '../app', 'git@work:jane/app.git', 'ssh://git@example.com:22/app']) assert.strictEqual(at(remote), undefined, remote);
+});
+
+test('the changes of a commit leave the board out, and tell new, renamed, deleted and binary files', (t) => {
+  const b = makeBoard(t);
+  const git = (...args) => execFileSync('git', ['-C', b.at('.'), '-c', 'user.name=J', '-c', 'user.email=j@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+  const save = () => { git('add', '-A'); git('commit', '-qm', 'x'); return git('rev-parse', 'HEAD').trim(); };
+  git('init', '-q');
+  b.write('board/3 In Progress/One.md', 'x\n');
+  b.write('été "a".js', 'one\ntwo\nthree\n');
+  b.write('old.js', 'old\n');
+  const first = save();
+  assert.deepStrictEqual(changesOf(b.at('board'), first).map((f) => [f.before, f.after]), [[undefined, 'old.js'], [undefined, 'été "a".js']]);
+  fs.renameSync(b.at('été "a".js'), b.at('new.js'));
+  fs.rmSync(b.at('old.js'));
+  fs.writeFileSync(b.at('logo.png'), Buffer.from([0, 1, 2, 0]));
+  b.write('board/3 In Progress/One.md', 'y\n');
+  const second = save();
+  assert.deepStrictEqual(changesOf(b.at('board'), second), [
+    { after: 'logo.png', binary: true }, { before: 'été "a".js', after: 'new.js', binary: false }, { before: 'old.js', binary: false }]);
+  assert.strictEqual(contentAt(b.at('board'), `${second}^`, 'été "a".js'), 'one\ntwo\nthree\n');
+  assert.strictEqual(contentAt(b.at('board'), second, 'old.js'), '');
 });
