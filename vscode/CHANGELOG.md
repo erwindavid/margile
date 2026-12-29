@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- The preview of the board is the ordinary one of VS Code again, no longer locked.
+
 ## 0.4.2
 
 - The board stays open when you create or open an item. Its preview used to show that item instead, blank for a new one.

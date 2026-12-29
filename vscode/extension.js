@@ -25,7 +25,6 @@ const PAST = 'margile-commit'; // the scheme of a file as a commit left it
 
 function activate(context) {
   let page; // the boards.md of this project
-  let shown; // the tab that the board was opened in
   let watcher;
   let timer;
   let places; // the status of each item, by title, at the last count
@@ -423,24 +422,7 @@ function activate(context) {
   const open = async () => {
     if (!page) await find();
     if (!page) return; // the panel shows the button that creates a board
-    if (fs.existsSync(page.fsPath)) {
-      // locked: it stays on the board when an item is created or opened, instead of showing that item
-      await vscode.commands.executeCommand('markdown.showPreview', page, undefined, { locked: true });
-      // VS Code opens a second one if a link was followed in the first: only the new one stays
-      const { tabGroups } = vscode.window;
-      const current = () => {
-        const tab = tabGroups.activeTabGroup.activeTab;
-        return /markdown\.preview/.test(tab?.input?.viewType) && tab.label.endsWith('boards.md') ? tab : undefined;
-      };
-      // the new tab is known a moment after the command
-      for (let n = 0; n < 20 && !current(); n += 1) await new Promise((done) => { setTimeout(done, 50); });
-      const tab = current();
-      if (tab) {
-        const former = tabGroups.all.flatMap((g) => g.tabs).find((t) => t === shown && t !== tab);
-        shown = tab;
-        if (former) await tabGroups.close(former);
-      }
-    }
+    if (fs.existsSync(page.fsPath)) await vscode.commands.executeCommand('markdown.showPreview', page);
     await vscode.commands.executeCommand('workbench.view.explorer');
   };
 
