@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- In a new project, the explorer hides the `.gitkeep` files, which are only there for git to keep the empty folders.
+
 ## 0.4.0
 
 - "Show Commits", with a right-click on an item, lists the commits behind it and shows the code that each one changed.
