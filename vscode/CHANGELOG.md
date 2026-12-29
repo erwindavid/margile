@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+
+- One button in the status bar instead of two. It counts the items to review, and a click opens the board. If the updates are
+  stopped, it says "Board not updating", and a click starts them again. To stop them, hover the button, then click "Stop".
+
 ## 0.4.3
 
 - The preview of the board is the ordinary one of VS Code again, no longer locked.

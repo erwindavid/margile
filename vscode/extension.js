@@ -44,9 +44,8 @@ function activate(context) {
   }; // replaced in the tests
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
   bar.name = 'Margile';
-  bar.command = 'margile.open';
-  const state = vscode.window.createStatusBarItem('margile.updates', vscode.StatusBarAlignment.Left);
-  state.name = 'Margile Updates';
+  let toReview; // the titles of the items to review; undefined when no status holds them
+  let drawn = '';
 
   /** Opens the preview of an item, wherever it is by now. */
   const openItem = async (name) => {
@@ -67,22 +66,39 @@ function activate(context) {
     showState();
   };
 
-  /** Tells in the status bar whether something updates the board; a click stops it or starts it again. */
+  /** The button: the items to review, or that nothing updates the board. A click opens it, or starts the updates again. */
   const showState = () => {
     if (!page) {
-      state.hide();
+      bar.hide();
       return;
     }
     const other = !updating && held(path.dirname(page.fsPath));
     const failed = failures >= FAILURES_MAX;
     const on = other || (choice() !== false && !failed);
-    state.text = on ? '$(sync)' : `$(${failed ? 'warning' : 'debug-pause'}) Board not updating`;
-    state.tooltip = other ? 'Another window or "margile watch" keeps the board up to date'
-      : on ? 'Margile keeps the board up to date\nClick to stop' : 'The board does not follow your files\nClick to start again';
-    state.command = other ? undefined : on ? 'margile.stop' : 'margile.start';
-    state.accessibilityInformation = { label: state.tooltip.replace('\n', '. ') };
+    bar.show();
+    const now = JSON.stringify([page.fsPath, on, other, failed, toReview]);
+    if (now === drawn) return; // or the tooltip would close while it is read
+    drawn = now;
     vscode.commands.executeCommand('setContext', 'margile.updates', on);
-    state.show();
+    const names = toReview || [];
+    const tooltip = new vscode.MarkdownString();
+    tooltip.isTrusted = { enabledCommands: ['margile.stop', 'margile.open'] };
+    if (on) {
+      bar.text = toReview ? `$(eye) ${names.length} to review` : '$(eye) Board';
+      bar.command = 'margile.open';
+      for (const name of names.slice(0, TITLES_MAX)) tooltip.appendMarkdown('- ').appendText(name).appendMarkdown('\n');
+      if (names.length > TITLES_MAX) tooltip.appendMarkdown(`- + ${names.length - TITLES_MAX} more\n`);
+      tooltip.appendMarkdown('\nClick to open the board\n\n---\n\n');
+      tooltip.appendMarkdown(other ? 'Kept up to date by another window or `margile watch`'
+        : 'Margile keeps the board up to date · [Stop](command:margile.stop)');
+    } else {
+      bar.text = `$(${failed ? 'warning' : 'debug-pause'}) Board not updating`;
+      bar.command = 'margile.start';
+      tooltip.appendMarkdown('The board does not follow your files\n\nClick to start again\n\n---\n\n[Open the board](command:margile.open)');
+    }
+    bar.tooltip = tooltip;
+    bar.accessibilityInformation = { label: on ? `Margile: ${toReview ? `${names.length} items to review` : 'board'}, click to open the board`
+      : 'Margile: the board is not updating, click to start again' };
   };
 
   const stop = () => {
@@ -365,21 +381,19 @@ function activate(context) {
 
   /** Counts the items to review. */
   const count = () => {
-    if (!page) return bar.hide();
-    try {
-      const data = B.load(path.dirname(page.fsPath));
-      tell(data);
-      markSprints(data);
-      markItems(data);
-      const status = B.reviewing(data);
-      const names = [...data.items.values()].filter((i) => i.status === status).map((i) => i.name);
-      bar.text = status ? `$(eye) ${names.length} to review` : '$(eye) Board';
-      bar.tooltip = [...names.slice(0, TITLES_MAX), names.length > TITLES_MAX && `+ ${names.length - TITLES_MAX} more`,
-        'Click to open the board'].filter(Boolean).join('\n');
-    } catch {
-      return undefined; // a file has just moved: the next change counts again
+    if (page) {
+      try {
+        const data = B.load(path.dirname(page.fsPath));
+        tell(data);
+        markSprints(data);
+        markItems(data);
+        const status = B.reviewing(data);
+        toReview = status && [...data.items.values()].filter((i) => i.status === status).map((i) => i.name);
+      } catch {
+        return; // a file has just moved: the next change counts again
+      }
     }
-    return bar.show();
+    showState();
   };
   const later = () => {
     clearTimeout(timer);
@@ -435,7 +449,7 @@ function activate(context) {
     keep();
     showState();
   }, CHECK);
-  context.subscriptions.push(bar, state, view, boards, output,
+  context.subscriptions.push(bar, view, boards, output,
     vscode.commands.registerCommand('margile.open', open),
     vscode.commands.registerCommand('margile.create', create),
     vscode.commands.registerCommand('margile.example', tryExample),
@@ -453,7 +467,7 @@ function activate(context) {
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
     { dispose: () => { clearTimeout(timer); clearInterval(keeper); stop(); watcher?.dispose(); } });
-  return find().then(welcome).then(() => Object.assign(api, { bar, state, view, choice, closable: () => closable.split('\n').filter(Boolean), started: () => started.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
+  return find().then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), started: () => started.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };
