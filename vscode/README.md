@@ -15,5 +15,8 @@ If the project has no board, click the icon, then "Create a Board". The `margile
 
 To close a sprint, right-click its folder or its page, then "Close Sprint": what is not finished goes where you choose.
 
+To see the code behind an item, right-click it, then "Show Commits". A commit belongs to an item if it changes both the item
+and the code, or if its message has the title of the item.
+
 The extension only changes files once you agree. To report a problem,
 [open an issue](https://github.com/erwindavid/margile/issues).

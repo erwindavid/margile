@@ -10,6 +10,7 @@ const B = require('./margile/lib/board');
 const { held } = require('./margile/lib/lock');
 const { init, example } = require('./margile/lib/init');
 const S = require('./margile/lib/sprints');
+const H = require('./margile/lib/history');
 
 const TITLES_MAX = 10;
 const TOASTS_MAX = 3;
@@ -20,6 +21,7 @@ const YES = 'Keep Up to Date';
 const NEVER = 'Not for This Project';
 const REVIEW = 'Write the Review';
 const DETAILS = 'Show Details';
+const PAST = 'margile-commit'; // the scheme of a file as a commit left it
 
 function activate(context) {
   let page; // the boards.md of this project
@@ -34,11 +36,13 @@ function activate(context) {
   let problems = ''; // the errors already told
   const output = vscode.window.createOutputChannel('Margile');
   let closable = ''; // where the menu "Close Sprint" shows
+  let started = ''; // where the menu "Show Commits" shows
   const api = {
     toast: vscode.window.showInformationMessage,
     pick: vscode.window.showQuickPick,
     ask: vscode.window.showInputBox,
     folder: vscode.window.showOpenDialog,
+    changes: (title, files) => vscode.commands.executeCommand('vscode.changes', title, files),
     openFolder: (uri, options) => vscode.commands.executeCommand('vscode.openFolder', uri, options),
   }; // replaced in the tests
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
@@ -247,6 +251,59 @@ function activate(context) {
     }
   };
 
+  /** Shows "Show Commits" on the items whose work may have begun. */
+  const markItems = (data) => {
+    const found = [...data.items.values()].filter((i) => !data.backlog.has(i.status))
+      .map((i) => vscode.Uri.joinPath(page, '..', i.path).fsPath);
+    if (found.join('\n') === started) return;
+    started = found.join('\n');
+    vscode.commands.executeCommand('setContext', 'margile.started', found);
+  };
+
+  /** Opens what a commit changed outside the board, all files in one tab. */
+  const openCommit = async (board, { hash, message }) => {
+    const all = H.changesOf(board, hash);
+    const files = all.filter((f) => !f.binary);
+    if (!files.length) {
+      api.toast(`This commit only changes ${all.length ? 'images or other binary files' : 'the board'}.`);
+      return;
+    }
+    const root = vscode.Uri.file(H.git(board, 'rev-parse', '--show-toplevel').trim());
+    const at = (file, ref) => file && vscode.Uri.joinPath(root, file).with({ scheme: PAST, query: JSON.stringify({ board, ref, file }) });
+    await api.changes(`${hash.slice(0, 7)} ${message}`, files.map(({ before, after }) => (
+      [vscode.Uri.joinPath(root, after || before), at(before, `${hash}^`), at(after, hash)])));
+  };
+
+  /** Lists the commits behind an item, given by its file, or else the open one, or else chosen; then opens one. */
+  const showCommits = async (uri) => {
+    if (!page) return;
+    const board = path.dirname(page.fsPath);
+    try {
+      const data = B.load(board);
+      const code = H.commitsOf(board, data);
+      const file = (uri || vscode.window.activeTextEditor?.document.uri)?.fsPath;
+      let item = file && [...data.items.values()].find((i) => !path.relative(vscode.Uri.joinPath(page, '..', i.path).fsPath, file));
+      if (!item && !uri && code.size) {
+        const size = (n) => `${n} commit${n > 1 ? 's' : ''}`;
+        item = (await api.pick([...code].map(([name, own]) => ({ label: name, description: size(own.length), value: data.items.get(name) })),
+          { title: 'Show the commits of an item' }))?.value;
+        if (!item) return;
+      }
+      const own = code.get(item?.name) || [];
+      if (!own.length) {
+        api.toast(`No commit found${item ? ` for ${item.name}` : ''}. Commit an item together with its code, or write its title in the message.`);
+        return;
+      }
+      const commit = own.length === 1 ? own[0] : (await api.pick(own.map((c) => (
+        { label: c.message, description: c.hash.slice(0, 7), detail: `${c.date} · ${c.author}`, value: c })),
+      { title: item.name, placeHolder: `${own.length} commits: choose one to see its changes`, matchOnDescription: true }))?.value;
+      if (commit) await openCommit(board, commit);
+    } catch (e) {
+      output.appendLine(`ERROR  ${e.message}`);
+      api.toast(`The commits cannot be shown: ${e.message}`, DETAILS).then(details);
+    }
+  };
+
   /** Offers to keep the board up to date, once, when nothing does. */
   const checkWatch = (data) => {
     if (fs.existsSync(page.fsPath) && ![...data.items.values()].some((i) => !i.duplicate && i.text.trim() && B.lastStatus(i.text) !== i.status)) {
@@ -298,6 +355,7 @@ function activate(context) {
       tell(data);
       checkWatch(data);
       markSprints(data);
+      markItems(data);
       const status = B.reviewing(data);
       const names = [...data.items.values()].filter((i) => i.status === status).map((i) => i.name);
       bar.text = status ? `$(eye) ${names.length} to review` : '$(eye) Board';
@@ -357,13 +415,20 @@ function activate(context) {
     vscode.commands.registerCommand('margile.create', create),
     vscode.commands.registerCommand('margile.example', tryExample),
     vscode.commands.registerCommand('margile.closeSprint', closeSprint),
+    vscode.commands.registerCommand('margile.showCommits', showCommits),
+    vscode.workspace.registerTextDocumentContentProvider(PAST, {
+      provideTextDocumentContent: ({ query }) => {
+        const { board, ref, file } = JSON.parse(query);
+        return H.contentAt(board, ref, file);
+      },
+    }),
     vscode.commands.registerCommand('margile.keep', () => choose(true)),
     vscode.commands.registerCommand('margile.stop', () => choose(false)),
     view.onDidChangeVisibility(({ visible }) => { if (visible) open(); }),
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
     { dispose: () => { clearTimeout(timer); clearTimeout(lateTimer); clearInterval(keeper); stop(); watcher?.dispose(); } });
-  return find().then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
+  return find().then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), started: () => started.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };

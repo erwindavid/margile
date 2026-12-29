@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- "Show Commits", with a right-click on an item, lists the commits behind it and shows the code that each one changed.
+- The History page has the number of each commit, and the commits of each item. Each item outside the backlog leads to its own.
+
 ## 0.3.0
 
 - "Close Sprint", with a right-click on the folder or the page of a sprint, moves what is not finished to the next sprint,
