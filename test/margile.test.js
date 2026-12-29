@@ -595,6 +595,32 @@ test('a board made by the VS Code extension does not need the command', (t) => {
   assert.strictEqual(b.read('board/guide.md'), 'Mine\n');
 });
 
+test('closing a sprint moves what is not finished, and creates the next one', (t) => {
+  const b = makeBoard(t);
+  const S = require('../lib/sprints');
+  const { load } = require('../lib/board');
+  b.write('1 Backlog/Idea.md', 'x\n');
+  b.write('2 To Do/Sprint 9/Planned.md', 'x\n');
+  b.write('3 In Progress/Sprint 9/Started.md', 'x\n');
+  b.write('5 Done/Sprint 9/Finished.md', 'x\n');
+  b.update();
+  assert.deepStrictEqual(S.closable(load(b.at('.'))).map((s) => s.name), ['Sprint 9']);
+  assert.strictEqual(S.nextName(load(b.at('.')), 'Sprint 9'), 'Sprint 10');
+  assert.strictEqual(S.nextName(load(b.at('.')), '2026S09'), '2026S10');
+  assert.strictEqual(S.nextName(load(b.at('.')), 'Launch'), 'Launch 2');
+  assert.ok(S.badName(load(b.at('.')), 'sprint 9') && S.badName(load(b.at('.')), 'a/b') && !S.badName(load(b.at('.')), 'Sprint 10'));
+  assert.strictEqual(S.closeSprint(b.at('.'), 'Sprint 9', { sprint: 'Sprint 10' }, () => {}), 2);
+  assert.ok(b.has('2 To Do/Sprint 10/Planned.md') && b.has('3 In Progress/Sprint 10/Started.md'));
+  assert.ok(b.has('5 Done/Sprint 9/Finished.md') && !b.has('2 To Do/Sprint 9'));
+  assert.match(b.read('_Sprints/Sprint 10.md'), /## Goal/);
+  // to the backlog, then nothing is left
+  assert.strictEqual(S.closeSprint(b.at('.'), 'Sprint 10', { status: '1 Backlog' }, () => {}), 2);
+  assert.ok(b.has('1 Backlog/Planned.md') && b.has('1 Backlog/Started.md'));
+  // everything is finished: only the next sprint is created
+  assert.strictEqual(S.closeSprint(b.at('.'), 'Sprint 9', { sprint: 'Sprint 11' }, () => {}), 0);
+  assert.ok(b.has('_Sprints/Sprint 11.md') && fs.existsSync(b.at('2 To Do/Sprint 11')));
+});
+
 test('a board is held while its process keeps the lock alive', (t) => {
   const b = makeBoard(t);
   const { hold, held } = require('../lib/lock');

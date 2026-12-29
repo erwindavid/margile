@@ -2,7 +2,7 @@
   "name": "margile",
   "displayName": "Margile",
   "description": "Create a Margile board, keep it up to date and see the items to review.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "erwindavid",
   "icon": "icon.png",
   "keywords": [
@@ -54,6 +54,11 @@
         "command": "margile.stop",
         "title": "Stop Updating the Board",
         "category": "Margile"
+      },
+      {
+        "command": "margile.closeSprint",
+        "title": "Close Sprint",
+        "category": "Margile"
       }
     ],
     "menus": {
@@ -73,6 +78,17 @@
         {
           "command": "margile.stop",
           "when": "margile.hasBoard"
+        },
+        {
+          "command": "margile.closeSprint",
+          "when": "margile.hasBoard"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "margile.closeSprint",
+          "when": "resourcePath in margile.closable",
+          "group": "7_modification@9"
         }
       ]
     },

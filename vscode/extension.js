@@ -9,6 +9,7 @@ const vscode = require('vscode');
 const B = require('./margile/lib/board');
 const { held } = require('./margile/lib/lock');
 const { init } = require('./margile/lib/init');
+const S = require('./margile/lib/sprints');
 
 const TITLES_MAX = 10;
 const TOASTS_MAX = 3;
@@ -17,6 +18,7 @@ const CHECK = 5000; // leaves the time to a "margile watch" started with the pro
 const FAILURES_MAX = 3;
 const YES = 'Keep Up to Date';
 const NEVER = 'Not for This Project';
+const REVIEW = 'Write the Review';
 const DETAILS = 'Show Details';
 
 function activate(context) {
@@ -31,7 +33,12 @@ function activate(context) {
   let failures = 0;
   let problems = ''; // the errors already told
   const output = vscode.window.createOutputChannel('Margile');
-  const api = { toast: vscode.window.showInformationMessage }; // replaced in the tests
+  let closable = ''; // where the menu "Close Sprint" shows
+  const api = {
+    toast: vscode.window.showInformationMessage,
+    pick: vscode.window.showQuickPick,
+    ask: vscode.window.showInputBox,
+  }; // replaced in the tests
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
   bar.name = 'Margile';
   bar.command = 'margile.open';
@@ -121,6 +128,89 @@ function activate(context) {
     }
   };
 
+  /** Shows "Close Sprint" on the folders and the pages of the sprints to close. */
+  const markSprints = (data) => {
+    const board = path.dirname(page.fsPath);
+    const names = new Set(S.closable(data).map((s) => s.name));
+    const found = [...data.statuses, B.SPRINTS].flatMap((folder) => {
+      const dir = path.join(board, folder);
+      if (!fs.existsSync(dir)) return [];
+      return fs.readdirSync(dir).filter((f) => names.has(B.nfc(folder === B.SPRINTS ? f.replace(/\.md$/i, '') : f)))
+        .map((f) => path.join(dir, f));
+    });
+    if (found.join('\n') === closable) return;
+    closable = found.join('\n');
+    vscode.commands.executeCommand('setContext', 'margile.closable', found);
+  };
+
+  /** Opens the page of a sprint where its review is written. */
+  const openReview = async (file) => {
+    const document = await vscode.workspace.openTextDocument(file);
+    const line = document.getText().split(/\r?\n/).findIndex((l) => /^## Review\s*$/.test(l));
+    const at = new vscode.Position(line < 0 ? document.lineCount - 1 : Math.min(line + 1, document.lineCount - 1), 0);
+    await vscode.window.showTextDocument(document, { selection: new vscode.Range(at, at), preview: false });
+  };
+
+  /** Closes a sprint, given by its folder or its page, or else chosen: its unfinished items go where the user says. */
+  const closeSprint = async (uri) => {
+    if (!page) return;
+    const board = path.dirname(page.fsPath);
+    const size = (n) => `${n} item${n > 1 ? 's' : ''}`;
+    try {
+      const data = B.load(board);
+      const list = S.closable(data);
+      const asked = uri && B.nfc(path.basename(uri.fsPath).replace(/\.md$/i, ''));
+      let sprint = list.find((s) => s.name === asked);
+      if (!sprint && list.length > 1) {
+        sprint = (await api.pick(list.map((s) => ({ label: s.title, description: `${s.left.length} not finished`, value: s })),
+          { title: 'Close a sprint' }))?.value;
+        if (!sprint) return;
+      }
+      sprint ||= list[0];
+      if (!sprint) {
+        api.toast('There is no sprint to close.');
+        return;
+      }
+      const next = S.nextName(data, sprint.name);
+      const others = S.sprints(data).filter((s) => s.name !== sprint.name && (s.left.length || !s.items.length));
+      const later = (s) => B.compare(s.name, sprint.name) > 0;
+      const existing = [...others.filter(later), ...others.filter((s) => !later(s))]
+        .map((s) => ({ label: s.title, description: later(s) ? '' : 'earlier sprint', to: { sprint: s.name } }));
+      const choices = [
+        ...(sprint.left.length ? existing.filter((c) => !c.description) : []),
+        { label: next, description: 'new sprint', to: { sprint: next } },
+        { label: 'New sprint…', description: 'with another name', ask: true },
+        ...(sprint.left.length ? [
+          ...existing.filter((c) => c.description),
+          ...[...data.backlog].map((status) => ({ label: B.label(status), description: 'out of any sprint', to: { status } })),
+        ] : []),
+      ];
+      const chosen = await api.pick(choices, {
+        title: `Close ${sprint.title}`,
+        placeHolder: sprint.left.length ? `${size(sprint.left.length)} not finished: move to…`
+          : 'Everything is finished: create the next sprint',
+      });
+      if (!chosen) return;
+      let { to } = chosen;
+      if (chosen.ask) {
+        const name = await api.ask({ title: 'Name of the new sprint', value: next, validateInput: (v) => S.badName(data, v) });
+        if (!name) return;
+        to = { sprint: B.nfc(name.trim()) };
+      }
+      const moved = S.closeSprint(board, sprint.name, to, (line) => output.appendLine(line));
+      places = undefined; // these moves are told below
+      count();
+      const target = to.sprint ? (existing.find((c) => c.to.sprint === to.sprint)?.label || to.sprint) : B.label(to.status);
+      const file = path.join(board, B.SPRINTS, `${sprint.name}.md`);
+      const buttons = [...(fs.existsSync(file) ? [REVIEW] : []), 'Open the Board'];
+      api.toast(`${sprint.title} is closed: ${moved ? `${size(moved)} moved to ${target}` : `${target} is ready`}`, ...buttons)
+        .then((answer) => (answer === REVIEW ? openReview(file) : answer && open()));
+    } catch (e) {
+      output.appendLine(`ERROR  ${e.message}`);
+      api.toast(`The sprint was not closed: ${e.message}`, DETAILS).then(details);
+    }
+  };
+
   /** Offers to keep the board up to date, once, when nothing does. */
   const checkWatch = (data) => {
     if (fs.existsSync(page.fsPath) && ![...data.items.values()].some((i) => !i.duplicate && i.text.trim() && B.lastStatus(i.text) !== i.status)) {
@@ -171,6 +261,7 @@ function activate(context) {
       const data = B.load(path.dirname(page.fsPath));
       tell(data);
       checkWatch(data);
+      markSprints(data);
       const status = B.reviewing(data);
       const names = [...data.items.values()].filter((i) => i.status === status).map((i) => i.name);
       bar.text = status ? `$(eye) ${names.length} to review` : '$(eye) Board';
@@ -228,13 +319,14 @@ function activate(context) {
   context.subscriptions.push(bar, view, boards, output,
     vscode.commands.registerCommand('margile.open', open),
     vscode.commands.registerCommand('margile.create', create),
+    vscode.commands.registerCommand('margile.closeSprint', closeSprint),
     vscode.commands.registerCommand('margile.keep', () => choose(true)),
     vscode.commands.registerCommand('margile.stop', () => choose(false)),
     view.onDidChangeVisibility(({ visible }) => { if (visible) open(); }),
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
     { dispose: () => { clearTimeout(timer); clearTimeout(lateTimer); clearInterval(keeper); stop(); watcher?.dispose(); } });
-  return find().then(() => Object.assign(api, { bar, view, choice, updating: () => updating?.pid })); // for the tests
+  return find().then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };
