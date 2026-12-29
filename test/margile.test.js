@@ -1066,7 +1066,7 @@ test('a status move is not reported as an edited text', () => {
   }), ['To Do → **Done**']);
 });
 
-test('the board shows the latest sprints first, the Sprints page follows the explorer', (t) => {
+test('the board and the Sprints page show the latest sprints first', (t) => {
   const b = makeBoard(t);
   for (const s of ['Sprint 1', 'Sprint 2', 'Sprint 10']) b.write(`2 To Do/${s}/Open ${s}.md`, 'x\n');
   for (const s of ['2026S2', '2026S11', '2025S52', '2026S03']) b.write(`5 Done/${s}/Old ${s}.md`, 'x\n');
@@ -1074,7 +1074,7 @@ test('the board shows the latest sprints first, the Sprints page follows the exp
   b.update();
   const names = (page, pattern) => [...b.read(page).matchAll(pattern)].map((m) => m[1]).join();
   assert.strictEqual(names('boards.md', /^## \[?((?:No s|S|2)[^\] ]*(?: \w+)?)/gm), 'Sprint 10,Sprint 2,Sprint 1,No sprint,2026S11,2026S03,2026S2,2025S52');
-  assert.strictEqual(names('sprints.md', /^\| \[([^\]]+)\]\(_Sprints/gm), '2025S52,2026S2,2026S03,2026S11,Sprint 1,Sprint 2,Sprint 10');
+  assert.strictEqual(names('sprints.md', /^\| \[([^\]]+)\]\(_Sprints/gm), 'Sprint 10,Sprint 2,Sprint 1,2026S11,2026S03,2026S2,2025S52');
   b.write('1 Backlog/AA-Epic.md', 'x\n');
   b.update();
   assert.match(b.read('epics.md'), /\| Epic \| \[2025S52\].*\[Sprint 1\].*\[Sprint 10\]/, 'the roadmap reads from left to right');
