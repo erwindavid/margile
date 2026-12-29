@@ -45,6 +45,7 @@ function activate(context) {
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
   bar.name = 'Margile';
   let toReview; // the titles of the items to review; undefined when no status holds them
+  let reviewName = ''; // the name of that status, as on the board
   let drawn = '';
 
   /** Opens the preview of an item, wherever it is by now. */
@@ -76,7 +77,7 @@ function activate(context) {
     const failed = failures >= FAILURES_MAX;
     const on = other || (choice() !== false && !failed);
     bar.show();
-    const now = JSON.stringify([page.fsPath, on, other, failed, toReview]);
+    const now = JSON.stringify([page.fsPath, on, other, failed, toReview, reviewName]);
     if (now === drawn) return; // or the tooltip would close while it is read
     drawn = now;
     vscode.commands.executeCommand('setContext', 'margile.updates', on);
@@ -84,7 +85,7 @@ function activate(context) {
     const tooltip = new vscode.MarkdownString();
     tooltip.isTrusted = { enabledCommands: ['margile.stop', 'margile.open'] };
     if (on) {
-      bar.text = toReview ? `$(eye) ${names.length} to review` : '$(eye) Board';
+      bar.text = toReview ? `$(eye) ${names.length} ${reviewName}` : '$(eye) Board';
       bar.command = 'margile.open';
       for (const name of names.slice(0, TITLES_MAX)) tooltip.appendMarkdown('- ').appendText(name).appendMarkdown('\n');
       if (names.length > TITLES_MAX) tooltip.appendMarkdown(`- + ${names.length - TITLES_MAX} more\n`);
@@ -97,7 +98,7 @@ function activate(context) {
       tooltip.appendMarkdown('The board does not follow your files\n\nClick to start again\n\n---\n\n[Open the board](command:margile.open)');
     }
     bar.tooltip = tooltip;
-    bar.accessibilityInformation = { label: on ? `Margile: ${toReview ? `${names.length} items to review` : 'board'}, click to open the board`
+    bar.accessibilityInformation = { label: on ? `Margile: ${toReview ? `${names.length} items in ${reviewName}` : 'board'}, click to open the board`
       : 'Margile: the board is not updating, click to start again' };
   };
 
@@ -366,12 +367,12 @@ function activate(context) {
       && data.statuses.includes(before.get(name)));
     if (moved.length > TOASTS_MAX) {
       const ready = moved.filter(([, status]) => status === B.reviewing(data)).length;
-      api.toast(`${moved.length} items changed status${ready ? `, 👀 ${ready} ready for review` : ''}`, 'Open the Board').then((answer) => answer && open());
+      api.toast(`${moved.length} items changed status${ready ? `, 👀 ${B.label(B.reviewing(data))}: ${ready}` : ''}`, 'Open the Board').then((answer) => answer && open());
       return;
     }
     for (const [name, status] of moved) {
       // only the first "done" status: the others hold what was dropped
-      const text = status === B.reviewing(data) ? `👀 Ready for review: ${name}`
+      const text = status === B.reviewing(data) ? `👀 ${B.label(status)}: ${name}`
         : status === [...data.done][0] ? `✅ ${B.label(status)}: ${name}`
           : `${name}: ${B.label(before.get(name))} → ${B.label(status)}`;
       api.toast(text, 'Open', 'Open the Board')
@@ -388,6 +389,7 @@ function activate(context) {
         markSprints(data);
         markItems(data);
         const status = B.reviewing(data);
+        reviewName = status ? B.label(status) : '';
         toReview = status && [...data.items.values()].filter((i) => i.status === status).map((i) => i.name);
       } catch {
         return; // a file has just moved: the next change counts again
@@ -440,6 +442,30 @@ function activate(context) {
     await vscode.commands.executeCommand('workbench.view.explorer');
   };
 
+  /**
+   * When VS Code restarts the extensions without the window (after an update), the previews stay on screen but their links are dead.
+   * Closes those of the board, and opens again the page that was shown.
+   */
+  const revive = async () => {
+    const host = { session: vscode.env.sessionId, pid: process.pid };
+    const last = context.workspaceState.get('host');
+    await context.workspaceState.update('host', host);
+    // another session: the window was loaded again, and VS Code repaired the previews; the same process: they never died
+    if (!page || last?.session !== host.session || last.pid === host.pid) return;
+    const board = path.dirname(page.fsPath);
+    const pages = fs.readdirSync(board, { recursive: true }).filter((f) => /\.md$/i.test(f))
+      .sort((a, b) => path.basename(b).length - path.basename(a).length); // "My cart.md" before "cart.md"
+    // a tab gives its title only: "Preview boards.md", or "[Preview] boards.md"
+    const shown = ({ label }) => pages.find((f) => B.nfc(label).endsWith(` ${B.nfc(path.basename(f))}`));
+    const dead = vscode.window.tabGroups.all.flatMap((group) => group.tabs)
+      .filter((tab) => tab.input?.viewType?.endsWith('markdown.preview') && shown(tab));
+    if (!dead.length) return;
+    const seen = dead.find((tab) => tab.isActive && tab.group.isActive) || dead.find((tab) => tab.isActive);
+    const command = seen?.group.isActive ? 'markdown.showPreview' : 'markdown.showPreviewToSide';
+    await vscode.window.tabGroups.close(dead);
+    if (seen) await vscode.commands.executeCommand(command, vscode.Uri.file(path.join(board, shown(seen))));
+  };
+
   // VS Code has no button on the left, only icons that show a panel: this one opens the board, then gives way
   const view = vscode.window.createTreeView('margile.board', {
     treeDataProvider: { getChildren: () => [], getTreeItem: (item) => item },
@@ -467,7 +493,7 @@ function activate(context) {
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
     { dispose: () => { clearTimeout(timer); clearInterval(keeper); stop(); watcher?.dispose(); } });
-  return find().then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), started: () => started.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
+  return find().then(() => revive().catch((e) => output.appendLine(`ERROR  ${e.message}`))).then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), started: () => started.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };

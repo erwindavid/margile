@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5
+
+- The button and the notifications use the name of your own folder: "2 In Review" by default, "2 Testing" if you renamed it.
+- The links of the board work again after VS Code restarts the extensions, for example to update one. The previews that were
+  open used to stay on screen without answering: they are now replaced by a new one.
+
 ## 0.4.4
 
 - One button in the status bar instead of two. It counts the items to review, and a click opens the board. If the updates are
