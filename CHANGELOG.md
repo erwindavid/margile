@@ -3,6 +3,13 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.7.4 (2026-12-28)
+
+- The Sprints page shows the latest sprint first, like the board.
+- The [VS Code extension](https://margile.erwindavid.com/docs#extension) closes a sprint: right-click its folder, then
+  "Close Sprint", and choose where the unfinished items go. To get it, install the new file.
+- The extension also has a "Try an Example" button, which creates a board already filled in.
+
 ## 0.7.3 (2026-12-28)
 
 - The [VS Code extension](https://margile.erwindavid.com/docs#extension) no longer needs the `margile` command: it creates
