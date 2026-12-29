@@ -46,6 +46,11 @@
         "category": "Margile"
       },
       {
+        "command": "margile.example",
+        "title": "Try an Example",
+        "category": "Margile"
+      },
+      {
         "command": "margile.keep",
         "title": "Keep the Board Up to Date",
         "category": "Margile"
@@ -106,7 +111,7 @@
         {
           "id": "margile.board",
           "name": "Board",
-          "when": "margile.hasBoard || margile.noBoard && workspaceFolderCount > 0"
+          "when": "margile.hasBoard || margile.noBoard"
         }
       ]
     },
@@ -119,6 +124,16 @@
       {
         "view": "margile.board",
         "contents": "This project has no board yet. A board is a folder of Markdown files: each file is an item, each folder a status.\n[Create a Board](command:margile.create)\nThis adds a board folder, with instructions for your AI assistant. Margile then keeps the board up to date while VS Code is open.",
+        "when": "margile.noBoard && workspaceFolderCount > 0"
+      },
+      {
+        "view": "margile.board",
+        "contents": "Open the folder of your project to create a board in it.\n[Open Folder](command:vscode.openFolder)",
+        "when": "margile.noBoard && workspaceFolderCount == 0"
+      },
+      {
+        "view": "margile.board",
+        "contents": "New to Margile? The example is a board already filled in, in a folder of its own.\n[Try an Example](command:margile.example)",
         "when": "margile.noBoard"
       }
     ]

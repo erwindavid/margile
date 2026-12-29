@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- "Close Sprint", with a right-click on the folder or the page of a sprint, moves what is not finished to the next sprint,
+  to another one or to the backlog.
+- "Try an Example" creates a board already filled in, in a folder of its own.
+- The Sprints page shows the latest sprint first.
+
 ## 0.2.0
 
 Without the `margile` command: a button creates the board, and the extension keeps it up to date once you agree.

@@ -8,7 +8,7 @@ const vscode = require('vscode');
 // the code of margile, copied by build.js
 const B = require('./margile/lib/board');
 const { held } = require('./margile/lib/lock');
-const { init } = require('./margile/lib/init');
+const { init, example } = require('./margile/lib/init');
 const S = require('./margile/lib/sprints');
 
 const TITLES_MAX = 10;
@@ -38,6 +38,8 @@ function activate(context) {
     toast: vscode.window.showInformationMessage,
     pick: vscode.window.showQuickPick,
     ask: vscode.window.showInputBox,
+    folder: vscode.window.showOpenDialog,
+    openFolder: (uri, options) => vscode.commands.executeCommand('vscode.openFolder', uri, options),
   }; // replaced in the tests
   const bar = vscode.window.createStatusBarItem('margile.review', vscode.StatusBarAlignment.Left);
   bar.name = 'Margile';
@@ -126,6 +128,40 @@ function activate(context) {
     if (lines.some((l) => l.startsWith('TO DO '))) {
       api.toast('The board is created. Your own settings were left as they are: some lines are to add.', DETAILS).then(details);
     }
+  };
+
+  // the example that was just created: its window opens the board by itself
+  const fresh = path.join(context.globalStorageUri.fsPath, 'example.txt');
+
+  /** "margile example", in a folder that the user chooses, then opened in a window of its own. */
+  const tryExample = async () => {
+    const [parent] = await api.folder({
+      canSelectFiles: false, canSelectFolders: true, canSelectMany: false,
+      title: 'Where to create the folder "margile-example"?', openLabel: 'Create the Example Here',
+    }) || [];
+    if (!parent) return;
+    let project = path.join(parent.fsPath, 'margile-example');
+    for (let n = 2; fs.existsSync(project); n += 1) project = path.join(parent.fsPath, `margile-example-${n}`);
+    try {
+      example(project, (line) => output.appendLine(line), true);
+      fs.mkdirSync(path.dirname(fresh), { recursive: true });
+      fs.writeFileSync(fresh, project);
+    } catch (e) {
+      output.appendLine(`ERROR  ${e.message}`);
+      api.toast(`The example was not created: ${e.message}`, DETAILS).then(details);
+      return;
+    }
+    await api.openFolder(vscode.Uri.file(project), { forceNewWindow: !!vscode.workspace.workspaceFolders?.length });
+  };
+
+  /** In the window of a new example: opens its board and keeps it up to date, as the button said. */
+  const welcome = async () => {
+    const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!page || !fs.existsSync(fresh) || path.relative(fs.readFileSync(fresh, 'utf8'), root)) return;
+    fs.rmSync(fresh);
+    await choose(true);
+    await open();
+    api.toast('This is an example, to play with: drag a file to another status folder, and the board follows. When you are done, delete the folder.');
   };
 
   /** Shows "Close Sprint" on the folders and the pages of the sprints to close. */
@@ -319,6 +355,7 @@ function activate(context) {
   context.subscriptions.push(bar, view, boards, output,
     vscode.commands.registerCommand('margile.open', open),
     vscode.commands.registerCommand('margile.create', create),
+    vscode.commands.registerCommand('margile.example', tryExample),
     vscode.commands.registerCommand('margile.closeSprint', closeSprint),
     vscode.commands.registerCommand('margile.keep', () => choose(true)),
     vscode.commands.registerCommand('margile.stop', () => choose(false)),
@@ -326,7 +363,7 @@ function activate(context) {
     boards.onDidCreate(find), boards.onDidDelete(find),
     vscode.workspace.onDidChangeWorkspaceFolders(find),
     { dispose: () => { clearTimeout(timer); clearTimeout(lateTimer); clearInterval(keeper); stop(); watcher?.dispose(); } });
-  return find().then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
+  return find().then(welcome).then(() => Object.assign(api, { bar, view, choice, closable: () => closable.split('\n').filter(Boolean), updating: () => updating?.pid })); // for the tests
 }
 
 module.exports = { activate };

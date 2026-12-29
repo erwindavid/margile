@@ -11,6 +11,9 @@ status is a folder.
 - The board stays up to date while VS Code is open, once you agree. If `margile watch` is running, the extension leaves it to it.
 
 If the project has no board, click the icon, then "Create a Board". The `margile` command is not needed.
+"Try an Example" creates a board already filled in, in a folder of its own.
+
+To close a sprint, right-click its folder or its page, then "Close Sprint": what is not finished goes where you choose.
 
 The extension only changes files once you agree. To report a problem,
 [open an issue](https://github.com/erwindavid/margile/issues).
