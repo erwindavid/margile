@@ -8,7 +8,8 @@ status is a folder.
 - The icon in the activity bar opens the preview of the board.
 - The status bar counts the items to review. Hover to read their titles.
 - A notification says when an item changes status, with a button to open it.
-- The board stays up to date while VS Code is open, once you agree. If `margile watch` is running, the extension leaves it to it.
+- The board stays up to date while VS Code is open. If `margile watch` is running, the extension leaves it to it.
+- To stop the updates, or to start them again, click the arrows in the status bar.
 
 If the project has no board, click the icon, then "Create a Board". The `margile` command is not needed.
 "Try an Example" creates a board already filled in, in a folder of its own.
@@ -18,5 +19,5 @@ To close a sprint, right-click its folder or its page, then "Close Sprint": what
 To see the code behind an item, right-click it, then "Show Commits". A commit belongs to an item if it changes both the item
 and the code, or if its message has the title of the item.
 
-The extension only changes files once you agree. To report a problem,
+The extension only updates a board made by Margile: it writes its pages and the header of its items. To report a problem,
 [open an issue](https://github.com/erwindavid/margile/issues).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+- The board stays open when you create or open an item. Its preview used to show that item instead, blank for a new one.
+- The board of a project is kept up to date as soon as VS Code opens it, like with `margile watch`. There is no question to
+  answer any more.
+- A button in the status bar shows whether the board is up to date. Click it to stop the updates, or to start them again.
+  The choice is kept for each board.
+
 ## 0.4.1
 
 - In a new project, the explorer hides the `.gitkeep` files, which are only there for git to keep the empty folders.
