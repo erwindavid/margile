@@ -3,6 +3,12 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.7.6 (2026-12-29)
+
+- In a new project, the VS Code explorer hides the `.gitkeep` files, which are only there for git to keep the empty folders.
+  In a project you already have, add this line to `.vscode/settings.json`: `"files.exclude": { "**/.gitkeep": true },`
+- The [VS Code extension](https://margile.erwindavid.com/docs#extension) does the same when it creates a board.
+
 ## 0.7.5 (2026-12-29)
 
 - The History page lists the commits behind each item: those that change both the item and the code, or whose message has
