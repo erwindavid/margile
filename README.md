@@ -81,6 +81,7 @@ board/
 | start a sprint | create an empty `_Sprints/Sprint 3.md`: Margile fills it in and creates `2 To Do/Sprint 3` |
 | plan it in a sprint | drag it into `2 To Do/Sprint 3` |
 | close a sprint | right-click its folder, then **Close Sprint** (with the extension) |
+| see the code behind an item | click **Commits** in the item, or right-click it, then **Show Commits** (with the extension) |
 | assign it | write `ME` after `Assignee:` in its header |
 
 Epics, sprints, statuses and users each get their own page, and all pages are linked. Margile also writes a roadmap,

@@ -110,6 +110,15 @@ Assignee: · Created: 2026-12-28 by ME
       </ul>
       <p>The menu at the top of each page leads to the statuses, the sprints, the epics with their roadmap, the users, and the history. The history is read from git on your computer, so it works with any git host. It shows what is committed.</p>
 
+      <h3>See the code behind an item</h3>
+      <p>Once an item has left the backlog, the <strong>Commits</strong> link in its header leads to its commits, in the history. A commit belongs to an item in two cases:</p>
+      <ul>
+        <li>It changes both the item and files outside the board. This is what happens when you commit the work together with the item that describes it.</li>
+        <li>Its message has the title of the item, as in <code>Login page: add the form</code>. A title of one word needs its epic, as in <code>AUTH-Login</code>.</li>
+      </ul>
+      <p>If the project is on a site such as GitHub, GitLab or Bitbucket, the number of a commit opens it there, once it is pushed. With the extension, right-click an item, then <strong>Show Commits</strong>, to see the code that a commit changed without leaving VS Code. This works without any git host.</p>
+      <p>If you change the title of an item, its earlier commits are only found if their message has the new title.</p>
+
       <h3>Link items together</h3>
       <p>Write ordinary Markdown links. When an item moves, Margile repairs the links that lead to it, and those in its text that lead to other items, code or images. It cannot follow an item whose title you change: <code>margile check</code> shows the links to fix.</p>
     </section>
