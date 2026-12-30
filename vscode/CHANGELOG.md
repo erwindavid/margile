@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6
+
+- An item that you delete, then create again with the same title, is a new item: there is no more notification that it moved.
+
 ## 0.4.5
 
 - The button and the notifications use the name of your own folder: "2 In Review" by default, "2 Testing" if you renamed it.
