@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.7
+
+- The icon has an outline instead of a black square, and the page of the extension has a new image, with the notification.
+
 ## 0.4.6
 
 - An item that you delete, then create again with the same title, is a new item: there is no more notification that it moved.

@@ -1,9 +1,18 @@
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/erwindavid/margile/main/site/logo-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/erwindavid/margile/main/site/logo-dark.png">
+  <img src="https://raw.githubusercontent.com/erwindavid/margile/main/vscode/icon.png" width="96" height="96" alt="">
+</picture>
+
 # Margile for VS Code
 
 Shows the board of a [Margile](https://github.com/erwindavid/margile) project, where each item is a Markdown file and each
 status is a folder.
 
-![A Margile board in VS Code, with a column per status and a card per item](https://raw.githubusercontent.com/erwindavid/margile/main/site/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/erwindavid/margile/main/site/demo-still-light.webp">
+  <img src="https://raw.githubusercontent.com/erwindavid/margile/main/site/demo-still-dark.webp" alt="In VS Code, the explorer shows the folders of the statuses, next to a board with a column per status and a card per item; a notification says that the item Order refund is done">
+</picture>
 
 - The icon in the activity bar opens the preview of the board.
 - The status bar counts the items to review. Hover to read their titles, or click to open the board.
