@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8
+
+- The page of the extension shows the logo once, in its header.
+
 ## 0.4.7
 
 - The icon has an outline instead of a black square, and the page of the extension has a new image, with the notification.
