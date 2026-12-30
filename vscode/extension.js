@@ -449,7 +449,8 @@ function activate(context) {
     if (!page) await find();
     if (!page) return; // the panel shows the button that creates a board
     if (fs.existsSync(page.fsPath)) await vscode.commands.executeCommand('markdown.showPreview', page);
-    await vscode.commands.executeCommand('workbench.view.explorer');
+    // from the icon on the left, the explorer takes the place of the panel; from anywhere else, the side bar stays as it is
+    if (view.visible) await vscode.commands.executeCommand('workbench.view.explorer');
   };
 
   /**

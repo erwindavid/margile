@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.9
+
+- The button in the status bar, the notifications and the "Open the Board" command open the board only: the side bar stays as
+  it is. The icon in the activity bar still shows the explorer next to the board.
+
 ## 0.4.8
 
 - The page of the extension shows the logo once, in its header.
