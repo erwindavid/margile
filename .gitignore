@@ -2,3 +2,7 @@
 ._*
 node_modules/
 vscode/margile/
+python/margile/node/
+python/LICENSE
+python/dist/
+__pycache__/

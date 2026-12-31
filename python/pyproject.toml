@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "margile"
+dynamic = ["version"]
+description = "Agile boards made of Markdown files, for solo developers and their AI assistants. No server, no account."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+# margile is written in JavaScript: this package brings Node.js, so that nothing else is to install
+dependencies = ["nodejs-wheel-binaries>=20"]
+keywords = ["agile", "scrum", "kanban", "board", "markdown", "sprint", "backlog", "cli"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: JavaScript",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://margile.erwindavid.com"
+Documentation = "https://margile.erwindavid.com/docs"
+Changelog = "https://github.com/erwindavid/margile/blob/main/CHANGELOG.md"
+Source = "https://github.com/erwindavid/margile"
+Issues = "https://github.com/erwindavid/margile/issues"
+
+[project.scripts]
+margile = "margile:main"
+
+# the same number as on npm, read from the copy that build.js makes
+[tool.hatch.version]
+path = "margile/node/package.json"
+pattern = '"version": "(?P<version>[^"]+)"'
+
+# git ignores this copy, the package needs it
+[tool.hatch.build]
+artifacts = ["margile/node/", "LICENSE"]
+[tool.hatch.build.targets.sdist]
+include = ["margile", "README.md", "LICENSE"]
+[tool.hatch.build.targets.wheel]
+packages = ["margile"]
