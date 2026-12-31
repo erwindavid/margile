@@ -9,7 +9,7 @@ description = "Agile boards made of Markdown files, for solo developers and thei
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 # margile is written in JavaScript: this package brings Node.js, so that nothing else is to install
 dependencies = ["nodejs-wheel-binaries>=20"]
 keywords = ["agile", "scrum", "kanban", "board", "markdown", "sprint", "backlog", "cli"]
