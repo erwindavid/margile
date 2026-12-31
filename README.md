@@ -46,7 +46,13 @@ or with Python 3.10 or later, without Node.js:
 uv tool install margile
 ```
 
-`pipx install margile` works too. Then, in your project:
+`pipx install margile` works too. On a Mac, [Homebrew](https://brew.sh) installs everything it needs:
+
+```
+brew install erwindavid/tap/margile
+```
+
+Then, in your project:
 
 ```
 margile init

@@ -1,7 +1,7 @@
 # Changelog
 
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
-or `uv tool upgrade margile` with Python, then restart `margile watch`.
+`uv tool upgrade margile` with Python or `brew upgrade margile` with Homebrew, then restart `margile watch`.
 
 ## 0.7.8 (2026-12-31)
 
