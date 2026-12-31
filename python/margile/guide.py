@@ -68,8 +68,8 @@ the reason, and let the user decide.
 
 - {begin}. If the item belongs to nobody, {take}.
 - The item is the memory: write in it each decision made in the chat, with its reason, before you act on it.
-- To create an item, add {folder}/{ideas or planned or '<status>'}/EPIC-Title.md. Titles are unique. EPIC is one uppercase word, A to Z and
-  digits only, and it is optional. {added}
+- To create an item, add {folder}/{ideas or planned or '<status>'}/EPIC-Title.md. Titles are unique. EPIC is optional: one uppercase word,
+  A to Z and digits only, or the name of a page in {folder}/_Epics/. {added}
 - Never edit the header at the top of an item, except the names after `Assignee:`, nor the pages at the root of {folder}/.
 
 ## Write

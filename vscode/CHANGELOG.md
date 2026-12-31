@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.11
+
+- The name of an epic no longer has to be in uppercase. Create its page, such as `_Epics/Plane.md`, then start the name of an
+  item with it and a dash, `_` or `:`: `Plane - engine.md`. Accents and several words work too. `Plane ticket.md` stays a title.
+- Uppercase words work as before: `AUTH-Login page.md` creates the epic `AUTH` by itself.
+- If you already have an item named `Plane - engine`, its title becomes `engine` once `_Epics/Plane.md` exists.
+
 ## 0.4.10
 
 - The guide for your AI assistant is lighter: shorter items, and a sprint, an epic or a new item offered when it sees the need.

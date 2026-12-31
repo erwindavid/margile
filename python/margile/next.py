@@ -67,14 +67,14 @@ def _goals(item, data):
     return found
 
 
-def _cited(item, items):
+def _cited(item, items, epics):
     """The other items an item links to, with their status."""
     names = set()
     for m in P.LINK.finditer(B.without_header(item.text)):
         file = js(r"[?#]").split(js(r"^<|>$").sub("", m[1]))[0]
         try:
             if B.MD.search(file):
-                names.add(B.parse_name(nfc(decode(file)))["name"])
+                names.add(B.parse_name(nfc(decode(file)), epics)["name"])
         except ValueError:
             pass
     return [i for i in items if i.name != item.name and i.name in names]
@@ -145,7 +145,7 @@ def show_next(board, ref=None, log=say):
             log("\n".join(aims) + "\n")
         log(trim(B.without_header(now.text)) or "(no text yet)")
         log("\n---")
-        links = _cited(now, items)
+        links = _cited(now, items, data.epics)
         if links:
             log(f"Items it links to: {', '.join(f'{i.name} ({B.label(i.status)})' for i in links)}")
         if end:

@@ -105,7 +105,7 @@ LINK = js(r"""\]\((<[^>\n]+>|(?:[^()\s]|\([^()\s]*\))+)(\s+(?:"[^"\n]*"|'[^'\n]*
 _ELSEWHERE = js(r"^(?:[a-z][a-z0-9+.-]*:|/)|\\", "i")
 
 
-def _repair_links(board, text, rel, items, former=None):
+def _repair_links(board, text, rel, data, former=None):
     """
     A broken link that worked from "former", the folder the file was in before it moved, is written again from
     where it is now. Any other broken link to an item finds it again by name, wherever it was moved.
@@ -128,7 +128,7 @@ def _repair_links(board, text, rel, items, former=None):
         if before and exists(before):
             path = _encode_path("/".join(relative_path(before, here).split("\\" if "\\" in before else "/")))
             return f"]({path}{rest}{title})"
-        item = B.MD.search(decoded) and items.get(B.parse_name(decoded)["name"])
+        item = B.MD.search(decoded) and data.items.get(B.parse_name(decoded, data.epics)["name"])
         return f"]({link(item.rel, rel)}{rest}{title})" if item else whole
 
     return "".join(part if i % 2 else LINK.sub(fix, part) for i, part in enumerate(CODE.split(text)))
@@ -143,7 +143,7 @@ def _split(text):
     return front and front + "\n", B.without_header(text[len(front):])
 
 
-def expected(board, file, items):
+def expected(board, file, data):
     """The user's text, with an up to date navigation block (after front matter, if there is one)."""
     front, body = _split(file.text)
     body = _FIRST_LINES.sub("", body)
@@ -152,7 +152,7 @@ def expected(board, file, items):
     if trim(first) == f"# {file.name}":
         body = _FIRST_LINES.sub("", others)
     former = "/".join(p for p in (B.last_status(file.text), B.last_sprint(file.text)) if p) or "."
-    return front + navigation(file.rel, file) + _repair_links(board, body, file.rel, items, former)
+    return front + navigation(file.rel, file) + _repair_links(board, body, file.rel, data, former)
 
 
 # --- Views -------------------------------------------------------------------
@@ -295,7 +295,7 @@ def _with_list(board_, file, data, summary, found, title):
     body = trim_end(_FIRST_LINES.sub("", B.without_list(body)))
     if not js(r"^# \S", "m").search(body):
         body = f"# {title}" + (f"\n\n{body}" if body else "")
-    return (front + navigation(file.rel, None, summary) + _repair_links(board_, body, file.rel, data.items)
+    return (front + navigation(file.rel, None, summary) + _repair_links(board_, body, file.rel, data)
             + f"\n\n{B.LIST_START}\n\n## Items\n\n{found}\n{B.LIST_END}\n")
 
 

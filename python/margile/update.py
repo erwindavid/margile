@@ -181,7 +181,7 @@ def _stamp(board, data):
             # "[🦊 JD]": the emoji is not part of the code
             item.created = Record(date=date, by=re.sub(r"\A[\W_]+ ", "", initials or "") or name, link=page and nfc(decode(page)))
             continue
-        known = known or history.creations(board)
+        known = known or history.creations(board, data)
         item.created = known.get(item.name) or Record(date=time.strftime("%Y-%m-%d", time.localtime(_born(join(board, item.path)))))
 
 
@@ -201,7 +201,7 @@ def _stamp_moves(board, data):
         item.moved = B.status_changed(item.text)
         if item.moved or not trim(item.text) or item.status in data.backlog or item.status == B.planning(data):
             continue
-        known = known or history.moves(board)
+        known = known or history.moves(board, data)
         move = known.get(item.name)
         if move and move.status == item.status:
             item.moved = move.date
@@ -230,11 +230,12 @@ def _create_pages(board, data):
             status = B.planning(data)
             if folder == B.SPRINTS and status and p.name not in data.folders:
                 os.makedirs(join(board, status, p.name), exist_ok=True)
-        # nothing uses it any more and nothing was written in it: it was only made by margile
+        # nothing uses it any more and nothing was written in it: it was only made by margile, which only makes
+        # the pages of epics in uppercase
         kept = []
         for p in data.pages:
             written = trim(_COLOR.sub("", B.without_list(B.without_header(p.text)), count=1))
-            if p.kind != folder or p.name in wanted or written != trim(f"# {p.name}\n{body}"):
+            if p.kind != folder or p.name in wanted or (folder == B.EPICS and not B.is_code(p.name)) or written != trim(f"# {p.name}\n{body}"):
                 kept.append(p)
             else:
                 os.remove(join(board, p.path))
@@ -285,7 +286,7 @@ def update(board, log=say, assigned=None, tell=True):
     for file in [*data.pages, *items]:
         if not trim(file.text):
             continue
-        text = (P.expected(board, file, data.items) if not file.kind
+        text = (P.expected(board, file, data) if not file.kind
                 else P.status_page(board, file, data) if file.kind == B.STATUS else P.group_page(board, file, data))
         rewritten += write_if_changed(join(board, file.path), text)
     views = {

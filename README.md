@@ -93,7 +93,7 @@ board/
 | To… | You… |
 |---|---|
 | create an item | create a file, such as `An idea.md` |
-| attach it to an epic | start its name with the epic in uppercase: `AUTH-Login page.md` |
+| attach it to an epic | start its name with the epic in uppercase: `AUTH-Login page.md`, or with the name of a page in `_Epics`: `Plane - engine.md` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | start a sprint | create an empty `_Sprints/Sprint 3.md`: Margile fills it in and creates `2 To Do/Sprint 3` |
 | plan it in a sprint | drag it into `2 To Do/Sprint 3` |

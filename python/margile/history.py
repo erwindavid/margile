@@ -29,12 +29,13 @@ def tracked(folder):
 _last: dict = {}
 
 
-def _read(board):
-    """The commits, read again only after a new one."""
+def _read(board, data):
+    """The commits, read again only after a new one, or when the epics change: the names of the items depend on them."""
     head = git(board, "rev-parse", "HEAD")
-    if _last.get("board") != board or _last.get("head") != head:
-        commits = _read_all(board)
-        _last.update(board=board, head=head, commits=commits, code=_read_code(board, commits[-1].committed) if commits else [])
+    if _last.get("board") != board or _last.get("head") != head or _last.get("epics") != data.epics:
+        commits = _read_all(board, data.epics)
+        _last.update(board=board, head=head, epics=data.epics, commits=commits,
+                     code=_read_code(board, commits[-1].committed) if commits else [])
     return _last["commits"] or []
 
 
@@ -42,7 +43,7 @@ _FILES = js(r"^diff --git .*\n", "m")
 _SIDES = [("-", js(r"^--- a/(.*?)\t?$", "m")), ("+", js(r"^\+\+\+ b/(.*?)\t?$", "m"))]
 
 
-def _read_all(board):
+def _read_all(board, epics):
     """Commits, newest first. Without rename detection: a move is a removal plus an addition, paired by name."""
     raw = git(board, "log", "--no-renames", "--no-ext-diff", "--no-color", "--relative", "-U0", "-p",
               "--date=format-local:%Y-%m-%d %H:%M", "--format=%x01%H%x02%cI%x02%ad%x02%aN%x02%aE%x02%s", "--", ".")
@@ -60,7 +61,7 @@ def _read_all(board):
                 file = nfc(group(pattern.search(header)) or "")
                 if not file.endswith(".md") or file.startswith("_") or file in B.VIEWS or file == B.GUIDE:
                     continue
-                touched.setdefault(B.parse_name(file)["name"], {})[sign] = {
+                touched.setdefault(B.parse_name(file, epics)["name"], {})[sign] = {
                     "file": file, "lines": [line[1:] for line in lines if line.startswith(sign)]}
         commits.append(Record(hash=hash_, committed=committed, date=date, author=author, email=email, message=message, touched=touched))
     return commits
@@ -119,14 +120,14 @@ def _not_begun(commits, data):
 def _commits_of(board, data):
     """The commits behind each item: those that change both the item and the code, or that cite it."""
     found: dict = {}
-    commits = _read(board)
+    commits = _read(board, data)
     touching = {c.hash: c.touched for c in commits}
     waiting = _not_begun(commits, data)
     names_ = [(i.name, i.epic) for i in data.items.values()]
     for commit in _last["code"]:
         # an item only written or planned has no code yet
         worked = [name for name, t in touching.get(commit.hash, {}).items()
-                  if "+" in t and t["+"]["file"].split("/")[0] not in waiting and events(t)]
+                  if "+" in t and t["+"]["file"].split("/")[0] not in waiting and events(t, data.epics)]
         for name in dict.fromkeys([*([] if len(worked) > IMPORT else worked), *cited(commit.body, names_)]):
             found.setdefault(name, []).append(commit)
     return found
@@ -154,11 +155,11 @@ def _content(lines):
     return sorted(_TARGET.sub("]", line) for line in lines if trim(line) and not _NOISE.search(line))
 
 
-def events(sides):
+def events(sides, epics=()):
     """What happened to one item in one commit, without the noise (navigation, repaired links)."""
     def where(file):
         try:
-            return {**B.locate(file), "epic": B.parse_name(file)["epic"]}
+            return {**B.locate(file), "epic": B.parse_name(file, epics)["epic"]}
         except Failure:
             return {}
     before, after = sides.get("-"), sides.get("+")
@@ -196,20 +197,20 @@ def identity(board):
     return (mapped[1], mapped[2]) if mapped else (name, email)
 
 
-def creations(board):
+def creations(board, data):
     """Who first committed each item, and when."""
     found = {}
-    for commit in _read(board):  # newest first: the oldest wins
+    for commit in _read(board, data):  # newest first: the oldest wins
         for name, t in commit.touched.items():
             if "+" in t and "-" not in t:
                 found[name] = Record(date=commit.date[:10], by=commit.author, email=commit.email)
     return found
 
 
-def moves(board):
+def moves(board, data):
     """When each item last changed status, as "2026-12-27 14:23"; nothing for those that never did."""
     found: dict = {}
-    for commit in _read(board):  # newest first
+    for commit in _read(board, data):  # newest first
         for name, t in commit.touched.items():
             if name not in found and "+" in t and "-" in t:
                 old, new = (t[s]["file"].split("/")[0] for s in "-+")
@@ -227,7 +228,7 @@ def view(board, data):
                 or next((u for u in data.users if author.lower() in (u.name.lower(), u.title.lower())), None))
         return P.page_link(B.USERS, user.name, "history.md", P.cell(author)) if user else P.cell(author)
     s = P.start("history.md", "History")
-    commits = _read(board)
+    commits = _read(board, data)
     if not commits:
         return s + "*No history yet: this folder is not tracked by git, or has no commit.*\n"
     url = commit_url(git(board, "remote", "get-url", "origin") or "")
@@ -242,7 +243,7 @@ def view(board, data):
     for c in commits:
         commit = f"{number(c.hash)} {P.cell(c.message)}"
         day, time = c.date.split(" ")
-        details = [(name, events(t)) for name, t in
+        details = [(name, events(t, data.epics)) for name, t in
                    sorted(c.touched.items(), key=lambda entry: B.by_file((entry[1].get("+") or entry[1]["-"])["file"]))]
         details = [d for d in details if d[1]]
         if not details:

@@ -20,7 +20,7 @@ def _written(text):
     return text
 
 
-def _broken_links(board, file, items, roots):
+def _broken_links(board, file, data, roots):
     """The links of a file that lead nowhere: [(line, target, repairable)]. Web addresses are not visited."""
     text = _written(read(join(board, file.path)))
     broken = []
@@ -38,7 +38,7 @@ def _broken_links(board, file, items, roots):
         if any(exists(join(f, p)) for f in folders for p in (decoded, plain)):
             continue
         broken.append((text.count("\n", 0, m.start()) + 1, target,
-                       not plain.startswith("/") and B.MD.search(decoded) and B.parse_name(decoded)["name"] in items))
+                       not plain.startswith("/") and B.MD.search(decoded) and B.parse_name(decoded, data.epics)["name"] in data.items))
     return broken
 
 
@@ -55,7 +55,7 @@ def check(board, log=say):
         # an item without a header is new; one that has just moved may not be in its final folder yet
         if file in late and B.last_status(file.text):
             continue
-        for line, target, repairable in _broken_links(board, file, data.items, roots):
+        for line, target, repairable in _broken_links(board, file, data, roots):
             if repairable:
                 late[file] = True
             else:

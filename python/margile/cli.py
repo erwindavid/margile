@@ -88,7 +88,7 @@ def _choose(data, names):
     skipped: dict = {}
     for name in map(nfc, names):
         # the file name as seen in the explorer ("HOM Move out"), or the title alone ("Move out")
-        asked = B.parse_name(name)
+        asked = B.parse_name(name, data.epics)
         item = (next((i for i in items if i.name.lower() == name.lower()), None)
                 or next((i for i in items if (i.name.lower(), i.epic.lower()) == (asked["name"].lower(), asked["epic"].lower())), None))
         found = [("item", "", [item], [])] if item else _groups(data, name)

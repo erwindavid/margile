@@ -96,5 +96,5 @@ module.exports = {
   events: (sides) => same('events', sides),
   cited: (message, items) => same('cited', message, items),
   commitUrl: (remote) => same('commitUrl', remote, 'abc') && ((hash) => same('commitUrl', remote, hash)),
-  parseName: (file) => same('parseName', file),
+  parseName: (file, epics = []) => same('parseName', file, epics),
 };

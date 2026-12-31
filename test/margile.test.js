@@ -146,6 +146,49 @@ test('the epic separator is free', () => {
   assert.strictEqual(parseName('sign-in page.md').epic, '');
 });
 
+test('an epic with a page is found in any case, before a visible separator', () => {
+  const epics = ['Avion', 'Avion de ligne', 'Été', 'IMM', '2FA'];
+  const of = (name) => { const { epic, name: title } = parseName(`${name}.md`, epics); return `${epic}|${title}`; };
+  for (const [name, wanted] of [['Avion - moteur', 'Avion|moteur'], ['avion-moteur', 'Avion|moteur'], ['Avion_moteur', 'Avion|moteur'],
+    ['AVION: moteur', 'Avion|moteur'], ['AVION moteur', 'Avion|moteur'], ['Avion de ligne - moteur', 'Avion de ligne|moteur'],
+    ['été - Plan', 'Été|Plan'], ['2FA-Setup', '2FA|Setup'], ['Imm-RP', 'IMM|RP'], ['IMM RP', 'IMM|RP'], ['HOM Plan', 'HOM|Plan'],
+    ['Avion en papier', '|Avion en papier'], ['Avions - moteur', '|Avions - moteur'], ['Avion -', '|Avion -'], ['Avion', '|Avion'],
+    ['Bateau - voile', '|Bateau - voile']]) assert.strictEqual(of(name), wanted, name);
+  assert.strictEqual(parseName('Avion-x.md', ['avion', 'Avion']).epic, 'Avion', 'the same case comes first');
+});
+
+test('the page of an epic, once created, takes its items; links and history follow', (t) => {
+  const b = makeBoard(t);
+  const git = (...args) => execFileSync('git', ['-C', b.at('.'), '-c', 'user.name=Jo', '-c', 'user.email=jo@example.com', ...args], { stdio: 'ignore' });
+  b.write('1 Backlog/Avion - moteur.md', 'x\n');
+  b.write('1 Backlog/Avion en papier.md', 'See [it](Avion%20-%20moteur.md)\n');
+  b.write('2 To Do/Other.md', 'x\n');
+  b.update();
+  assert.match(b.read('1 Backlog/Avion - moteur.md'), /\n# Avion - moteur\n/);
+  git('init');
+  git('add', '.');
+  git('commit', '-m', 'one');
+  b.update();
+  b.write('_Epics/Avion.md', '');
+  assert.strictEqual(b.move('1 Backlog/Avion - moteur.md', '2 To Do'), 0);
+  const text = b.read('2 To Do/Avion - moteur.md');
+  assert.match(text, /\[Avion\]\(\.\.\/_Epics\/Avion\.md\) - moteur\.md\n[\s\S]*\n# moteur\n/);
+  assert.doesNotMatch(text, /# Avion - moteur/);
+  assert.match(b.read('1 Backlog/Avion en papier.md'), /\n# Avion en papier\n[\s\S]*\[it\]\(\.\.\/2%20To%20Do\/Avion%20-%20moteur\.md\)/);
+  assert.match(b.read('epics.md'), /\[Avion\]\(_Epics\/Avion\.md\)/);
+  assert.deepStrictEqual(fs.readdirSync(b.at('_Epics')), ['Avion.md']);
+  assert.doesNotMatch(b.read('boards.md'), /Epics without a label/, 'its name is already a word');
+  git('add', '.');
+  git('commit', '-m', 'two');
+  b.update();
+  assert.match(b.read('history.md'), /\[moteur\]\([^)]*\) \| Backlog → \*\*To Do\*\*/);
+  assert.doesNotMatch(b.read('history.md'), /epic: none/);
+  // written by hand, without items: margile did not make it, so it stays
+  b.write('_Epics/Bateau.md', '# Bateau\n');
+  b.update();
+  assert.ok(b.has('_Epics/Bateau.md'));
+});
+
 test('statuses and sprints are whatever folders exist', (t) => {
   const b = makeBoard(t);
   b.write('A Ideas/S1/One.md', 'x\n');
@@ -1490,7 +1533,7 @@ test('the history lists the commits behind each item, and the item leads to them
 });
 
 test('a message cites an item by its title, whole and not too short', () => {
-  const items = ['AUTH-Login', 'Login page', 'Login page design'].map(parseName);
+  const items = ['AUTH-Login', 'Login page', 'Login page design'].map((name) => parseName(name));
   assert.deepStrictEqual(cited('login page design done', items), ['Login page design']);
   assert.deepStrictEqual(cited('AUTH-Login: fix the login pages', items), ['Login']);
   assert.deepStrictEqual(cited('fix login', items), []);

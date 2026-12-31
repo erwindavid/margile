@@ -95,7 +95,7 @@ Assignee: · Created: 2026-12-28 by ME
         <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
         <tbody>
           <tr><td>change the status of an item</td><td>Drag its file onto another status folder. It keeps its sprint.</td></tr>
-          <tr><td>put it in an epic</td><td>Start its name with one uppercase word: <code>SHOP-Gift cards.md</code>.</td></tr>
+          <tr><td>put it in an epic</td><td>Start its name with one uppercase word: <code>SHOP-Gift cards.md</code>. Or create the page of the epic, such as <code>board/_Epics/Plane.md</code>, then write its name and a dash: <code>Plane - engine.md</code>.</td></tr>
           <tr><td>start a sprint</td><td>Create an empty file, <code>board/_Sprints/Sprint 3.md</code>. Margile fills it in, and creates the folder <code>2 To Do/Sprint 3</code>.</td></tr>
           <tr><td>plan an item</td><td>Drag it into the folder of the sprint, such as <code>2 To Do/Sprint 3</code>.</td></tr>
           <tr><td>take it out of a sprint</td><td>Drag it back to the backlog.</td></tr>
@@ -257,13 +257,13 @@ margile move AUTH "To Do/Sprint 3"</pre>
         <dt>… files are not up to date</dt>
         <dd>They were added or moved while <code>margile watch</code> was not running. Run <code>margile update</code>.</dd>
         <dt>“…” is not read as an epic</dt>
-        <dd>An epic is one uppercase word, with only A to Z and digits.</dd>
+        <dd>An epic is one uppercase word, with only A to Z and digits. For any other name, create its page in <code>board/_Epics</code>.</dd>
         <dt>no status folder has this name any more</dt>
         <dd>A status folder was renamed or deleted, but its page holds your notes or its type. Copy them to the page of the new status, then delete the old one.</dd>
       </dl>
       <h3>Surprises</h3>
       <ul>
-        <li><strong>A title became an epic.</strong> Any uppercase first word is one: <code>API design</code> belongs to the epic <code>API</code>.</li>
+        <li><strong>A title became an epic.</strong> Any uppercase first word is one: <code>API design</code> belongs to the epic <code>API</code>. So is the name of a page in <code>_Epics</code>, followed by a dash, <code>_</code> or <code>:</code>.</li>
         <li><strong>A sprint folder disappeared.</strong> Margile removes the empty ones when their items move. The one in To Do stays until the sprint is over.</li>
         <li><strong>A user page appeared.</strong> Margile notes who creates an item from the git identity, and gives them a page.</li>
       </ul>

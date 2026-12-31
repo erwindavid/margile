@@ -26,7 +26,8 @@ def advise(data):
           for folder, names in expected.items()),
         rule('Users without a name, replace the code in the "#" title', B.USERS, lambda p: heading(p.text) == p.name),
         rule('Users without a git e-mail, add "Git :="', B.USERS, lambda p: not B.read_setting(p.text, "Git")),
-        rule('Epics without a label, replace the code in the "#" title', B.EPICS, lambda p: heading(p.text) == p.name),
+        rule('Epics without a label, replace the code in the "#" title', B.EPICS,
+             lambda p: heading(p.text) == p.name and B.is_code(p.name)),
         rule("Sprints in progress without a goal", B.SPRINTS, lambda p: p.name in running and _no_goal(p)),
     ]
     return [r for r in rules if r[2]]

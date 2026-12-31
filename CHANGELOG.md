@@ -3,6 +3,13 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 `uv tool upgrade margile` with Python or `brew upgrade margile` with Homebrew, then restart `margile watch`.
 
+## 0.7.9 (2026-12-31)
+
+- The name of an epic no longer has to be in uppercase. Create its page, such as `_Epics/Plane.md`, then start the name of an
+  item with it and a dash, `_` or `:`: `Plane - engine.md`. Accents and several words work too. `Plane ticket.md` stays a title.
+- Uppercase words work as before: `AUTH-Login page.md` creates the epic `AUTH` by itself.
+- If you already have an item named `Plane - engine`, its title becomes `engine` once `_Epics/Plane.md` exists.
+
 ## 0.7.8 (2026-12-31)
 
 - The Python version is now written in Python. It no longer brings Node.js, which took 200 MB: it takes less than 1 MB, and
