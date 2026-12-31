@@ -3,7 +3,7 @@
 ## 0.4.10
 
 - The guide for your AI assistant is lighter: shorter items, and a sprint, an epic or a new item offered when it sees the need.
-- The example shows how an item grows, from one line to questions, a result and notes.
+- The example shows how an item grows, from one line to questions and a result.
 - When you create a board in a project without git, a button offers to create a git repository, to keep the history of your
   code and of the board. The guide asks your AI assistant to offer it too.
 
