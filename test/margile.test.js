@@ -553,6 +553,25 @@ test('next gives the links of the item, and how long the reviews have waited', (
   assert.match(said.join('\n'), /It belongs to nobody: margile assign "Now" @AI\n[\s\S]*\nItems it links to: Before \(Done\)\n/);
 });
 
+test('next shows the goals of the sprint and of the epic, only when they are written', (t) => {
+  const b = makeBoard(t);
+  let said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('_Users/AI.md', '');
+  b.write('2 To Do/S1/SHOP-Now.md', 'x\n');
+  b.update();
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  main(['next', '@AI']);
+  assert.doesNotMatch(said.join('\n'), /Goal/);
+  b.write('_Sprints/S1.md', b.read('_Sprints/S1.md').replace('## Goal\n', '## Goal\n\nCustomers can\npay.\n'));
+  b.write('_Epics/SHOP.md', b.read('_Epics/SHOP.md').replace('# SHOP\n', '# Checkout\n\n## Goal\n\nNo cart is lost.\n'));
+  said = [];
+  main(['next', '@AI']);
+  assert.match(said.join('\n'), /\nGoal of S1 \(sprint\): Customers can pay\.\nGoal of Checkout \(epic\): No cart is lost\.\n/);
+});
+
 test('guide shows the rules with the names of this board', (t) => {
   const b = makeBoard(t);
   let said = [];
@@ -634,6 +653,7 @@ test('init leads the assistant to the guide, and leaves existing instructions al
   const b = makeBoard(t);
   const said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
+  execFileSync('git', ['init', '-q', b.at('new')]);
   main(['init', b.at('new')]);
   assert.match(b.read('new/AGENTS.md'), /`margile guide`/);
   assert.strictEqual(b.read('new/CLAUDE.md'), '@AGENTS.md\n');
@@ -643,6 +663,23 @@ test('init leads the assistant to the guide, and leaves existing instructions al
   assert.strictEqual(b.read('old/CLAUDE.md'), 'Mine\n');
   assert.ok(!b.has('old/AGENTS.md'));
   assert.match(said.join('\n'), /TO DO {2}for your AI assistant, add this line to .*CLAUDE\.md:[\s\S]*margile guide/);
+});
+
+test('a project without git is offered a repository, never given one', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  const guide = () => { said.length = 0; main(['guide', b.at('.')]); return said.join('\n'); };
+  main(['init', b.at('.')]);
+  assert.match(said.join('\n'), /TO DO {2}this project has no git repository.* git init/);
+  assert.ok(!b.has('.git'));
+  assert.match(guide(), /has no git repository: before you change any file, offer the user to create one[\s\S]*## Choose/);
+  // a repository without a commit is enough, also in a parent folder
+  execFileSync('git', ['init', '-q', b.at('.')]);
+  assert.doesNotMatch(guide(), /git repository|\n\n\n/);
+  said.length = 0;
+  main(['init', b.at('part')]);
+  assert.doesNotMatch(said.join('\n'), /TO DO/);
 });
 
 test('update tells where the items that moved were, and where they are', (t) => {

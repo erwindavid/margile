@@ -108,7 +108,7 @@ Assignee: · Created: 2026-12-28 by ME
         <li>Once the work has started, from In Progress to Dropped, the last item moved is on top. In the backlog and To Do, items follow the order of the file names.</li>
         <li>A column shows ten cards at most in each sprint. A link such as <code>+ 5 more</code> leads to all of them.</li>
       </ul>
-      <p>The menu at the top of each page leads to the statuses, the sprints, the epics with their roadmap, the users, and the history. The history is read from git on your computer, so it works with any git host. It shows what is committed.</p>
+      <p>The menu at the top of each page leads to the statuses, the sprints, the epics with their roadmap, the users, and the history. The history is read from git on your computer, so it works with any git host. It shows what is committed. If your project has no git repository, Margile offers you to create one, and never does it without asking.</p>
 
       <h3>See the code behind an item</h3>
       <p>Once an item has left the backlog, the <strong>Commits</strong> link in its header leads to its commits, in the history. A commit belongs to an item in two cases:</p>
@@ -153,6 +153,29 @@ To Do: 2
   File: board/2 To Do/Sprint 2/SHOP-Gift cards.md
   To start it: margile move "Gift cards" "In Progress"
   1 for others: @AI</pre>
+
+      <h3 id="grow">How an item grows</h3>
+      <p>Most items stay a line or two. A section appears only when there is something to put in it, and none is required: write your items as you like, and the assistant follows.</p>
+      <p><strong>An idea.</strong> One line is enough:</p>
+      <pre>Sign in with an e-mail and a password.</pre>
+      <p><strong>A question comes up.</strong> The assistant asks it with its advice, and your answers in the chat are kept below, in order:</p>
+      <pre>## Q&amp;A
+
+### AI, 2026-11-25: How do we stop someone who guesses passwords?
+
+I advise a captcha after three wrong passwords: it is quick to add.
+
+### ME, 2026-11-25: Try it.</pre>
+      <p><strong>The work is done.</strong> One sentence says what changed. After another attempt, it is replaced:</p>
+      <pre>## Result
+
+Customers sign in with an e-mail and a password, and guessing is too slow to be worth it.</pre>
+      <p><strong>Something is worth remembering.</strong> Tables and failed attempts go at the end, for the next session of the assistant. You need not read them:</p>
+      <pre>## Notes
+
+The captcha was dropped: 4 people out of 10 failed it on a phone.</pre>
+      <p><strong>The goal changes.</strong> It is a new item, linked to the first one. <a href="https://github.com/erwindavid/margile/tree/main/example/board">The example</a> has an item at each of these stages: “Order receipt” is one line, “Login page” has all the sections. To get it, run <code>margile example</code>, or click <strong>Try an Example</strong> in the extension.</p>
+
       <p>These are instructions, and an assistant can forget one. If it does, ask it to run <code>margile guide</code> again.</p>
     </section>
 

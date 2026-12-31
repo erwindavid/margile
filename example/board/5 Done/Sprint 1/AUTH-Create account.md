@@ -22,10 +22,14 @@ Ask only for a name, an e-mail and a password.
 
 ## Q&A
 
-### AI: Do we need a phone number?
+### AI, 2026-11-24: Do we need a phone number?
 
 The delivery company may ask for one, so we could collect it right away.
 
-### ME: No, an e-mail is enough.
+### ME, 2026-11-24: No, an e-mail is enough.
 
 We can ask for it at the first delivery. A shorter form is easier to complete.
+
+## Result
+
+Customers create an account with three fields, on one page.

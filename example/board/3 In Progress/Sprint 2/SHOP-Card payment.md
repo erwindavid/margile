@@ -21,19 +21,19 @@ Accept credit and debit cards. The answers for customers are in the
 
 ## Q&A
 
-### AI: Do we store card numbers?
+### AI, 2026-12-10: Do we store card numbers?
 
 It would make the next order faster, but we would have to protect them.
 
-### ME: No, never.
+### ME, 2026-12-10: No, never.
 
 The payment provider keeps them. We only receive a reference to the payment and the last four digits.
 
-### AI: What happens when a card is refused?
+### AI, 2026-12-11: What happens when a card is refused?
 
 The customer should not have to fill the cart again.
 
-### ME: The cart is kept.
+### ME, 2026-12-11: The cart is kept.
 
 The customer stays on the payment page, with a message that depends on the reason.
 

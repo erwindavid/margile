@@ -3,6 +3,18 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 then restart `margile watch`.
 
+## 0.7.7 (2026-12-30)
+
+- `margile guide` is lighter: your AI assistant writes shorter items, and adds a section only when it has something to put in
+  it. It offers a sprint, an epic or a new item when it sees the need, and you decide.
+- The example shows how an item grows, from one line to questions, a result and notes, and so does the
+  [documentation](https://margile.erwindavid.com/docs#grow).
+- `margile next @AI` shows the goal of the sprint and of the epic, if you wrote one under `## Goal` in their page.
+- A project without git is offered a repository, to keep the history of its code and of its board: `margile init` says how to
+  create it, and `margile guide` asks your AI assistant to offer it. Margile never creates it without asking.
+- The [VS Code extension](https://margile.erwindavid.com/docs#extension) has a button for it when it creates a board. To get
+  it, install the new file.
+
 ## 0.7.6 (2026-12-29)
 
 - In a new project, the VS Code explorer hides the `.gitkeep` files, which are only there for git to keep the empty folders.

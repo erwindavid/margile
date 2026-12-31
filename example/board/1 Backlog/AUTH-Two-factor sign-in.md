@@ -12,4 +12,4 @@ Assignee: · Created: 2026-12-08 by [🤖 AI](../_Users/AI.md)
 
 ## Description
 
-Offer a code by app or by text message.
+Offer a code by app or by text message. The idea comes from [Reset password](../4%20In%20Review/Sprint%202/AUTH-Reset%20password.md).

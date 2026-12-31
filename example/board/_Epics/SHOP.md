@@ -12,7 +12,11 @@ Progress: 0 % · Backlog: 1 · To Do: 1 · In Progress: 1 · In Review: 1
 
 ## Description
 
-From the cart to the receipt: show the total, take the payment and confirm the order. A customer should never pay twice, or lose a cart because a payment failed.
+From the cart to the receipt: show the total, take the payment and confirm the order.
+
+## Goal
+
+Nobody pays twice, and nobody loses a cart.
 
 ## Settings
 

@@ -13,3 +13,7 @@ Assignee: 🤖 [AI](../../_Users/AI.md) · Created: 2026-12-07 by [👦🏻 ME](
 ## Description
 
 Answer the usual questions about payments.
+
+## Result
+
+The page answers the six questions that customers ask most, one paragraph each.

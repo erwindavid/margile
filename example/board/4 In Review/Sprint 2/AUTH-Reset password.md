@@ -20,16 +20,24 @@ Send a link that expires after one hour.
 
 ## Q&A
 
-### AI: What if the e-mail is unknown?
+### AI, 2026-12-08: What if the e-mail is unknown?
 
 An error message would tell anyone which addresses have an account.
 
-### ME: Show the same message.
+### ME, 2026-12-08: Show the same message.
 
 The page always says that a link was sent if the account exists. No e-mail goes out when it does not.
 
-### AI: Do we sign out the other devices?
+### AI, 2026-12-08: Do we also ask for a code sent to the phone?
 
-Someone who knew the old password could still be signed in elsewhere after the change.
+It is safer, but it is another goal than getting back in. I advise an item of its own.
+
+### ME, 2026-12-08: Yes, in its own item.
+
+It is now [Two-factor sign-in](../../1%20Backlog/AUTH-Two-factor%20sign-in.md), in the backlog.
+
+### AI, 2026-12-11: Do we sign out the other devices?
+
+Someone who knew the old password could still be signed in elsewhere after the change. I advise yes.
 
 ### ME:

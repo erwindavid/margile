@@ -23,16 +23,20 @@ Total           $16.50
 
 ## Q&A
 
-### AI: Do we show the shipping cost?
+### AI, 2026-12-09: Do we show the shipping cost?
 
 We do not know the address yet at this step, so any amount would be a guess.
 
-### ME: No, only a note.
+### ME, 2026-12-09: No, only a note.
 
 The summary says that shipping is added at the next step, once the address is known.
 
-### AI: Can customers change a quantity here?
+### AI, 2026-12-10: Can customers change a quantity here?
 
-For now they have to go back to the cart. A button on each line would save them a step.
+For now they have to go back to the cart. I advise a button on each line, to save them a step.
 
 ### ME:
+
+## Result
+
+The summary shows the items, the taxes and the total. The quantity waits for your answer.
