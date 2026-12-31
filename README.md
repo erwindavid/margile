@@ -34,10 +34,21 @@ The board stays up to date while VS Code is open, and a notification tells you w
 
 ### With the command line
 
-__Margile__ requires Node.js 18 or later and has no other dependency:
+Install it once, with Node.js 18 or later:
 
 ```
 npm install -g margile
+```
+
+or with Python 3.10 or later, which brings its own Node.js:
+
+```
+uv tool install margile
+```
+
+`pipx install margile` works too. Then, in your project:
+
+```
 margile init
 margile watch
 ```
@@ -45,7 +56,7 @@ margile watch
 `init` creates the board and the VS Code settings in your project. `watch` updates the boards and links in real time as
 you work on your files.
 
-To try it first without installing, run `npx margile example`: it creates a `margile-example` folder with a board
+To try it first without installing, run `npx margile example`, or `uvx margile example` with Python: it creates a `margile-example` folder with a board
 to play with. Delete the folder when you are done.
 
 ### Your first items

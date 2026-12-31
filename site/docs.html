@@ -24,6 +24,7 @@
     <a href="/docs" aria-current="page">Docs</a>
     <a href="https://github.com/erwindavid/margile">GitHub</a>
     <a href="https://www.npmjs.com/package/margile">npm</a>
+    <a href="https://pypi.org/project/margile/">PyPI</a>
   </nav>
 </header>
 
@@ -62,8 +63,9 @@
 cd my-project
 margile init
 margile watch</pre>
+      <p>With Python 3.10 or later, replace the first line with <code>uv tool install margile</code> or <code>pipx install margile</code>. It is the same tool, and brings its own Node.js: about 200 MB on disk. Install one or the other, not both.</p>
       <p><code>margile watch</code> updates the board each time you save or move a file. Keep it running while you work. VS Code can start it when you open the project: accept when it asks to allow automatic tasks. If you also have the extension, it lets <code>margile watch</code> do the work.</p>
-      <p>To try Margile on an example first, run <code>npx margile example</code>.</p>
+      <p>To try Margile on an example first, run <code>npx margile example</code>, or <code>uvx margile example</code> with Python.</p>
 
       <h3>What is created</h3>
       <p>Both ways create the <code>board</code> folder, the VS Code settings, and the instructions that lead an AI assistant to the board. They never overwrite a file. If you already have one of these files, Margile tells you what to add.</p>

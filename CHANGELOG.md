@@ -1,10 +1,11 @@
 # Changelog
 
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
-then restart `margile watch`.
+or `uv tool upgrade margile` with Python, then restart `margile watch`.
 
 ## 0.7.7 (2026-12-30)
 
+- Margile is also [on PyPI](https://pypi.org/project/margile/), for Python users: `uv tool install margile`. It brings its own Node.js.
 - `margile guide` is lighter: your AI assistant writes shorter items, and adds a section only when it has something to put in
   it. It offers a sprint, an epic or a new item when it sees the need, and you decide.
 - The example shows how an item grows, from one line to questions and a result, and so does the

@@ -106,6 +106,8 @@ nav a[aria-current] { color: inherit; font-weight: 650; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 @media (max-width: 46rem) {
+  .top { flex-wrap: wrap; row-gap: .25rem; }
+  nav { gap: 1rem; }
   .pair, .split { grid-template-columns: minmax(0, 1fr); }
   .tree { border-right: 0; border-bottom: 1px solid var(--line); }
   .split { gap: 3rem; }
