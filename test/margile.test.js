@@ -5,11 +5,19 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { update, renameStatus } = require('../lib/update');
-const { events, cited, commitUrl, changesOf, contentAt } = require('../lib/history');
-const { main } = require('../lib/cli');
-const { parseName } = require('../lib/board');
-const { reminder } = require('../lib/next');
+const { changesOf, contentAt } = require('../lib/history');
+// the same tests for both versions: "MARGILE_PYTHON=python3 npm test" for the one in Python
+const version = process.env.MARGILE_PYTHON ? require('../python/compare') : {
+  ...require('../lib/update'), ...require('../lib/history'), ...require('../lib/cli'), ...require('../lib/board'), ...require('../lib/next'),
+  command: [process.execPath, path.join(__dirname, '..', 'bin', 'margile.js')],
+};
+const { update, renameStatus, events, cited, commitUrl, main, parseName, reminder } = version;
+const watch = (board) => spawn(version.command[0], [...version.command.slice(1), 'watch', board], { env: version.environment });
+
+test('both versions have the same number', () => {
+  const python = fs.readFileSync(path.join(__dirname, '..', 'python', 'margile', '__init__.py'), 'utf8');
+  assert.strictEqual(python.match(/__version__ = "(.*)"/)[1], require('../package.json').version);
+});
 
 function makeBoard(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'margile-'));
@@ -1018,7 +1026,7 @@ test('watch stops when its board is moved, without creating another one', { time
   b.write('1 Backlog/One.md', 'x\n');
   b.update(); // its _Epics, _Status… make it recognised as a board
   fs.mkdirSync(b.at('_Epics'), { recursive: true });
-  const child = spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'margile.js'), 'watch', b.at('.')]);
+  const child = watch(b.at('.'));
   t.after(() => child.kill());
   const closed = new Promise((resolve) => child.on('close', resolve));
   await new Promise((resolve) => child.stdout.on('data', (d) => /1 items/.test(d) && resolve()));
@@ -1034,7 +1042,7 @@ test('a second watch on the same board stops, and another can start once the fir
   b.write('1 Backlog/One.md', 'x\n');
   b.update();
   const start = () => {
-    const child = spawn(process.execPath, [path.join(__dirname, '..', 'bin', 'margile.js'), 'watch', b.at('.')]);
+    const child = watch(b.at('.'));
     t.after(() => child.kill());
     let out = '';
     const seen = (pattern) => new Promise((resolve) => {

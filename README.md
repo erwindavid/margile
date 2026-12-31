@@ -40,7 +40,7 @@ Install it once, with Node.js 18 or later:
 npm install -g margile
 ```
 
-or with Python 3.10 or later, which brings its own Node.js:
+or with Python 3.10 or later, without Node.js:
 
 ```
 uv tool install margile

@@ -26,10 +26,9 @@ To try it first, `uvx margile example` creates a folder with a board to play wit
 
 ## Good to know
 
-- Margile is written in JavaScript. This package brings its own Node.js, as a dependency (40 to 65 MB to download, about 200 MB on disk): there is
-  nothing else to install, and it does not touch a Node.js that you already have.
-- It is the same tool as [on npm](https://www.npmjs.com/package/margile), with the same version numbers. Install one or the
-  other.
+- It is written in Python, without any dependency. It needs Python 3.10 or later, and git to show the history.
+- It does the same as Margile [on npm](https://www.npmjs.com/package/margile), with the same version numbers, on the same
+  boards: some can use one, and others the other. Both are tested to write identical files.
 
 The [documentation](https://margile.erwindavid.com/docs) covers the rest, and the
 [changelog](https://github.com/erwindavid/margile/blob/main/CHANGELOG.md) says what is new.

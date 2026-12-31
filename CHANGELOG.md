@@ -3,6 +3,12 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 or `uv tool upgrade margile` with Python, then restart `margile watch`.
 
+## 0.7.8 (2026-12-31)
+
+- The Python version is now written in Python. It no longer brings Node.js, which took 200 MB: it takes less than 1 MB, and
+  has no dependency. Nothing changes in your boards: both versions write the same files. To update: `uv tool upgrade margile`.
+- Nothing changes with npm, nor in the VS Code extension.
+
 ## 0.7.7 (2026-12-30)
 
 - Margile is also [on PyPI](https://pypi.org/project/margile/), for Python users: `uv tool install margile`. It brings its own Node.js.
