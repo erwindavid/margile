@@ -7,7 +7,7 @@ then restart `margile watch`.
 
 - `margile guide` is lighter: your AI assistant writes shorter items, and adds a section only when it has something to put in
   it. It offers a sprint, an epic or a new item when it sees the need, and you decide.
-- The example shows how an item grows, from one line to questions, a result and notes, and so does the
+- The example shows how an item grows, from one line to questions and a result, and so does the
   [documentation](https://margile.erwindavid.com/docs#grow).
 - `margile next @AI` shows the goal of the sprint and of the epic, if you wrote one under `## Goal` in their page.
 - A project without git is offered a repository, to keep the history of its code and of its board: `margile init` says how to

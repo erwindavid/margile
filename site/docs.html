@@ -156,7 +156,7 @@ To Do: 2
 
       <h3 id="grow">How an item grows</h3>
       <p>Most items stay a line or two. A section appears only when there is something to put in it, and none is required: write your items as you like, and the assistant follows.</p>
-      <p><strong>An idea.</strong> One line is enough:</p>
+      <p><strong>An idea.</strong> One line is enough, the goal:</p>
       <pre>Sign in with an e-mail and a password.</pre>
       <p><strong>A question comes up.</strong> The assistant asks it with its advice, and your answers in the chat are kept below, in order:</p>
       <pre>## Q&amp;A
@@ -170,10 +170,8 @@ I advise a captcha after three wrong passwords: it is quick to add.
       <pre>## Result
 
 Customers sign in with an e-mail and a password, and guessing is too slow to be worth it.</pre>
-      <p><strong>Something is worth remembering.</strong> Tables and failed attempts go at the end, for the next session of the assistant. You need not read them:</p>
-      <pre>## Notes
-
-The captcha was dropped: 4 people out of 10 failed it on a phone.</pre>
+      <p><strong>An attempt failed.</strong> One line in the result says why, so that nobody tries it again:</p>
+      <pre>- Dropped: a captcha, 4 people out of 10 failed it on a phone.</pre>
       <p><strong>The goal changes.</strong> It is a new item, linked to the first one. <a href="https://github.com/erwindavid/margile/tree/main/example/board">The example</a> has an item at each of these stages: “Order receipt” is one line, “Login page” has all the sections. To get it, run <code>margile example</code>, or click <strong>Try an Example</strong> in the extension.</p>
 
       <p>These are instructions, and an assistant can forget one. If it does, ask it to run <code>margile guide</code> again.</p>

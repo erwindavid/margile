@@ -12,7 +12,7 @@ Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-12-07 by [👦🏻 
 
 ## Description
 
-Send a link that expires after one hour.
+Let a customer who lost their password choose a new one, with a link that expires after one hour.
 
 1. The customer enters their e-mail.
 2. They open the link and choose a new password.

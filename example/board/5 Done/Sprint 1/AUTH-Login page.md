@@ -38,13 +38,6 @@ Customers sign in with an e-mail and a password, and the goal is reached: 300 tr
 
 - After five wrong passwords, the page says how long to wait.
 - The right password also waits, or the wait would tell which one is right.
-
-## Notes
-
-| Attempt | Tries an hour | On a phone | Kept |
-| --- | --- | --- | --- |
-| Captcha after three wrong passwords | about 200 | 4 people out of 10 failed it | no |
-| Lock the account until an e-mail is opened | 5 | fine, but anyone can lock out a customer | no |
-| Wait one minute after five wrong passwords | 300 | fine | yes |
-
-The wait is counted per account, not per address: a whole office can share one address.
+- The wait is per account, not per address: a whole office can share one address.
+- Dropped: a captcha, 4 people out of 10 failed it on a phone.
+- Dropped: locking the account, anyone could lock out a customer.

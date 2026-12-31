@@ -12,4 +12,8 @@ Assignee: 👦🏻 [ME](../../_Users/ME.md) · Created: 2026-11-24 by [🤖 AI](
 
 ## Description
 
-Nobody asked for it.
+Let customers sign in by fax.
+
+## Result
+
+Dropped: nobody asked for it.
