@@ -88,6 +88,7 @@ jobs:
           mkdir project
           cd project
           margile init
+          touch "board/_Epics/AUTH.md"
           echo "Une idée" > "board/1 Backlog/AUTH-Une idée.md"
           margile update
           margile move "Une idée" "To Do"
