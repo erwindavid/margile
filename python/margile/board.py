@@ -101,7 +101,7 @@ def parse_name(file, epics=()):
     return {**(_known_epic(stem, epics) or {"epic": "", "name": stem}), "users": users}
 
 
-def _possible_epic(name):
+def possible_epic(name):
     """What could be an epic at the start of a title: "Plane - engine", or the code of "HOM-Plan", but not "Ice-cream"."""
     code = group(_CODE.search(name)) or ""
     if code == code.upper() and sum(unicodedata.category(c) == "Lu" for c in code) > 1:
@@ -115,7 +115,7 @@ def possible_epics(data):
     """The epics that have no page, but that unfinished items seem to belong to: [(epic, items)]."""
     found: dict = {}
     for item in data.items.values():
-        epic = not item.epic and item.status not in data.done and _possible_epic(item.name)
+        epic = not item.epic and item.status not in data.done and possible_epic(item.name)
         if epic:
             found.setdefault(epic.lower(), (epic, []))[1].append(item)
     return list(found.values())

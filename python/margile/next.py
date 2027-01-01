@@ -12,7 +12,7 @@ from .users import account, known, lookup, users_of
 LINES_MAX = 10
 
 
-def read_all(board):
+def _read(board):
     """The items with the codes of their users, and the user who runs margile, if they have a page."""
     data = B.load(board)
     users = users_of(data)
@@ -30,7 +30,7 @@ def _people(item):
     return " ".join(f"@{c}" for c in item.codes) or "nobody"
 
 
-def age(since):
+def _age(since):
     """ "2026-12-24 10:00" -> "for 3 days" """
     if not since:
         return ""
@@ -41,7 +41,7 @@ def age(since):
     return "since today" if days < 1 else "since yesterday" if days == 1 else f"for {days} days"
 
 
-def in_review(data, items):
+def _in_review(data, items):
     """The items in review, the oldest first. Some give them to who reviews, others leave them to who did the work: all count."""
     status = B.reviewing(data)
     return sorted((i for i in items if i.status == status), key=lambda i: (not i.since, key(i.since or ""), B.by_file(i.rel)))
@@ -85,7 +85,7 @@ def show_next(board, ref=None, log=say):
     Prints what waits: the items to review, those in progress and the next one to start. A user named, as in
     "margile next @AI", only sees their own, and also gets the text of the item to work on now, and what to do with it.
     """
-    data, users, items, me = read_all(board)
+    data, users, items, me = _read(board)
     user = known(users, ref) if ref else me
     planned = B.planning(data)
     if not planned:
@@ -99,7 +99,7 @@ def show_next(board, ref=None, log=say):
         # an empty part is shown too: nothing was forgotten
         log(f"{title}: {len(found) or 'none'}")
         for i in found[:LINES_MAX]:
-            log(f"  {' · '.join(f for f in (i.name, *facts(i), age(i.since)) if f)}")
+            log(f"  {' · '.join(f for f in (i.name, *facts(i), _age(i.since)) if f)}")
         if len(found) > LINES_MAX:
             log(f"  + {len(found) - LINES_MAX} more")
         log("")
@@ -113,7 +113,7 @@ def show_next(board, ref=None, log=say):
     started = sorted((i for i in items if i.status in data.open and i.status not in (planned, review) and shown(i)),
                      key=lambda i: (data.statuses.index(i.status), B.by_file(i.rel)))
     if review:
-        section(B.label(review) if ref else "To review", [i for i in in_review(data, items) if shown(i)], lambda i: [who(i)])
+        section(B.label(review) if ref else "To review", [i for i in _in_review(data, items) if shown(i)], lambda i: [who(i)])
     section("In progress", started, lambda i: [B.label(i.status), who(i)])
 
     waiting = _to_start(data, items, user)
@@ -163,11 +163,11 @@ class Reminder:
         self.board, self.log, self.told = board, log, set()
 
     def __call__(self):
-        data, _, items, _ = read_all(self.board)
-        found = in_review(data, items)
+        data, _, items, _ = _read(self.board)
+        found = _in_review(data, items)
         added = [i for i in found if i.name not in self.told]
         self.told = {i.name for i in found}
         for i in added[:LINES_MAX]:
-            self.log(f"👀 To review: {' · '.join(f for f in (i.name, _people(i), age(i.since)) if f)}")
+            self.log(f"👀 To review: {' · '.join(f for f in (i.name, _people(i), _age(i.since)) if f)}")
         if len(added) > LINES_MAX:
             self.log(f"   + {len(added) - LINES_MAX} more: margile next")

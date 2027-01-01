@@ -9,7 +9,7 @@ from . import board as B
 from . import history, settings
 from . import pages as P
 from .advice import advise
-from .ask import Terminal
+from .terminal import Terminal
 from .colors import paint
 from .files import Failure, Record, exists, join, read, say, write, write_if_changed
 from .guide import guide_file

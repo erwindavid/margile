@@ -8,10 +8,10 @@ const path = require('node:path');
 const { changesOf, contentAt } = require('../lib/history');
 // the same tests for both versions: "MARGILE_PYTHON=python3 npm test" for the one in Python
 const version = process.env.MARGILE_PYTHON ? require('../python/compare') : {
-  ...require('../lib/update'), ...require('../lib/history'), ...require('../lib/cli'), ...require('../lib/board'), ...require('../lib/next'), ...require('../lib/ask'),
+  ...require('../lib/update'), ...require('../lib/history'), ...require('../lib/cli'), ...require('../lib/board'), ...require('../lib/next'), ...require('../lib/terminal'),
   command: [process.execPath, path.join(__dirname, '..', 'bin', 'margile.js')],
 };
-const { update, renameStatus, events, cited, commitUrl, main, parseName, reminder, asker, typed, week } = version;
+const { update, renameStatus, events, cited, commitUrl, main, parseName, reminder, session, typed } = version;
 const watch = (board) => spawn(version.command[0], [...version.command.slice(1), 'watch', board], { env: version.environment });
 
 test('both versions have the same number', () => {
@@ -197,133 +197,84 @@ test('an epic without a page is offered on the board, until its items are done',
   assert.match(b.read('_Epics/Habitat.md'), /\[Move\][\s\S]*\[Paint\]/);
 });
 
-test('watch asks one question at a time, which nobody has to answer', (t) => {
-  const b = makeBoard(t);
-  for (const name of ['Habitat - Move', 'Habitat - Paint', 'Lyon - Paris']) b.write(`1 Backlog/${name}.md`, '');
-  b.update();
-  const said = [];
-  const ask = asker(b.at('.'), (l) => said.push(l));
-  ask.answer('1');
-  assert.match(said.pop(), /no question/);
-  ask.look();
-  assert.strictEqual(said[0], `❓ Habitat - Move (+ 1 more): is "Habitat" an epic?
-   Its items will be together on one page, with their progress.
-  1: yes, create _Epics/Habitat.md
-  2: no, it is part of the title
-  Type 1 or 2, or just go on working`);
-  ask.look();
-  assert.strictEqual(said.length, 1, 'asked once');
-  for (const n of ['0', '3']) {
-    ask.answer(n);
-    assert.match(said.at(-1), /from 1 to 2/);
-  }
-  ask.answer('1');
-  assert.ok(b.has('_Epics/Habitat.md'));
-  b.update();
-  ask.look();
-  assert.match(said.at(-1), /^❓ Lyon - Paris: is "Lyon" an epic\?\n {2}1: /, 'explained once');
-  ask.answer('2');
-  ask.look();
-  assert.match(said.at(-1), /"Lyon" stays in the title/, 'a "no" is remembered');
-  assert.ok(!b.has('_Epics/Lyon.md'));
-  b.write('1 Backlog/HOM-Plan.md', '');
-  ask.look();
-  assert.strictEqual(ask.state.asked, 'epic hom');
-  fs.rmSync(b.at('1 Backlog/HOM-Plan.md'));
-  ask.look();
-  assert.strictEqual(ask.state.asked, '', 'a question with no reason left is dropped');
-});
-
-test('watch offers a sprint when many items wait, and none is in progress', (t) => {
-  const b = makeBoard(t);
-  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '5 Done']) fs.mkdirSync(b.at(s));
-  const said = [];
-  const fresh = () => asker(b.at('.'), (l) => said.push(l));
-  for (const n of [1, 2, 3, 4]) b.write(`2 To Do/Item ${n}.md`, 'x\n');
-  b.update();
-  fresh().look();
-  assert.strictEqual(said.length, 0, 'a few items need no sprint');
-  b.write('2 To Do/Item 5.md', 'x\n');
-  b.update();
-  const ask = fresh();
-  ask.look();
-  assert.match(said[0], new RegExp(`5 items to do and no sprint in progress: start one\\?\\n {3}A sprint sets .*\\n {2}1: Sprint 1\\n {2}2: ${week()}\\n {2}3: no\\n {2}Type 1, 2 or 3,`));
-  ask.answer('1');
-  assert.match(said.at(-1), /_Sprints\/Sprint 1\.md created\nGoal of Sprint 1, in one line/);
-  b.update();
-  ask.look();
-  assert.match(said.at(-1), /Goal of/, 'nothing else is asked meanwhile');
-  ask.write('Customers can pay');
-  assert.match(said.at(-1), /Written in _Sprints\/Sprint 1\.md\. Put in the sprint what leads there: move <title> > Sprint 1/);
-  assert.match(b.read('_Sprints/Sprint 1.md'), /\n## Goal\n\nCustomers can pay\n\n## Review\n\n\[/);
-  assert.ok(b.has('2 To Do/Sprint 1') && b.has('2 To Do/Item 1.md'), 'the user chooses the items');
-  const count = said.length;
-  fresh().look();
-  assert.strictEqual(said.length, count, 'the new sprint waits for its items');
-  b.write('2 To Do/Item 6.md', 'x\n');
-  b.move('2 To Do/Item 1.md', '5 Done/Sprint 1');
-  const again = fresh();
-  again.look();
-  assert.match(said.at(-1), /Sprint 1 is over \(1 item\): write its review\?/);
-  again.answer('1');
-  again.write('Paid, but too slow');
-  assert.match(b.read('_Sprints/Sprint 1.md'), /\n## Review\n\nPaid, but too slow\n\n\[[\s\S]*## Items/);
-  again.look();
-  assert.match(said.at(-1), /No sprint in progress, and 5 items left: start the next one\?[\s\S]*1: Sprint 2\n/);
-  again.answer('3');
-  again.look();
-  assert.strictEqual(said.at(-1), 'OK, no sprint');
-});
-
-test('review goes through the items that wait, one by one', (t) => {
+test('watch only asks whether a name starts with an epic, and nobody has to answer', (t) => {
   const b = makeBoard(t);
   const said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
-  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '4 In Review', '5 Done', '6 Dropped']) fs.mkdirSync(b.at(s));
-  b.write('4 In Review/S1/AA.md', '## Result\n\nIt works.\n\n- **Try:** run it\n\n## Notes\n\nhidden\n');
-  b.write('4 In Review/S1/BB.md', 'Goal\n\n## Q&A\n\n### AI: Red?\nYes.\n\n## Result\n\nRed.\n');
-  b.write('4 In Review/CC.md', 'x\n');
-  b.write('4 In Review/DD.md', 'x\n');
+  for (const n of [1, 2, 3, 4, 5, 6]) for (const s of ['2 To Do', '4 In Review']) b.write(`${s}/${s.slice(2)} ${n}.md`, 'x\n');
+  b.write('5 Done/S1/Finished.md', 'x\n');
+  b.write('1 Backlog/Jean-Charles.md', '');
   b.update();
-  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
-  const last = (pattern, why) => assert.match(said.at(-1), pattern, why);
-  const step = (method, ...args) => { ask[method](...args); b.update(); ask.look(); };
-  ask.look();
-  last(/^❓ 4 items wait for your review: go through them now\?\n {3}The ones you accept/);
-  step('answer', '1');
-  last(/^\n👀 AA · 1 of 4\n {3}It works\.\n {3}- \*\*Try:\*\* run it\n {3}File: .*AA\.md\n {2}1: accept → Done\n {2}2: send back → In Progress, with a remark\n {2}3: later\n/, 'only its result');
+  const typing = session(b.at('.'), (args) => main([...args], b.at('.')));
   const count = said.length;
-  ask.look();
-  assert.strictEqual(said.length, count, 'shown once');
-  step('answer', '1');
-  assert.ok(b.has('5 Done/S1/AA.md'));
-  last(/👀 BB · 2 of 4/);
-  step('answer', '7');
-  last(/from 1 to 3/);
-  step('answer', '2');
-  last(/What is missing\?/);
-  step('write', '');
-  last(/👀 BB/, 'an empty line goes back');
-  step('answer', '2');
-  ask.write('1 more red');
-  assert.match(b.read('3 In Progress/S1/BB.md'), /\n## Q&A\n\n### AI: Red\?\nYes\.\n\n### \S.*, \d{4}-\d\d-\d\d: sent back\n\n1 more red\n\n## Result\n\nRed\.\n$/);
+  typing.look();
+  assert.strictEqual(said.length, count, 'nothing about reviews, sprints nor goals');
+  typing.answer('1');
+  assert.match(said.at(-1), /no question/);
+  for (const name of ['Habitat - Move', 'Habitat - Paint', 'Lyon - Paris']) b.write(`1 Backlog/${name}.md`, '');
   b.update();
-  ask.look();
-  last(/👀 CC · 3 of 4\n {3}\(no result written\)/);
-  step('answer', '3');
-  step('answer', '3');
-  assert.deepStrictEqual([said.includes('Review finished: 1 accepted, 1 sent back, 2 for later'), ask.state.review], [true, null]);
-  step('review');
-  last(/👀 CC · 1 of 2/);
-  step('answer', '2');
-  ask.write('Say more');
-  assert.match(b.read('3 In Progress/CC.md'), /\nx\n\n## Q&A\n\n### .*: sent back\n\nSay more\n$/, 'the section is created');
+  typing.look();
+  assert.strictEqual(said.at(-1), '❓ Habitat - Move and 1 more: epic "Habitat"? 1 yes · 2 no · 3 other name');
+  const asked = said.length;
+  typing.look();
+  assert.strictEqual(said.length, asked, 'asked once');
+  for (const n of ['0', '4', '1 HAB', '33 HAB']) {
+    typing.answer(n);
+    assert.strictEqual(said.at(-1), 'Type 1, 2, or 3 and a name, as in: 3 HAB');
+  }
+  typing.answer('1');
+  assert.strictEqual(said.at(-1), '_Epics/Habitat.md created');
+  assert.ok(b.has('_Epics/Habitat.md'));
   b.update();
-  ask.look();
-  step('stop');
-  assert.ok(said.includes('Review finished: 0 accepted, 1 sent back, 1 for later'));
-  step('stop');
-  last(/no review to stop/);
+  typing.look();
+  assert.match(said.at(-1), /^❓ Lyon - Paris: epic "Lyon"\?/);
+  typing.answer('2');
+  typing.look();
+  assert.strictEqual(said.at(-1), 'OK, just a title', 'a "no" is remembered');
+  assert.ok(!b.has('_Epics/Lyon.md'));
+  b.write('1 Backlog/HOM-Plan.md', '');
+  typing.look();
+  assert.strictEqual(typing.state.asked, 'hom');
+  fs.rmSync(b.at('1 Backlog/HOM-Plan.md'));
+  typing.look();
+  assert.strictEqual(typing.state.asked, '', 'a question with no reason left is dropped');
+});
+
+test('the epic can get another name, which its items and their links follow', (t) => {
+  const b = makeBoard(t, 'SHOP');
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  b.write('1 Backlog/Habitat - Move (1).md', 'x\n');
+  b.write('5 Done/S1/habitat – Paint.md', 'x\n');
+  b.write('1 Backlog/Habitat.md', 'x\n');
+  b.write('1 Backlog/Note.md', 'See [it](Habitat%20-%20Move%20%281%29.md#a "T"), [that](<../5 Done/S1/habitat – Paint.md>), `[no](Habitat%20-%20Move%20%281%29.md)`\n');
+  b.update();
+  const note = b.read('1 Backlog/Note.md');
+  const typing = session(b.at('.'), (args) => main([...args], b.at('.')));
+  const step = (method, ...args) => { typing[method](...args); const line = said.at(-1); b.update(); return line; };
+  step('look');
+  assert.strictEqual(step('answer', '3'), 'Type the name after 3, as in: 3 HAB');
+  for (const bad of ['a/b', '_x', 'a:b', '@ME']) assert.match(step('answer', `3 ${bad}`), /cannot be the name of an epic/);
+  b.write('1 Backlog/HAB - Move (1).md', 'other\n');
+  assert.strictEqual(step('answer', '3 HAB'), '1 Backlog/HAB - Move (1).md already exists');
+  assert.ok(!b.has('_Epics/HAB.md') && b.has('5 Done/S1/habitat – Paint.md'), 'all or nothing');
+  fs.rmSync(b.at('1 Backlog/HAB - Move (1).md'));
+  assert.strictEqual(step('answer', '3 HAB'), '_Epics/HAB.md created · Habitat - Move (1) → HAB - Move (1) and 1 more');
+  assert.ok(b.has('1 Backlog/HAB - Move (1).md') && b.has('5 Done/S1/HAB - Paint.md') && b.has('1 Backlog/Habitat.md'));
+  assert.match(b.read('_Epics/HAB.md'), /\[Move \(1\)\][\s\S]*\[Paint\]/);
+  assert.match(b.read('1 Backlog/Note.md'), /\[it\]\(HAB%20-%20Move%20%281%29\.md#a "T"\), \[that\]\(\.\.\/5%20Done\/S1\/HAB%20-%20Paint\.md\), `\[no\]\(Habitat/);
+  step('undo');
+  assert.ok(b.has('1 Backlog/Habitat - Move (1).md') && b.has('5 Done/S1/habitat – Paint.md'));
+  assert.strictEqual(b.read('1 Backlog/Note.md').match(/#a "T"/)[0] && main(['check', b.at('.')]), 0, 'no broken link');
+  assert.ok(note.includes('[it](Habitat'));
+  b.write('1 Backlog/Store - Card.md', 'x\n');
+  b.update();
+  step('look');
+  assert.strictEqual(step('answer', '3 shop'), 'Store - Card → SHOP - Card', 'an epic that exists');
+  b.write('1 Backlog/Garden - Plant.md', 'x\n');
+  b.update();
+  step('look');
+  assert.strictEqual(step('answer', '3 GARDEN'), '_Epics/GARDEN.md created · Garden - Plant → GARDEN - Plant', 'only the case');
 });
 
 test('undo takes back the moves typed in watch, one by one', (t) => {
@@ -337,8 +288,8 @@ test('undo takes back the moves typed in watch, one by one', (t) => {
   const old = b.read('4 In Review/S1/AA-One.md').replace(/( · \[Commits)/, ' · Status changed: 2026-01-02 10:00$1');
   b.write('4 In Review/S1/AA-One.md', old);
   b.update();
-  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
-  const step = (method, ...args) => { ask[method](...args); b.update(); };
+  const typing = session(b.at('.'), (args) => main([...args], b.at('.')));
+  const step = (method, ...args) => { typing[method](...args); b.update(); };
   step('undo');
   assert.match(said.at(-2) + said.at(-1), /Nothing to undo/);
   step('command', ['move', 'AA', 'Done']);
@@ -347,16 +298,7 @@ test('undo takes back the moves typed in watch, one by one', (t) => {
   assert.ok(said.includes('One: back in In Review/S1'));
   assert.strictEqual(b.read('4 In Review/S1/AA-One.md'), old, 'with its dates');
   assert.ok(b.has('2 To Do/S1/AA-Two.md'));
-  step('review');
-  ask.look();
-  step('answer', '2');
-  step('write', 'Not yet');
-  assert.match(b.read('3 In Progress/S1/AA-One.md'), /Not yet/);
-  step('undo');
-  assert.strictEqual(b.read('4 In Review/S1/AA-One.md'), old, 'without the remark');
-  ask.look();
-  assert.match(said.at(-1), /👀 One .*1 of 1/, 'it is shown again');
-  step('answer', '1');
+  step('command', ['move', 'One', 'Done']);
   b.write('5 Done/S1/AA-One.md', `${b.read('5 Done/S1/AA-One.md')}more\n`);
   step('undo');
   assert.match(b.read('4 In Review/S1/AA-One.md'), /\nmore\n$/, 'what was written since is kept');
@@ -364,38 +306,6 @@ test('undo takes back the moves typed in watch, one by one', (t) => {
   b.move('5 Done/S1/AA-One.md', '3 In Progress/S1');
   step('undo');
   assert.ok(b.has('3 In Progress/S1/AA-One.md') && said.includes('One: changed since, left where it is'));
-});
-
-test('watch asks for a missing goal, and for what comes next', (t) => {
-  const b = makeBoard(t);
-  const said = [];
-  t.mock.method(console, 'log', (l) => said.push(l));
-  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '5 Done']) fs.mkdirSync(b.at(s));
-  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
-  const last = (pattern, why) => assert.match(said.at(-1), pattern, why);
-  const step = (method, ...args) => { ask[method](...args); b.update(); ask.look(); };
-  for (const n of [1, 2, 3, 4, 5, 6]) b.write(`1 Backlog/Idea ${n}.md`, '');
-  b.update();
-  ask.look();
-  assert.strictEqual(ask.state.asked, '', 'only ideas: nothing has started');
-  b.write('3 In Progress/S1/Work.md', 'x\n');
-  b.update();
-  ask.look();
-  last(/^❓ S1 has no goal: write one\?\n {3}It shows on/);
-  ask.answer('1');
-  ask.write('It pays');
-  last(/^Written in _Sprints\/S1\.md$/);
-  b.update();
-  ask.look();
-  last(/^❓ Nothing left in To Do: what comes next\? \(\+ 1 more in the backlog\)\n.*\n {2}1: Idea 1\n[\s\S]* {2}5: Idea 5\n {2}6: nothing for now\n/);
-  step('answer', '2');
-  assert.ok(b.has('2 To Do/S1/Idea 2.md'), 'in the sprint in progress');
-  assert.strictEqual(ask.state.asked, '');
-  b.move('2 To Do/S1/Idea 2.md', '5 Done');
-  ask.look();
-  last(/what comes next\?\n {2}1: Idea 1\n {2}2: Idea 3\n/, 'asked again once it is empty');
-  step('answer', '6');
-  assert.strictEqual(ask.state.asked, '');
 });
 
 test('what waits for a review shows in the progress, apart from what is done', (t) => {
@@ -408,12 +318,6 @@ test('what waits for a review shows in the progress, apart from what is done', (
   assert.match(b.read('boards.md'), /S1\]\(\S+\) · 4 items · 25 % · 50 % to review\n/);
   assert.match(b.read('_Epics/AA.md'), /\nProgress: 25 % · 50 % to review · To Do: 1/);
   assert.match(b.read('epics.md'), /\| ██▒▒▒▒▒░░░ 25 % · 50 % to review \|[\s\S]*## Roadmap[\s\S]*\| █▒▒░ 1\/4 \|/);
-});
-
-test('the week of a sprint follows ISO 8601', { skip: Boolean(process.env.MARGILE_PYTHON) }, () => {
-  for (const [day, name] of [['2026-12-31', '2026-W53'], ['2027-01-03', '2026-W53'], ['2027-01-04', '2027-W01'], ['2024-12-30', '2025-W01'], ['2026-07-01', '2026-W27']]) {
-    assert.strictEqual(week(new Date(`${day}T12:00`)), name);
-  }
 });
 
 test('commands are typed in watch without "margile", and quotes only for several items', () => {
@@ -442,7 +346,7 @@ test('add creates an item in the backlog, with its header', (t) => {
   assert.ok(b.has('1 Backlog/Buy milk.md'));
   assert.ok(!said.some((l) => /an epic\?/.test(l)));
   assert.strictEqual(main(['add', 'Garden - Plant']), 0);
-  assert.match(said.at(-1), /^Is "Garden" an epic\? To create it, add an empty file: _Epics.Garden\.md$/);
+  assert.match(said.at(-1), /^To make "Garden" an epic, create an empty file: _Epics.Garden\.md$/);
   for (const [title, why] of [['DÉMÉNAGER', /already named "Déménager" \(1 Backlog/], ['a/b', /cannot contain "\/"/], ['.hidden', /cannot start with "\."/], [' ', /write a title/]]) {
     assert.strictEqual(main(['add', title]), 1, title);
     assert.match(said.at(-1), why);

@@ -129,7 +129,7 @@ moves it to In Review. You run `margile next` to see what waits for you.
 |---|---|
 | `margile init` | creates an empty board, without overwriting any file |
 | `margile example` | creates a folder with an example board to try |
-| `margile watch` | updates the board each time you save or move a file, and does what you type: `add An idea`, `move An idea > Done`, `review`, `next`, `help` |
+| `margile watch` | updates the board each time you save or move a file, and does what you type: `add An idea`, `move An idea > Done`, `undo`, `next`, `help` |
 | `margile update` | updates the board once |
 | `margile add "An idea"` | creates an item in the backlog |
 | `margile next` | shows what to review, what is in progress, and what to start |

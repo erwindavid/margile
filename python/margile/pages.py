@@ -133,6 +133,19 @@ def _repair_links(board, text, rel, data, former=None):
     return "".join(part if i % 2 else LINK.sub(fix, part) for i, part in enumerate(CODE.split(text)))
 
 
+def follow_names(text, rel, names):
+    """A text whose links follow the items that get another name: "names" has their files, before -> after."""
+    def fix(match):
+        parts = js(r"^([^?#]*)(.*)$").search(js(r"^<|>$").sub("", match[1]))
+        try:
+            to = parts and names.get(posixpath.normpath(posixpath.join(posixpath.dirname(rel), nfc(decode(parts[1])))))
+        except ValueError:
+            to = None
+        return f"]({link(to, rel)}{parts[2]}{match[2] or ''})" if to else match[0]
+
+    return "".join(part if i % 2 else LINK.sub(fix, part) for i, part in enumerate(CODE.split(text)))
+
+
 _FIRST_LINES = js(r"^\n+")
 
 

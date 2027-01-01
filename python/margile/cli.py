@@ -210,7 +210,7 @@ def _add_item(board, words, asks):
     for epic, items in B.possible_epics(B.load(board)):
         # "margile watch" asks it by itself
         if not asks and any(i.name == name for i in items):
-            say(f'Is "{epic}" an epic? To create it, add an empty file: {relative_path(join(board, B.EPICS, f"{epic}.md"), os.getcwd())}')
+            say(f'To make "{epic}" an epic, create an empty file: {relative_path(join(board, B.EPICS, f"{epic}.md"), os.getcwd())}')
     return code
 
 

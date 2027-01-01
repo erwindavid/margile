@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const js = { ...require('../lib/board'), ...require('../lib/history'), ...require('../lib/update'), ...require('../lib/cli'), ...require('../lib/next'), ...require('../lib/ask') };
+const js = { ...require('../lib/board'), ...require('../lib/history'), ...require('../lib/update'), ...require('../lib/cli'), ...require('../lib/next'), ...require('../lib/terminal') };
 
 const PYTHON = process.env.MARGILE_PYTHON;
 
@@ -93,20 +93,22 @@ module.exports = {
       lines.forEach((line) => log(line));
     };
   },
-  asker(board, log) {
+  session(board) {
     const root = path.resolve(board);
-    const state = { answered: [], explained: [], asked: '', review: null, prompt: null, undo: [] };
+    const state = { moves: [], answered: [], asked: '' };
     const call = (method) => (...args) => {
-      const wanted = JSON.parse(JSON.stringify(state));
-      const [, lines] = both(root, 'ask', () => { js.asker(root, console.log, wanted, (line) => js.main(line, root))[method](...args); return wanted; },
-        root, JSON.parse(JSON.stringify(state)), method, ...args);
-      Object.assign(state, wanted);
-      lines.forEach((line) => log(line));
+      const before = JSON.stringify(state);
+      const [after, lines] = both(root, 'session', () => {
+        const now = JSON.parse(before);
+        js.session(root, (line) => js.main(line, root), undefined, now)[method](...args);
+        return now;
+      }, root, JSON.parse(before), method, ...args);
+      Object.assign(state, after);
+      lines.forEach((line) => console.log(line));
     };
-    return { state, ...Object.fromEntries(['look', 'review', 'stop', 'answer', 'write', 'undo', 'command'].map((m) => [m, call(m)])) };
+    return { state, ...Object.fromEntries(['command', 'undo', 'look', 'answer'].map((m) => [m, call(m)])) };
   },
   typed: (line) => same('typed', line) ?? null,
-  week: js.week,
   events: (sides) => same('events', sides),
   cited: (message, items) => same('cited', message, items),
   commitUrl: (remote) => same('commitUrl', remote, 'abc') && ((hash) => same('commitUrl', remote, hash)),
