@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- **An epic is a page in `_Epics`, and nothing else.** Create `_Epics/Plane.md`, then start the name of an item with it and a
+  dash between spaces, `_` or `:`, such as `Plane - Engine.md`. In uppercase, the spaces are optional: `HOM-Plan.md`. An uppercase word no longer creates an epic: `API design.md` is now a title.
+- Your epics stay as they are: they already have a page. Only names with a space alone, such as `HOM Plan.md`, leave their
+  epic: write `HOM-Plan.md`.
+- When a name could start with an epic that has no page, such as `Home - Paint.md`, the board says so under "Recommendations".
+- Margile no longer removes the page of an epic that has no items.
+- The progress also says what waits for a review: `25 % · 50 % to review`.
+- The guide: when you tell your AI assistant in the chat that an item is good, it moves it to Done.
+
 ## 0.4.11
 
 - The name of an epic no longer has to be in uppercase. Create its page, such as `_Epics/Plane.md`, then start the name of an

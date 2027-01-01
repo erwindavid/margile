@@ -9,6 +9,7 @@ from . import board as B
 from . import history, settings
 from . import pages as P
 from .advice import advise
+from .ask import Terminal
 from .colors import paint
 from .files import Failure, Record, exists, join, read, say, write, write_if_changed
 from .guide import guide_file
@@ -207,11 +208,8 @@ def _stamp_moves(board, data):
             item.moved = move.date
 
 
-_COLOR = js(r"\n+(?:## Settings\n+)?- Color :=.*$", "m")
-
-
 def _create_pages(board, data):
-    """An epic prefix or a sprint folder without a page gets one. Returns the names of both."""
+    """A sprint folder without a page gets one, and the empty pages are filled in. Returns the names of the epics and sprints."""
     items = data.items.values()
     kinds = [(B.EPICS, "", [i.epic for i in items]),
              (B.SPRINTS, "\n## Goal\n\n## Review\n", [*data.folders, *(i.sprint for i in items)])]
@@ -230,12 +228,11 @@ def _create_pages(board, data):
             status = B.planning(data)
             if folder == B.SPRINTS and status and p.name not in data.folders:
                 os.makedirs(join(board, status, p.name), exist_ok=True)
-        # nothing uses it any more and nothing was written in it: it was only made by margile, which only makes
-        # the pages of epics in uppercase
+        # nothing uses it any more and nothing was written in it: it was only made by margile, which never makes an epic
         kept = []
         for p in data.pages:
-            written = trim(_COLOR.sub("", B.without_list(B.without_header(p.text)), count=1))
-            if p.kind != folder or p.name in wanted or (folder == B.EPICS and not B.is_code(p.name)) or written != trim(f"# {p.name}\n{body}"):
+            written = trim(B.without_list(B.without_header(p.text)))
+            if p.kind != folder or folder == B.EPICS or p.name in wanted or written != trim(f"# {p.name}\n{body}"):
                 kept.append(p)
             else:
                 os.remove(join(board, p.path))
@@ -253,7 +250,7 @@ def _create_pages(board, data):
 
 def update(board, log=say, assigned=None, tell=True):
     """
-    "assigned" gives new users to some items: a dict of item names to user codes. "tell" prints where each item
+    "assigned" gives new users to some items: a dict of item names to user codes, None to keep those they have. "tell" prints where each item
     was and where it is now.
     """
     # former names of the boards page: drop the ones margile generated
@@ -264,7 +261,8 @@ def update(board, log=say, assigned=None, tell=True):
     data = B.load(board)
     for name, users in (assigned or {}).items():
         item = data.items[name]
-        item.users = users
+        if users is not None:
+            item.users = users
         # an empty file has no header yet: it gets one, to hold its users
         if not trim(item.text):
             item.text = f"{B.NAV_START}\n\n{B.NAV_END}\n"
@@ -325,12 +323,14 @@ def _snapshot(board):
     return history.git(board, "rev-parse", "HEAD"), options, files
 
 
-def watch(board):
-    """Updates the board at every change, until it is stopped. Returns an exit code."""
+def watch(board, run):
+    """Updates the board at every change, until it is stopped. "run" does a command typed in the terminal. Returns an exit code."""
     seen = None
     statuses = []
     told = ""
     remind = Reminder(board)
+    terminal = Terminal(board, run)
+    typed = False
     while True:
         # moved, deleted or on an ejected disk: updating would create an empty board in its place
         if not exists(board):
@@ -355,9 +355,12 @@ def watch(board):
                     say("\n".join(lines))
                 remind()
                 seen = now
+                terminal.look()
+            elif typed:
+                terminal.look()
         except (OSError, Failure, ValueError) as e:
             problem = f"ERROR  the board cannot be updated, trying again every second: {e}"
             if problem != told:
                 say(problem)
             told = problem
-        time.sleep(1)
+        typed = terminal.wait(1)

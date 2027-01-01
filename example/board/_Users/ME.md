@@ -4,7 +4,7 @@
 
 👦🏻 _Users / ME.md
 
-Progress: 33 % · In Review: 2 · Dropped: 1
+Progress: 33 % · 66 % to review · In Review: 2 · Dropped: 1
 
 [//]: # (/navigation)
 

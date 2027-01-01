@@ -4,7 +4,7 @@
 
 _Sprints / Sprint 2.md
 
-Progress: 20 % · To Do: 1 · In Progress: 1 · In Review: 2 · Done: 1
+Progress: 20 % · 40 % to review · To Do: 1 · In Progress: 1 · In Review: 2 · Done: 1
 
 [//]: # (/navigation)
 

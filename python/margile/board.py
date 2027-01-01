@@ -47,7 +47,8 @@ MD = js(r"\.md$", "i")
 # An "@" glued to a word, as in an e-mail address, is part of the name.
 _MENTION = js(r"(?<!\S)@([\w.-]*\w)")
 _SPACES = js(r"\s+")
-_EPIC = js(r"^([A-Z][A-Z0-9]*)([\s._:,;|~#=+–—-]+)([^\s._:,;|~#=+–—-].*)$")
+_CODE = js(r"^([^\s._:–—-]{2,})[-–—_:]\s*\S")
+_WORDS = js(r"^([^\s._].*?) [-–—] \S")
 _AFTER_EPIC = js(r"^\s*[-–—_:][\s._:,;|~#=+–—-]*([^\s._:,;|~#=+–—-].*)$")
 
 
@@ -69,46 +70,55 @@ def without_list(text, instead="\n"):
 
 
 def is_code(epic):
-    """ "AUTH": the name of an epic that needs no page, margile makes it."""
+    """ "AUTH": a short code, whose page can say what it stands for."""
     return bool(js(r"^[A-Z][A-Z0-9]*$").search(epic))
 
 
 def _known_epic(stem, epics):
-    """The epic with a page that starts a name, the longest one. A space is not enough: "Plane ticket" is a title."""
+    """
+    The epic with a page that starts a name, the longest one. A space is not enough: "Plane ticket" is a title. Nor is a
+    dash inside a word, "Jean-Charles", unless the epic is in uppercase: "HOM-Plan".
+    """
     found = None
     for epic in epics:
         start = stem[:len(epic)]
         rest = start.lower() == epic.lower() and _AFTER_EPIC.search(stem[len(epic):])
-        if rest and (not found or (len(epic), start == epic) > (len(found["epic"]), False)):
+        word = js(r"^[-–—]\S").search(stem[len(epic):]) and not (
+            epic == epic.upper() and any(unicodedata.category(c) == "Lu" for c in epic))
+        if rest and not word and (not found or (len(epic), start == epic) > (len(found["epic"]), False)):
             found = {"epic": epic, "name": rest[1]}
     return found
 
 
 def parse_name(file, epics=()):
     """
-    "AUTH-Login page.md" -> epic "AUTH", name "Login page". The separator is free: "AUTH - x", "AUTH_x",
-    "AUTH x". The name is the title of the item and identifies it; "@..." words are not part of it.
-    The epics that have a page are found in any case, and may be several words: "Plane - engine.md" -> "Plane".
+    "Plane - engine.md" -> epic "Plane", name "engine", if the epic has a page: nothing is guessed. Its case is free, and
+    so is the separator, " - ", "_" or ":". The name is the title of the item and identifies it; "@..." words are not part of it.
     """
     full = MD.sub("", posixpath.basename(file))
     users = _MENTION.findall(full)
     stem = trim(_SPACES.sub(" ", _MENTION.sub("", full))) or full
-    known = _known_epic(stem, epics)
-    if known:
-        return {**known, "users": users}
-    m = _EPIC.search(stem)
-    # a single letter followed by a space is a word ("A new idea"), not an epic
-    if m and not (len(m[1]) == 1 and not trim(m[2])):
-        epic = m[1] if m[1] in epics else next((e for e in epics if e.lower() == m[1].lower()), m[1])
-        return {"epic": epic, "name": m[3], "users": users}
-    return {"epic": "", "name": stem, "users": users}
+    return {**(_known_epic(stem, epics) or {"epic": "", "name": stem}), "users": users}
 
 
-def bad_epic(file, epics=()):
-    """ "ÉTÉ-Plan", "2FA-Setup": a prefix that looks like an epic, but is not a valid one."""
-    prefix = group(js(r"^([^\s_-]+)[_-]").search(posixpath.basename(file))) or ""
-    looks_like_one = prefix == prefix.upper() and sum(unicodedata.category(c) == "Lu" for c in prefix) > 1
-    return prefix if looks_like_one and not parse_name(file, epics)["epic"] else ""
+def _possible_epic(name):
+    """What could be an epic at the start of a title: "Plane - engine", or the code of "HOM-Plan", but not "Ice-cream"."""
+    code = group(_CODE.search(name)) or ""
+    if code == code.upper() and sum(unicodedata.category(c) == "Lu" for c in code) > 1:
+        return code
+    words = group(_WORDS.search(name)) or ""
+    # not a date, nor a whole sentence
+    return words if any(unicodedata.category(c)[0] == "L" for c in words) and len(words.split(" ")) <= 3 else ""
+
+
+def possible_epics(data):
+    """The epics that have no page, but that unfinished items seem to belong to: [(epic, items)]."""
+    found: dict = {}
+    for item in data.items.values():
+        epic = not item.epic and item.status not in data.done and _possible_epic(item.name)
+        if epic:
+            found.setdefault(epic.lower(), (epic, []))[1].append(item)
+    return list(found.values())
 
 
 def bare_name(file):
@@ -295,10 +305,6 @@ def load(board):
         except (Failure, ValueError) as e:
             data.errors.append(f"{rel}: {e}")
             continue
-        prefix = bad_epic(rel, data.epics)
-        if prefix:
-            data.warnings.append(f'{rel}: "{prefix}" is not read as an epic: use only A to Z and digits, '
-                                 f'starting with a letter, or create "{EPICS}/{prefix}.md"')
         other = data.items.get(item.name)
         if other:
             data.errors.append(f'{rel}: another item is already named "{item.name}" ({other.rel}): rename one of them, the epic does not make a difference')

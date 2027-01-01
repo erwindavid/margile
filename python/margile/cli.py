@@ -6,23 +6,24 @@ import sys
 from . import board as B
 from . import pages as P
 from .check import check
-from .files import Failure, exists, join, say
+from .files import Failure, exists, join, relative_path, say, write
 from .guide import guide
 from .init import example, init
 from .next import show_next
-from .text import nfc, trim
+from .text import js, nfc, trim
 from .update import update, watch
 from .users import known, users_of
 
 USAGE = """Usage:
   margile init [folder]     install an empty board and the VS Code settings (default: current folder)
   margile example [folder]  create a folder with an example board, to try Margile (default: margile-example)
-  margile watch [folder]    update the board on every save or move
+  margile watch [folder]    update the board on every save or move, and do what you type, such as "add An idea"
   margile update [folder]   update the board once
   margile check [folder]    show what is wrong: titles used twice, misplaced files, broken links; nothing is changed
   margile next [@<user>]    show what waits for you, or for this user: items to review, in progress, to start;
                             with a user, also the text of the item to work on now; nothing is changed
   margile guide [folder]    show the rules of the board for an AI assistant
+  margile add "<title>"     create an item in the backlog; "Epic - Title" puts it in an epic that has a page
   margile assign "<item>"... @<user>...
                             assign items to users, or to @nobody; an epic, a sprint or a status
                             stands for all its items, and a user is a code or a full name
@@ -87,7 +88,7 @@ def _choose(data, names):
     chosen: dict = {}
     skipped: dict = {}
     for name in map(nfc, names):
-        # the file name as seen in the explorer ("HOM Move out"), or the title alone ("Move out")
+        # the file name as seen in the explorer ("HOM-Move out"), or the title alone ("Move out")
         asked = B.parse_name(name, data.epics)
         item = (next((i for i in items if i.name.lower() == name.lower()), None)
                 or next((i for i in items if (i.name.lower(), i.epic.lower()) == (asked["name"].lower(), asked["epic"].lower())), None))
@@ -183,6 +184,36 @@ def _relocate(board, data, items, target):
         say(f"{item.name}: {B.place(item.status, item.sprint)} → {place}")
 
 
+def _add_item(board, words, asks):
+    """Creates an item in the backlog, with its header."""
+    data = B.load(board)
+    stem = trim(js(r"\s+").sub(" ", js(r"\.md\s*$", "i").sub("", nfc(" ".join(words)))))
+    if not stem:
+        raise Failure('write a title, as in: margile add "Login page"')
+    wrong = re.search(r'[<>:"/\\|?*]|^\.' if os.name == "nt" else r"[/\\]|^\.", stem)
+    if wrong:
+        raise Failure(f'a title is also the name of a file: it cannot {"start with" if wrong[0] == "." else "contain"} "{wrong[0]}"')
+    status = next(iter(data.backlog), None) or B.planning(data)
+    if not status:
+        raise Failure('no status has the type "backlog" or "open": there is nowhere to add an item')
+    rel = f"{status}/{stem}.md"
+    name = B.parse_name(rel, data.epics)["name"]
+    twin = next((i for i in data.items.values() if i.name.lower() == name.lower()), None)
+    if twin:
+        raise Failure(f'another item is already named "{twin.name}" ({twin.rel})')
+    file = join(board, rel)
+    if exists(file):
+        raise Failure(f"{rel} already exists")
+    write(file, "")
+    say(f"Added: {relative_path(file, os.getcwd())}")
+    code = update(board, assigned={name: None})
+    for epic, items in B.possible_epics(B.load(board)):
+        # "margile watch" asks it by itself
+        if not asks and any(i.name == name for i in items):
+            say(f'Is "{epic}" an epic? To create it, add an empty file: {relative_path(join(board, B.EPICS, f"{epic}.md"), os.getcwd())}')
+    return code
+
+
 def _move_items(board, names, to):
     data = B.load(board)
     target = _destination(data, to)
@@ -204,18 +235,21 @@ def _find_board(folder):
         folder = os.path.dirname(folder)
 
 
-_ON_FOLDER = {"init": init, "example": _try_example, "watch": watch, "update": update, "check": check, "guide": guide}
+_ON_FOLDER = {"init": init, "example": _try_example, "update": update, "check": check, "guide": guide}
 
 
-def main(argv):
+def main(argv, here=None):
+    """ "here" is the board, when it is already known."""
     command, *args = argv or [""]
     # the words starting with "@" are people, the others items
     users = [a for a in args if a.startswith("@")]
     titles = [a for a in args if not a.startswith("@")]
-    if command in _ON_FOLDER:
+    if command in _ON_FOLDER or command == "watch":
         good = len(args) < 2
     elif command == "next":
         good = len(args) < 2 and all(re.match("@.", a) for a in args)
+    elif command == "add":
+        good = args and not args[0].startswith("--")
     elif command == "assign":
         good = titles and users
     else:
@@ -223,7 +257,7 @@ def main(argv):
     if not good:
         say(USAGE)
         return 0 if command == "--help" else 2
-    on_folder = command in _ON_FOLDER
+    on_folder = command in _ON_FOLDER or command == "watch"
     folder = args[0] if on_folder and args else "margile-example" if command == "example" else "."
     project = os.path.abspath(folder)
     if command in ("init", "example"):
@@ -232,17 +266,20 @@ def main(argv):
     if not exists(project):
         say(f"ERROR  no such folder: {project}")
         return 1
-    board = _find_board(project)
+    board = here or _find_board(project)
     if not board:
         say(f'ERROR  no board found in {project} or above: run "margile init" first')
         return 1
     if on_folder:
         if command == "watch":
             say(f"Watching {board}")
+            return watch(board, lambda typed: main(typed, board))
         return _ON_FOLDER[command](board)
     try:
         if command == "next":
             return show_next(board, nfc(trim(args[0][1:])) if args else None)
+        if command == "add":
+            return _add_item(board, args, bool(here))
         return _assign_items(board, titles, users) if command == "assign" else _move_items(board, args[:-1], args[-1])
     except (Failure, OSError, ValueError) as e:
         say(f"ERROR  {e}")

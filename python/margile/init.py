@@ -16,7 +16,7 @@ def init(project, log=say):
     if exists(board) and os.listdir(board):
         log(f"ERROR  {board} is not empty: nothing was changed")
         return 1
-    for folder in [*B.DEFAULT_STATUSES, B.USERS]:
+    for folder in [*B.DEFAULT_STATUSES, B.EPICS, B.USERS]:
         # git ignores empty folders: a placeholder keeps them in a clone
         os.makedirs(join(board, folder), exist_ok=True)
         write(join(board, folder, ".gitkeep"), "")

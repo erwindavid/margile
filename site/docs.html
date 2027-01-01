@@ -78,9 +78,9 @@ margile watch</pre>
       <p>Margile is designed for VS Code. Other editors with a Markdown preview, such as Zed or the JetBrains IDEs, also show the board, but they open each page in another tab.</p>
 
       <h3>Create your first item</h3>
-      <p>Create the file <code>board/1 Backlog/AUTH-Login page.md</code>, write a few words in it and save. It is on the board, in the epic <code>AUTH</code>, with the title “Login page”.</p>
+      <p>Create the file <code>board/1 Backlog/Login page.md</code>, write a few words in it and save. It is on the board, with the title “Login page”. In a terminal, <code>margile add "Login page"</code> does the same.</p>
       <p>Margile adds a header at the top of the file, and leaves your text as it is:</p>
-      <pre>1 Backlog / AUTH-Login page.md
+      <pre>1 Backlog / Login page.md
 
 Assignee: · Created: 2026-12-28 by ME
 
@@ -95,7 +95,7 @@ Assignee: · Created: 2026-12-28 by ME
         <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
         <tbody>
           <tr><td>change the status of an item</td><td>Drag its file onto another status folder. It keeps its sprint.</td></tr>
-          <tr><td>put it in an epic</td><td>Start its name with one uppercase word: <code>SHOP-Gift cards.md</code>. Or create the page of the epic, such as <code>board/_Epics/Plane.md</code>, then write its name and a dash: <code>Plane - engine.md</code>.</td></tr>
+          <tr><td>put it in an epic</td><td>Create the page of the epic once, an empty file such as <code>board/_Epics/Shop.md</code>. Then start the name of the item with it: <code>Shop - Gift cards.md</code>.</td></tr>
           <tr><td>start a sprint</td><td>Create an empty file, <code>board/_Sprints/Sprint 3.md</code>. Margile fills it in, and creates the folder <code>2 To Do/Sprint 3</code>.</td></tr>
           <tr><td>plan an item</td><td>Drag it into the folder of the sprint, such as <code>2 To Do/Sprint 3</code>.</td></tr>
           <tr><td>take it out of a sprint</td><td>Drag it back to the backlog.</td></tr>
@@ -222,9 +222,11 @@ Customers sign in with an e-mail and a password, and guessing is too slow to be 
         <dt><code>margile example [folder]</code></dt>
         <dd>Creates a <code>margile-example</code> folder, or the one you name, with a board to try. Delete it when you are done.</dd>
         <dt><code>margile watch [folder]</code></dt>
-        <dd>Updates the board each time a file is saved or moved, until you press <kbd>Ctrl+C</kbd>. It shows the items that move and those to review.</dd>
+        <dd>Updates the board each time a file is saved or moved, until you press <kbd>Ctrl+C</kbd>. It shows the items that move and those to review. In its terminal, type the commands without <code>margile</code> and without quotes: <code>add An idea</code>, <code>move An idea &gt; In Progress</code>, <code>assign An idea @ME</code>, <code>next</code>, <code>help</code>. Type <code>review</code> to go through the items in review one by one: accept, send back with a remark, or later. Type <code>undo</code> to take back the last move typed there. It also offers a review, an epic or a sprint when the board seems to need one: type the number of your answer, or go on working.</dd>
         <dt><code>margile update [folder]</code></dt>
         <dd>Updates the board once.</dd>
+        <dt><code>margile add "title"</code></dt>
+        <dd>Creates an item in the backlog. With <code>margile add "Shop - Gift cards"</code>, it is in the epic <code>Shop</code>, if this epic has a page.</dd>
         <dt><code>margile next [@user]</code></dt>
         <dd>Shows the items to review, those in progress, and the next one to start. With a user, shows only theirs, with the text of the item to work on. Changes nothing.</dd>
         <dt><code>margile check [folder]</code></dt>
@@ -256,14 +258,13 @@ margile move AUTH "To Do/Sprint 3"</pre>
         <dd>The link leads nowhere on your computer. Web addresses and <code>#sections</code> are not checked.</dd>
         <dt>… files are not up to date</dt>
         <dd>They were added or moved while <code>margile watch</code> was not running. Run <code>margile update</code>.</dd>
-        <dt>“…” is not read as an epic</dt>
-        <dd>An epic is one uppercase word, with only A to Z and digits. For any other name, create its page in <code>board/_Epics</code>.</dd>
         <dt>no status folder has this name any more</dt>
         <dd>A status folder was renamed or deleted, but its page holds your notes or its type. Copy them to the page of the new status, then delete the old one.</dd>
       </dl>
       <h3>Surprises</h3>
       <ul>
-        <li><strong>A title became an epic.</strong> Any uppercase first word is one: <code>API design</code> belongs to the epic <code>API</code>. So is the name of a page in <code>_Epics</code>, followed by a dash, <code>_</code> or <code>:</code>.</li>
+        <li><strong>A title lost its first word.</strong> It is the name of a page in <code>_Epics</code>, followed by a dash between spaces, <code>_</code> or <code>:</code>, so it is the epic of the item. <code>Shop window</code> and <code>Shop-front</code> stay titles. For an epic in uppercase, the spaces are optional: <code>HOM-Plan</code>.</li>
+        <li><strong>An item is in no epic.</strong> Its epic has no page yet: create it, an empty file in <code>_Epics</code>. Margile never creates an epic by itself.</li>
         <li><strong>A sprint folder disappeared.</strong> Margile removes the empty ones when their items move. The one in To Do stays until the sprint is over.</li>
         <li><strong>A user page appeared.</strong> Margile notes who creates an item from the git identity, and gives them a page.</li>
       </ul>

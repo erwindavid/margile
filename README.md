@@ -67,7 +67,7 @@ to play with. Delete the folder when you are done.
 
 ### Your first items
 
-Create your first items, such as `board/1 Backlog/AUTH-Login page.md`. No title needed, the file name is
+Create your first items, such as `board/1 Backlog/Login page.md`. No title needed, the file name is
 the title: just focus on the content, and Margile takes care of the metadata.
 
 To see your board, click the Margile icon. Without the extension, right-click `board/boards.md` and choose **Open
@@ -92,8 +92,9 @@ board/
 
 | To… | You… |
 |---|---|
-| create an item | create a file, such as `An idea.md` |
-| attach it to an epic | start its name with the epic in uppercase: `AUTH-Login page.md`, or with the name of a page in `_Epics`: `Plane - engine.md` |
+| create an item | create a file, such as `An idea.md`, or run `margile add "An idea"` |
+| create an epic | create an empty page, such as `_Epics/Plane.md` |
+| attach an item to it | start its name with the epic: `Plane - Engine.md` |
 | change its status | drag it onto a status folder: it keeps its sprint |
 | start a sprint | create an empty `_Sprints/Sprint 3.md`: Margile fills it in and creates `2 To Do/Sprint 3` |
 | plan it in a sprint | drag it into `2 To Do/Sprint 3` |
@@ -128,8 +129,9 @@ moves it to In Review. You run `margile next` to see what waits for you.
 |---|---|
 | `margile init` | creates an empty board, without overwriting any file |
 | `margile example` | creates a folder with an example board to try |
-| `margile watch` | updates the board each time you save or move a file |
+| `margile watch` | updates the board each time you save or move a file, and does what you type: `add An idea`, `move An idea > Done`, `review`, `next`, `help` |
 | `margile update` | updates the board once |
+| `margile add "An idea"` | creates an item in the backlog |
 | `margile next` | shows what to review, what is in progress, and what to start |
 | `margile check` | shows what is wrong, such as titles used twice or broken links |
 | `margile guide` | shows the rules of the board for an AI assistant |

@@ -4,7 +4,7 @@
 
 🔵 _Epics / AUTH.md
 
-Progress: 60 % · Backlog: 1 · In Review: 1 · Done: 2 · Dropped: 1
+Progress: 60 % · 20 % to review · Backlog: 1 · In Review: 1 · Done: 2 · Dropped: 1
 
 [//]: # (/navigation)
 

@@ -11,9 +11,9 @@
 | User | [Backlog](_Status/1%20Backlog.md) | [To Do](_Status/2%20To%20Do.md) | [In Progress](_Status/3%20In%20Progress.md) | [In Review](_Status/4%20In%20Review.md) | [Done](_Status/5%20Done.md) | [Dropped](_Status/6%20Dropped.md) | Total | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 🤖 [AI assistant](_Users/AI.md) | 0 | 1 | 1 | 0 | 3 | 0 | 5 | ██████░░░░ 60 % |
-| 👦🏻 [Morgan Ellis](_Users/ME.md) | 0 | 0 | 0 | 2 | 0 | 1 | 3 | ███░░░░░░░ 33 % |
+| 👦🏻 [Morgan Ellis](_Users/ME.md) | 0 | 0 | 0 | 2 | 0 | 1 | 3 | ███▒▒▒▒▒▒▒ 33 % · 66 % to review |
 | Unassigned | 3 | 0 | 0 | 0 | 0 | 0 | 3 | ░░░░░░░░░░ 0 % |
-| **Total** | 3 | 1 | 1 | 2 | 3 | 1 | 11 | ███░░░░░░░ 36 % |
+| **Total** | 3 | 1 | 1 | 2 | 3 | 1 | 11 | ███▒▒░░░░░ 36 % · 18 % to review |
 
 ## Unassigned
 

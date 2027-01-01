@@ -1,5 +1,4 @@
 """The text of every page."""
-import math
 import posixpath
 import unicodedata
 
@@ -252,17 +251,28 @@ def board(items, sprints, data, show_closed, advice):
         s += "\n## 💡 Recommendations\n\n"
         for text, folder, names in advice:
             more = len(names) - NAMES_MAX
-            s += (f"- {text}: {', '.join(page_link(folder, n, 'boards.md') for n in names[:NAMES_MAX])}"
+            s += (f"- {text}: {', '.join(page_link(folder, n, 'boards.md') if folder else n for n in names[:NAMES_MAX])}"
                   f"{f' and {more} more' if more > 0 else ''}\n")
     return s
 
 
+def _blocks(size, done, review, total):
+    """ "███▒▒░░░░░": what is done, what waits for a review, what is left."""
+    full = size * done // total
+    return ("█" * full + "▒" * (size * (done + review) // total - full)).ljust(size, "░")
+
+
 def _tally(here, data):
-    """The number of items per status, then the part that is done, as text and as a number."""
+    """The number of items per status, then the progress as text, and as a bar if there is something to measure."""
     counts = [sum(i.status == s for i in here) for s in data.statuses]
     # without a "done" status there is nothing to measure
-    part = sum(i.status in data.done for i in here) / len(here) if data.done and here else None
-    return counts, "—" if part is None else f"{math.floor(100 * part)} %", part
+    if not data.done or not here:
+        return counts, "—", ""
+    done = sum(i.status in data.done for i in here)
+    # finished, but not accepted yet: it is not done, and it is not nothing
+    review = sum(i.status == B.reviewing(data) for i in here)
+    waiting = f" · {100 * review // len(here)} % to review" if review else ""
+    return counts, f"{100 * done // len(here)} %{waiting}", f"{_blocks(10, done, review, len(here))} "
 
 
 def _by_status(data):
@@ -348,8 +358,7 @@ def groups(page, title, folder, field, other, names, items, data, extra=""):
     total = len(data.statuses) > 1
 
     def row(label, here):
-        counts, percent, part = _tally(here, data)
-        bar = "" if part is None else ("█" * math.floor(10 * part)).ljust(10, "░") + " "
+        counts, percent, bar = _tally(here, data)
         return [label, *counts, *([len(here)] if total else []), bar + percent]
     rows = [row(*g) for g in found]
     # each item counts once, even when its several assignees show it in several rows
@@ -380,8 +389,8 @@ def roadmap(epics, sprints, items, data):
         if not data.done:
             return str(len(here))
         done = sum(i.status in data.done for i in here)
-        size = min(10, len(here))
-        return f"{('█' * (size * done // len(here))).ljust(size, '░')} {done}/{len(here)}"
+        review = sum(i.status == B.reviewing(data) for i in here)
+        return f"{_blocks(min(10, len(here)), done, review, len(here))} {done}/{len(here)}"
     rows = []
     for epic in [*epics, ""]:
         here = [i for i in items if i.epic == epic]

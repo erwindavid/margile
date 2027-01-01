@@ -15,7 +15,7 @@ def _no_goal(page):
 
 
 def advise(data):
-    """[(text, folder, names)]: one line per kind of advice, with the pages it is about."""
+    """[(text, folder, names)]: one line per kind of advice, with the pages it is about, or without folder, what to write."""
     running = {i.sprint for i in data.items.values() if i.status not in data.backlog and i.status not in data.done}
 
     def rule(text, folder, test):
@@ -28,6 +28,8 @@ def advise(data):
         rule('Users without a git e-mail, add "Git :="', B.USERS, lambda p: not B.read_setting(p.text, "Git")),
         rule('Epics without a label, replace the code in the "#" title', B.EPICS,
              lambda p: heading(p.text) == p.name and B.is_code(p.name)),
+        ("Names that could start with an epic, create its empty page to group them", None,
+         [f"`{B.EPICS}/{epic}.md`" for epic, _ in B.possible_epics(data)]),
         rule("Sprints in progress without a goal", B.SPRINTS, lambda p: p.name in running and _no_goal(p)),
     ]
     return [r for r in rules if r[2]]

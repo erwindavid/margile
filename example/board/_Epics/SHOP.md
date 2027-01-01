@@ -4,7 +4,7 @@
 
 🟢 _Epics / SHOP.md
 
-Progress: 0 % · Backlog: 1 · To Do: 1 · In Progress: 1 · In Review: 1
+Progress: 0 % · 25 % to review · Backlog: 1 · To Do: 1 · In Progress: 1 · In Review: 1
 
 [//]: # (/navigation)
 

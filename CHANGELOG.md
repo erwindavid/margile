@@ -3,6 +3,25 @@
 What changes for you in each version of Margile, the latest first. To update: `npm install -g margile@latest`,
 `uv tool upgrade margile` with Python or `brew upgrade margile` with Homebrew, then restart `margile watch`.
 
+## 0.8.0
+
+- **An epic is a page in `_Epics`, and nothing else.** Create `_Epics/Plane.md`, then start the name of an item with it and a
+  dash between spaces, `_` or `:`, such as `Plane - Engine.md`. In uppercase, the spaces are optional: `HOM-Plan.md`. An
+  uppercase word no longer creates an epic: `API design.md` is now a title.
+- Your epics stay as they are: they already have a page. Only names with a space alone, such as `HOM Plan.md`, leave their
+  epic: write `HOM-Plan.md`.
+- When a name could start with an epic that has no page, such as `Home - Paint.md`, the board says so under "Recommendations".
+- Margile no longer removes the page of an epic that has no items.
+- **Type your commands in `margile watch`**, without `margile` nor quotes: `add An idea`, `move An idea > Done`, `next`, `help`.
+- `margile watch` offers an epic, or a sprint once five items wait to be done, and says what it is for. Type the number of your
+  answer, or just go on working.
+- **Type `review` in `margile watch`** to go through the items that wait for you, one by one: accept, send back with a remark, or
+  later. It offers it once three items wait. When a sprint is over, it offers to write its review and to start the next one.
+- It also asks for the goal of a sprint that has none, and what comes next when To Do is empty. `undo` takes back the last move.
+- The progress also says what waits for a review: `25 % · 50 % to review`.
+- `margile guide`: when you tell your AI assistant in the chat that an item is good, it moves it to Done.
+- New: `margile add "An idea"` creates an item in the backlog.
+
 ## 0.7.9 (2026-12-31)
 
 - The name of an epic no longer has to be in uppercase. Create its page, such as `_Epics/Plane.md`, then start the name of an

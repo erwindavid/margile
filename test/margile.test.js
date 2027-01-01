@@ -8,10 +8,10 @@ const path = require('node:path');
 const { changesOf, contentAt } = require('../lib/history');
 // the same tests for both versions: "MARGILE_PYTHON=python3 npm test" for the one in Python
 const version = process.env.MARGILE_PYTHON ? require('../python/compare') : {
-  ...require('../lib/update'), ...require('../lib/history'), ...require('../lib/cli'), ...require('../lib/board'), ...require('../lib/next'),
+  ...require('../lib/update'), ...require('../lib/history'), ...require('../lib/cli'), ...require('../lib/board'), ...require('../lib/next'), ...require('../lib/ask'),
   command: [process.execPath, path.join(__dirname, '..', 'bin', 'margile.js')],
 };
-const { update, renameStatus, events, cited, commitUrl, main, parseName, reminder } = version;
+const { update, renameStatus, events, cited, commitUrl, main, parseName, reminder, asker, typed, week } = version;
 const watch = (board) => spawn(version.command[0], [...version.command.slice(1), 'watch', board], { env: version.environment });
 
 test('both versions have the same number', () => {
@@ -19,7 +19,8 @@ test('both versions have the same number', () => {
   assert.strictEqual(python.match(/__version__ = "(.*)"/)[1], require('../package.json').version);
 });
 
-function makeBoard(t) {
+/** A board in a folder of its own, with a page for each of these epics. */
+function makeBoard(t, ...epics) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'margile-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const at = (rel) => path.join(root, rel);
@@ -38,11 +39,12 @@ function makeBoard(t) {
       return board.update();
     },
   };
+  for (const epic of epics) board.write(`_Epics/${epic}.md`, `# ${epic}\n`);
   return board;
 }
 
 test('any file name is an item; prefixes and folders create pages', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('1 Backlog/AUTH-Login page.md', 'My text\n');
   b.write('1 Backlog/just an idea.md', 'See [login](Login%20page.md).\n');
   fs.mkdirSync(b.at('2 To Do/Spring cleanup'), { recursive: true });
@@ -67,7 +69,7 @@ test('file content is never read as data, and front matter is kept', (t) => {
 });
 
 test('a status change keeps the sprint and the links; the backlog removes it', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('2 To Do/S (1)/AUTH-One.md', 'One\n');
   b.write('1 Backlog/Two.md', '[one](One.md)\n');
   b.update();
@@ -80,7 +82,7 @@ test('a status change keeps the sprint and the links; the backlog removes it', (
 });
 
 test('problems are reported and nothing is overwritten', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'X');
   b.write('1 Backlog/Same.md', 'a\n');
   b.write('3 In Progress/X-Same.md', 'b\n');
   b.write('lost.md', 'c\n');
@@ -119,7 +121,7 @@ test('init creates an empty board and never overwrites', (t) => {
 });
 
 test('items get a heading from their name, without the epic, only once', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'IMM');
   b.write('1 Backlog/IMM-01 End process.md', '# 01 End process\n\nText\n');
   b.update();
   b.update();
@@ -138,23 +140,16 @@ test('creation date and author are written once, then kept', (t) => {
   assert.match(b.read('3 In Progress/Item.md'), /Created: 2020-01-02 by \[Someone\]\(\.\.\/_Users\/Someone\.md\)/);
 });
 
-test('the epic separator is free', () => {
-  for (const file of ['IMM-01 End', 'IMM - 01 End', 'IMM_01 End', 'IMM 01 End', 'IMM: 01 End']) {
-    assert.deepStrictEqual(parseName(`${file}.md`), { epic: 'IMM', name: '01 End', users: [] }, file);
-  }
-  assert.strictEqual(parseName('A new idea.md').epic, '');
-  assert.strictEqual(parseName('sign-in page.md').epic, '');
-});
-
 test('an epic with a page is found in any case, before a visible separator', () => {
-  const epics = ['Avion', 'Avion de ligne', 'Été', 'IMM', '2FA'];
+  const epics = ['Avion', 'Avion de ligne', 'Été', 'IMM', '2FA', 'HOM'];
   const of = (name) => { const { epic, name: title } = parseName(`${name}.md`, epics); return `${epic}|${title}`; };
-  for (const [name, wanted] of [['Avion - moteur', 'Avion|moteur'], ['avion-moteur', 'Avion|moteur'], ['Avion_moteur', 'Avion|moteur'],
-    ['AVION: moteur', 'Avion|moteur'], ['AVION moteur', 'Avion|moteur'], ['Avion de ligne - moteur', 'Avion de ligne|moteur'],
-    ['été - Plan', 'Été|Plan'], ['2FA-Setup', '2FA|Setup'], ['Imm-RP', 'IMM|RP'], ['IMM RP', 'IMM|RP'], ['HOM Plan', 'HOM|Plan'],
+  for (const [name, wanted] of [['Avion - moteur', 'Avion|moteur'], ['avion - moteur', 'Avion|moteur'], ['Avion- moteur', 'Avion|moteur'], ['Avion-moteur', '|Avion-moteur'], ['Avion-cargo - moteur', '|Avion-cargo - moteur'], ['Avion_moteur', 'Avion|moteur'],
+    ['AVION: moteur', 'Avion|moteur'], ['AVION moteur', '|AVION moteur'], ['Avion de ligne - moteur', 'Avion de ligne|moteur'],
+    ['été - Plan', 'Été|Plan'], ['hom-Plan', 'HOM|Plan'], ['2FA-Setup', '2FA|Setup'], ['Imm-RP', 'IMM|RP'], ['IMM RP', '|IMM RP'], ['BUG-Plan', '|BUG-Plan'],
     ['Avion en papier', '|Avion en papier'], ['Avions - moteur', '|Avions - moteur'], ['Avion -', '|Avion -'], ['Avion', '|Avion'],
     ['Bateau - voile', '|Bateau - voile']]) assert.strictEqual(of(name), wanted, name);
-  assert.strictEqual(parseName('Avion-x.md', ['avion', 'Avion']).epic, 'Avion', 'the same case comes first');
+  assert.strictEqual(parseName('A new idea.md').epic, '');
+  assert.strictEqual(parseName('Avion - x.md', ['avion', 'Avion']).epic, 'Avion', 'the same case comes first');
 });
 
 test('the page of an epic, once created, takes its items; links and history follow', (t) => {
@@ -189,6 +184,273 @@ test('the page of an epic, once created, takes its items; links and history foll
   assert.ok(b.has('_Epics/Bateau.md'));
 });
 
+test('an epic without a page is offered on the board, until its items are done', (t) => {
+  const b = makeBoard(t, 'AUTH');
+  for (const name of ['Habitat - Move', 'habitat - Paint', 'HOM-Plan', 'API-HOM-Plan', 'AUTH-Login', 'Ice-cream', 'T-shirt', 'API design',
+    'Plane ticket', '2026-12-25 - notes', 'What I would like to do - later', 'Trip – Rome']) b.write(`1 Backlog/${name}.md`, 'x\n');
+  b.update();
+  assert.match(b.read('boards.md'), /\n- Names that could start with an epic, create its empty page to group them: `_Epics\/API\.md`, `_Epics\/Habitat\.md`, `_Epics\/HOM\.md`, `_Epics\/Trip\.md`\n/);
+  assert.deepStrictEqual(fs.readdirSync(b.at('_Epics')), ['AUTH.md'], 'nothing is created');
+  b.write('_Epics/Habitat.md', '');
+  for (const name of ['HOM-Plan', 'API-HOM-Plan', 'Trip – Rome']) b.move(`1 Backlog/${name}.md`, '5 Done');
+  assert.doesNotMatch(b.read('boards.md'), /could start with an epic/);
+  assert.match(b.read('_Epics/Habitat.md'), /\[Move\][\s\S]*\[Paint\]/);
+});
+
+test('watch asks one question at a time, which nobody has to answer', (t) => {
+  const b = makeBoard(t);
+  for (const name of ['Habitat - Move', 'Habitat - Paint', 'Lyon - Paris']) b.write(`1 Backlog/${name}.md`, '');
+  b.update();
+  const said = [];
+  const ask = asker(b.at('.'), (l) => said.push(l));
+  ask.answer('1');
+  assert.match(said.pop(), /no question/);
+  ask.look();
+  assert.strictEqual(said[0], `❓ Habitat - Move (+ 1 more): is "Habitat" an epic?
+   Its items will be together on one page, with their progress.
+  1: yes, create _Epics/Habitat.md
+  2: no, it is part of the title
+  Type 1 or 2, or just go on working`);
+  ask.look();
+  assert.strictEqual(said.length, 1, 'asked once');
+  for (const n of ['0', '3']) {
+    ask.answer(n);
+    assert.match(said.at(-1), /from 1 to 2/);
+  }
+  ask.answer('1');
+  assert.ok(b.has('_Epics/Habitat.md'));
+  b.update();
+  ask.look();
+  assert.match(said.at(-1), /^❓ Lyon - Paris: is "Lyon" an epic\?\n {2}1: /, 'explained once');
+  ask.answer('2');
+  ask.look();
+  assert.match(said.at(-1), /"Lyon" stays in the title/, 'a "no" is remembered');
+  assert.ok(!b.has('_Epics/Lyon.md'));
+  b.write('1 Backlog/HOM-Plan.md', '');
+  ask.look();
+  assert.strictEqual(ask.state.asked, 'epic hom');
+  fs.rmSync(b.at('1 Backlog/HOM-Plan.md'));
+  ask.look();
+  assert.strictEqual(ask.state.asked, '', 'a question with no reason left is dropped');
+});
+
+test('watch offers a sprint when many items wait, and none is in progress', (t) => {
+  const b = makeBoard(t);
+  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '5 Done']) fs.mkdirSync(b.at(s));
+  const said = [];
+  const fresh = () => asker(b.at('.'), (l) => said.push(l));
+  for (const n of [1, 2, 3, 4]) b.write(`2 To Do/Item ${n}.md`, 'x\n');
+  b.update();
+  fresh().look();
+  assert.strictEqual(said.length, 0, 'a few items need no sprint');
+  b.write('2 To Do/Item 5.md', 'x\n');
+  b.update();
+  const ask = fresh();
+  ask.look();
+  assert.match(said[0], new RegExp(`5 items to do and no sprint in progress: start one\\?\\n {3}A sprint sets .*\\n {2}1: Sprint 1\\n {2}2: ${week()}\\n {2}3: no\\n {2}Type 1, 2 or 3,`));
+  ask.answer('1');
+  assert.match(said.at(-1), /_Sprints\/Sprint 1\.md created\nGoal of Sprint 1, in one line/);
+  b.update();
+  ask.look();
+  assert.match(said.at(-1), /Goal of/, 'nothing else is asked meanwhile');
+  ask.write('Customers can pay');
+  assert.match(said.at(-1), /Written in _Sprints\/Sprint 1\.md\. Put in the sprint what leads there: move <title> > Sprint 1/);
+  assert.match(b.read('_Sprints/Sprint 1.md'), /\n## Goal\n\nCustomers can pay\n\n## Review\n\n\[/);
+  assert.ok(b.has('2 To Do/Sprint 1') && b.has('2 To Do/Item 1.md'), 'the user chooses the items');
+  const count = said.length;
+  fresh().look();
+  assert.strictEqual(said.length, count, 'the new sprint waits for its items');
+  b.write('2 To Do/Item 6.md', 'x\n');
+  b.move('2 To Do/Item 1.md', '5 Done/Sprint 1');
+  const again = fresh();
+  again.look();
+  assert.match(said.at(-1), /Sprint 1 is over \(1 item\): write its review\?/);
+  again.answer('1');
+  again.write('Paid, but too slow');
+  assert.match(b.read('_Sprints/Sprint 1.md'), /\n## Review\n\nPaid, but too slow\n\n\[[\s\S]*## Items/);
+  again.look();
+  assert.match(said.at(-1), /No sprint in progress, and 5 items left: start the next one\?[\s\S]*1: Sprint 2\n/);
+  again.answer('3');
+  again.look();
+  assert.strictEqual(said.at(-1), 'OK, no sprint');
+});
+
+test('review goes through the items that wait, one by one', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '4 In Review', '5 Done', '6 Dropped']) fs.mkdirSync(b.at(s));
+  b.write('4 In Review/S1/AA.md', '## Result\n\nIt works.\n\n- **Try:** run it\n\n## Notes\n\nhidden\n');
+  b.write('4 In Review/S1/BB.md', 'Goal\n\n## Q&A\n\n### AI: Red?\nYes.\n\n## Result\n\nRed.\n');
+  b.write('4 In Review/CC.md', 'x\n');
+  b.write('4 In Review/DD.md', 'x\n');
+  b.update();
+  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
+  const last = (pattern, why) => assert.match(said.at(-1), pattern, why);
+  const step = (method, ...args) => { ask[method](...args); b.update(); ask.look(); };
+  ask.look();
+  last(/^❓ 4 items wait for your review: go through them now\?\n {3}The ones you accept/);
+  step('answer', '1');
+  last(/^\n👀 AA · 1 of 4\n {3}It works\.\n {3}- \*\*Try:\*\* run it\n {3}File: .*AA\.md\n {2}1: accept → Done\n {2}2: send back → In Progress, with a remark\n {2}3: later\n/, 'only its result');
+  const count = said.length;
+  ask.look();
+  assert.strictEqual(said.length, count, 'shown once');
+  step('answer', '1');
+  assert.ok(b.has('5 Done/S1/AA.md'));
+  last(/👀 BB · 2 of 4/);
+  step('answer', '7');
+  last(/from 1 to 3/);
+  step('answer', '2');
+  last(/What is missing\?/);
+  step('write', '');
+  last(/👀 BB/, 'an empty line goes back');
+  step('answer', '2');
+  ask.write('1 more red');
+  assert.match(b.read('3 In Progress/S1/BB.md'), /\n## Q&A\n\n### AI: Red\?\nYes\.\n\n### \S.*, \d{4}-\d\d-\d\d: sent back\n\n1 more red\n\n## Result\n\nRed\.\n$/);
+  b.update();
+  ask.look();
+  last(/👀 CC · 3 of 4\n {3}\(no result written\)/);
+  step('answer', '3');
+  step('answer', '3');
+  assert.deepStrictEqual([said.includes('Review finished: 1 accepted, 1 sent back, 2 for later'), ask.state.review], [true, null]);
+  step('review');
+  last(/👀 CC · 1 of 2/);
+  step('answer', '2');
+  ask.write('Say more');
+  assert.match(b.read('3 In Progress/CC.md'), /\nx\n\n## Q&A\n\n### .*: sent back\n\nSay more\n$/, 'the section is created');
+  b.update();
+  ask.look();
+  step('stop');
+  assert.ok(said.includes('Review finished: 0 accepted, 1 sent back, 1 for later'));
+  step('stop');
+  last(/no review to stop/);
+});
+
+test('undo takes back the moves typed in watch, one by one', (t) => {
+  const b = makeBoard(t, 'AA');
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '4 In Review', '5 Done']) fs.mkdirSync(b.at(s));
+  b.write('4 In Review/S1/AA-One.md', 'x\n\n## Result\n\nFine.\n');
+  b.write('2 To Do/S1/AA-Two.md', 'x\n');
+  b.update();
+  const old = b.read('4 In Review/S1/AA-One.md').replace(/( · \[Commits)/, ' · Status changed: 2026-01-02 10:00$1');
+  b.write('4 In Review/S1/AA-One.md', old);
+  b.update();
+  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
+  const step = (method, ...args) => { ask[method](...args); b.update(); };
+  step('undo');
+  assert.match(said.at(-2) + said.at(-1), /Nothing to undo/);
+  step('command', ['move', 'AA', 'Done']);
+  assert.ok(b.has('5 Done/S1/AA-One.md') && b.has('5 Done/S1/AA-Two.md'));
+  step('undo');
+  assert.ok(said.includes('One: back in In Review/S1'));
+  assert.strictEqual(b.read('4 In Review/S1/AA-One.md'), old, 'with its dates');
+  assert.ok(b.has('2 To Do/S1/AA-Two.md'));
+  step('review');
+  ask.look();
+  step('answer', '2');
+  step('write', 'Not yet');
+  assert.match(b.read('3 In Progress/S1/AA-One.md'), /Not yet/);
+  step('undo');
+  assert.strictEqual(b.read('4 In Review/S1/AA-One.md'), old, 'without the remark');
+  ask.look();
+  assert.match(said.at(-1), /👀 One .*1 of 1/, 'it is shown again');
+  step('answer', '1');
+  b.write('5 Done/S1/AA-One.md', `${b.read('5 Done/S1/AA-One.md')}more\n`);
+  step('undo');
+  assert.match(b.read('4 In Review/S1/AA-One.md'), /\nmore\n$/, 'what was written since is kept');
+  step('command', ['move', 'One', 'Done']);
+  b.move('5 Done/S1/AA-One.md', '3 In Progress/S1');
+  step('undo');
+  assert.ok(b.has('3 In Progress/S1/AA-One.md') && said.includes('One: changed since, left where it is'));
+});
+
+test('watch asks for a missing goal, and for what comes next', (t) => {
+  const b = makeBoard(t);
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  for (const s of ['1 Backlog', '2 To Do', '3 In Progress', '5 Done']) fs.mkdirSync(b.at(s));
+  const ask = asker(b.at('.'), (l) => said.push(l), undefined, (args) => main([...args], b.at('.')));
+  const last = (pattern, why) => assert.match(said.at(-1), pattern, why);
+  const step = (method, ...args) => { ask[method](...args); b.update(); ask.look(); };
+  for (const n of [1, 2, 3, 4, 5, 6]) b.write(`1 Backlog/Idea ${n}.md`, '');
+  b.update();
+  ask.look();
+  assert.strictEqual(ask.state.asked, '', 'only ideas: nothing has started');
+  b.write('3 In Progress/S1/Work.md', 'x\n');
+  b.update();
+  ask.look();
+  last(/^❓ S1 has no goal: write one\?\n {3}It shows on/);
+  ask.answer('1');
+  ask.write('It pays');
+  last(/^Written in _Sprints\/S1\.md$/);
+  b.update();
+  ask.look();
+  last(/^❓ Nothing left in To Do: what comes next\? \(\+ 1 more in the backlog\)\n.*\n {2}1: Idea 1\n[\s\S]* {2}5: Idea 5\n {2}6: nothing for now\n/);
+  step('answer', '2');
+  assert.ok(b.has('2 To Do/S1/Idea 2.md'), 'in the sprint in progress');
+  assert.strictEqual(ask.state.asked, '');
+  b.move('2 To Do/S1/Idea 2.md', '5 Done');
+  ask.look();
+  last(/what comes next\?\n {2}1: Idea 1\n {2}2: Idea 3\n/, 'asked again once it is empty');
+  step('answer', '6');
+  assert.strictEqual(ask.state.asked, '');
+});
+
+test('what waits for a review shows in the progress, apart from what is done', (t) => {
+  const b = makeBoard(t, 'AA');
+  for (const s of ['2 To Do', '3 In Progress']) fs.mkdirSync(b.at(s));
+  b.write('5 Done/S1/AA-One.md', 'x\n');
+  for (const n of ['Two', 'Three']) b.write(`4 In Review/S1/AA-${n}.md`, 'x\n');
+  b.write('2 To Do/S1/AA-Four.md', 'x\n');
+  b.update();
+  assert.match(b.read('boards.md'), /S1\]\(\S+\) · 4 items · 25 % · 50 % to review\n/);
+  assert.match(b.read('_Epics/AA.md'), /\nProgress: 25 % · 50 % to review · To Do: 1/);
+  assert.match(b.read('epics.md'), /\| ██▒▒▒▒▒░░░ 25 % · 50 % to review \|[\s\S]*## Roadmap[\s\S]*\| █▒▒░ 1\/4 \|/);
+});
+
+test('the week of a sprint follows ISO 8601', { skip: Boolean(process.env.MARGILE_PYTHON) }, () => {
+  for (const [day, name] of [['2026-12-31', '2026-W53'], ['2027-01-03', '2026-W53'], ['2027-01-04', '2027-W01'], ['2024-12-30', '2025-W01'], ['2026-07-01', '2026-W27']]) {
+    assert.strictEqual(week(new Date(`${day}T12:00`)), name);
+  }
+});
+
+test('commands are typed in watch without "margile", and quotes only for several items', () => {
+  for (const [line, args] of [
+    ["add L'idée: a \"good\" one", ['add', "L'idée: a \"good\" one"]], ['margile add "Buy milk"', ['add', 'Buy milk']], ['add', null],
+    ['move Buy milk > In Progress', ['move', 'Buy milk', 'In Progress']], ['MOVE Milk Done', ['move', 'Milk', 'Done']],
+    ['move "Buy milk" "In Progress"', ['move', 'Buy milk', 'In Progress']], ['move "A b" "C d" > To Do/Sprint 2', ['move', 'A b', 'C d', 'To Do/Sprint 2']],
+    ['move "A b" "C d" "Done"', ['move', 'A b', 'C d', 'Done']], ['move Buy milk Done', null], ['move Milk', null], ['move > Done', null], ['move Milk >', null],
+    ['assign Buy milk @ME @Jane Doe', ['assign', 'Buy milk', '@ME', '@Jane Doe']], ['assign "A b" "C" @nobody', ['assign', 'A b', 'C', '@nobody']],
+    ['assign @ME', null], ['assign Milk', null], ['next', ['next']], ['next @AI', ['next', '@AI']], ['next AI', null], ['check', ['check']], ['hello', null], ['', null],
+  ]) assert.deepStrictEqual(typed(line), args, line);
+});
+
+test('add creates an item in the backlog, with its header', (t) => {
+  const b = makeBoard(t, 'Habitat');
+  const said = [];
+  t.mock.method(console, 'log', (l) => said.push(l));
+  for (const s of ['1 Backlog', '2 To Do', '5 Done']) fs.mkdirSync(b.at(s));
+  const cwd = process.cwd();
+  t.after(() => process.chdir(cwd));
+  process.chdir(b.at('.'));
+  assert.strictEqual(main(['add', 'habitat - Déménager']), 0);
+  assert.match(said[0], /^Added: 1 Backlog.habitat - Déménager\.md$/);
+  assert.match(b.read('1 Backlog/habitat - Déménager.md'), /\[Habitat\]\(\S+\) - Déménager\.md\n\nAssignee: · Created: [\s\S]*\n# Déménager\n/);
+  assert.strictEqual(main(['add', 'Buy', ' milk.md']), 0, 'without quotes');
+  assert.ok(b.has('1 Backlog/Buy milk.md'));
+  assert.ok(!said.some((l) => /an epic\?/.test(l)));
+  assert.strictEqual(main(['add', 'Garden - Plant']), 0);
+  assert.match(said.at(-1), /^Is "Garden" an epic\? To create it, add an empty file: _Epics.Garden\.md$/);
+  for (const [title, why] of [['DÉMÉNAGER', /already named "Déménager" \(1 Backlog/], ['a/b', /cannot contain "\/"/], ['.hidden', /cannot start with "\."/], [' ', /write a title/]]) {
+    assert.strictEqual(main(['add', title]), 1, title);
+    assert.match(said.at(-1), why);
+  }
+  for (const args of [[], ['--help']]) assert.strictEqual(main(['add', ...args]), 2);
+  assert.strictEqual(fs.readdirSync(b.at('1 Backlog')).length, 3);
+});
+
 test('statuses and sprints are whatever folders exist', (t) => {
   const b = makeBoard(t);
   b.write('A Ideas/S1/One.md', 'x\n');
@@ -211,7 +473,7 @@ test('statuses and sprints are whatever folders exist', (t) => {
 });
 
 test('epic and sprint pages show figures and list their items below the notes', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('1 Backlog/AUTH-One.md', 'x\n');
   b.write('5 Done/S1/AUTH-Two.md', 'y\n');
   b.update();
@@ -261,7 +523,7 @@ test('the former backlog.md view is removed', (t) => {
 });
 
 test('users are kept in the header; the former "@" words leave the file names', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('2 To Do/S1/AUTH-Login @JD @bob.md', 'x\n');
   b.write('2 To Do/S1/Mail a@b.com.md', 'see [login](AUTH-Login%20%40JD%20%40bob.md)\n');
   b.update();
@@ -360,9 +622,9 @@ test('a new user page is named after the initials, and holds the git e-mail', (t
 });
 
 test('assign writes the header of an item and keeps its file name, for known users only', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'HOM');
   t.mock.method(console, 'log', () => {});
-  const item = '1 Backlog/HOM Move out.md';
+  const item = '1 Backlog/HOM-Move out.md';
   const users = (rel) => b.read(rel).match(/Assignee: (.*?) · /)[1].replace(/\]\([^)]*\)|\[/g, '');
   b.write(item, 'x\n');
   b.write('_Users/JD.md', '# Jane Doe\n');
@@ -374,11 +636,11 @@ test('assign writes the header of an item and keeps its file name, for known use
   assert.strictEqual(main(['assign', 'move out', '@jd']), 0);
   assert.strictEqual(users(item), 'JD');
   assert.match(b.read(item), /\nx\n$/);
-  for (const name of ['HOM Move out', 'HOM Move out @jd', 'HOM-Move out.md']) {
+  for (const name of ['HOM-Move out', 'HOM - Move out @jd', 'HOM-Move out.md']) {
     assert.strictEqual(main(['assign', name, '@SR', '@Jane Doe']), 0, name);
     assert.strictEqual(users(item), 'SR, JD', 'a full name is written as its code');
   }
-  for (const args of [['Move out', '@Somebody'], ['Move out', '@JD', '@Somebody'], ['Move out', '@JD', '@nobody'], ['Missing', '@JD'], ['IMM Move out', '@JD']]) {
+  for (const args of [['Move out', '@Somebody'], ['Move out', '@JD', '@Somebody'], ['Move out', '@JD', '@nobody'], ['Missing', '@JD'], ['IMM-Move out', '@JD']]) {
     assert.strictEqual(main(['assign', ...args]), 1, args.join());
   }
   assert.strictEqual(main(['assign', 'Move out']), 2);
@@ -395,7 +657,7 @@ test('assign writes the header of an item and keeps its file name, for known use
 });
 
 test('next shows what to start, without changing anything', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA', 'BB', 'AB');
   let said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   const cwd = process.cwd();
@@ -443,7 +705,7 @@ test('next shows what to start, without changing anything', (t) => {
 });
 
 test('check shows what is wrong, without changing anything', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'X', 'Y');
   let said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   const check = () => {
@@ -457,7 +719,6 @@ test('check shows what is wrong, without changing anything', (t) => {
     '`[code](none.md)` <!-- [comment](none.md) -->', '```', '[code](none.md)', '```', '![image](<a b(1).png>) ![same](a%20b(1).png "Title")'].join('\n'));
   b.write('1 Backlog/a b(1).png', '');
   b.write('1 Backlog/X-Other.md', 'x\n');
-  fs.mkdirSync(b.at('_Epics'));
   fs.mkdirSync(b.at('2 To Do'));
   fs.mkdirSync(b.at('5 Done'));
   b.update();
@@ -605,7 +866,7 @@ test('next gives the links of the item, and how long the reviews have waited', (
 });
 
 test('next shows the goals of the sprint and of the epic, only when they are written', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'SHOP');
   let said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   b.write('_Users/AI.md', '');
@@ -632,7 +893,7 @@ test('guide shows the rules with the names of this board', (t) => {
   b.update();
   said = [];
   assert.strictEqual(main(['guide', b.at('.')]), 0);
-  assert.match(said[0], /ROBOT \(ROBOT\)[\s\S]*move "<item>" "Doing"[\s\S]*\/0 Ideas backlog\/EPIC-Title\.md[\s\S]*move "<item>" "Checking"/);
+  assert.match(said[0], /ROBOT \(ROBOT\)[\s\S]*move "<item>" "Doing"[\s\S]*margile add "Epic - Title"[\s\S]*move "<item>" "Checking"/);
   fs.rmdirSync(b.at('3 Checking'));
   b.update();
   said = [];
@@ -778,7 +1039,7 @@ test('watch tells which items come to be reviewed, once', (t) => {
 });
 
 test('an item belongs to nobody until it is assigned, and again after "@nobody"', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   const said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   b.write('2 To Do/S1/AA-One.md', 'x\n');
@@ -891,7 +1152,7 @@ test('users can be typed after "Assignee:" in the header, or removed there', (t)
 });
 
 test('the emoji of a user, if any, shows before their name', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   const item = '2 To Do/S1/AA-One.md';
   b.write('2 To Do/S1/AA-One @JD @SR.md', 'x\n');
   b.update();
@@ -911,7 +1172,7 @@ test('the emoji of a user, if any, shows before their name', (t) => {
 });
 
 test('assign takes an epic, a sprint or a status for all its items', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH', 'SHOP');
   const said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   b.write('_Users/JD.md', '# Jane Doe\n');
@@ -923,7 +1184,7 @@ test('assign takes an epic, a sprint or a status for all its items', (t) => {
   t.after(() => process.chdir(cwd));
   process.chdir(b.at('.'));
   const of = (code) => [...fs.readdirSync('.', { recursive: true })].filter((f) => /^\d.*\.md$/.test(f)
-    && b.read(f).includes(`Assignee: [${code}]`)).map((f) => parseName(f).name).sort().join();
+    && b.read(f).includes(`Assignee: [${code}]`)).map((f) => parseName(f, ['AUTH', 'SHOP']).name).sort().join();
   const assign = (...args) => main(['assign', ...args]);
   assert.strictEqual(assign('auth', '@JD'), 0);
   assert.strictEqual(of('JD'), 'One,Two', 'the finished item keeps its user');
@@ -954,7 +1215,7 @@ test('assign takes an epic, a sprint or a status for all its items', (t) => {
 });
 
 test('move takes items or groups to a status, a sprint or both', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH', 'SHOP');
   const said = [];
   t.mock.method(console, 'log', (l) => said.push(l));
   const files = ['1 Backlog/AUTH-One', '2 To Do/S1/AUTH-Two', '3 In Progress/S1/SHOP-Three', '5 Done/S1/AUTH-Old', '2 To Do/S2/SHOP-Four'];
@@ -1022,7 +1283,7 @@ test('a folder that does not exist never falls back to a parent board', (t) => {
 });
 
 test('the Epics page has a roadmap of epics against sprints', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('5 Done/S1/AUTH-One.md', 'x\n');
   b.write('2 To Do/S2/AUTH-Two.md', 'x\n');
   b.write('1 Backlog/Loose.md', 'x\n');
@@ -1034,7 +1295,7 @@ test('the Epics page has a roadmap of epics against sprints', (t) => {
 });
 
 test('totals need at least two figures to add up', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH');
   b.write('2 To Do/AUTH-One.md', 'x\n');
   b.update();
   assert.doesNotMatch(b.read('epics.md'), /Total/, 'one status, one epic: nothing to add up');
@@ -1043,13 +1304,14 @@ test('totals need at least two figures to add up', (t) => {
   assert.match(b.read('epics.md'), /\| Total \| Progress \|/);
   assert.doesNotMatch(b.read('epics.md'), /\*\*Total\*\*/);
   assert.match(b.read('status.md'), /\*\*Total\*\*/);
+  b.write('_Epics/BILL.md', '');
   b.write('2 To Do/BILL-Two.md', 'x\n');
   b.update();
   assert.match(b.read('epics.md'), /\| \*\*Total\*\* \|/);
 });
 
 test('what is ignored is explained, with its cause', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AUTH', 'SHOP');
   for (const name of ['ÉTÉ-Plan.md', '2FA-Setup.md', 'R&D-Test.md', 'AUTH-Fine.md', 'sign-in.md', 'A new idea.md', '2026-12-25 notes.md', 'photo.png', 'Forgotten']) {
     b.write(`1 Backlog/${name}`, 'x\n');
   }
@@ -1057,11 +1319,10 @@ test('what is ignored is explained, with its cause', (t) => {
   const lines = [];
   assert.strictEqual(update(b.at('.'), (l) => lines.push(l)), 1);
   const about = (word) => lines.filter((l) => l.includes(word));
-  for (const prefix of ['ÉTÉ', '2FA', 'R&D']) assert.match(about(`"${prefix}"`)[0], /^WARNING .*not read as an epic: use only A to Z/);
   assert.match(about('Forgotten')[0], /^WARNING .*does not end with "\.md"/);
   assert.match(about('SHOP-Fine')[0], /^ERROR .*already named "Fine" .*rename one of them/);
-  assert.strictEqual(lines.length, 6, lines.join('\n'));
-  assert.match(b.read('boards.md'), /To fix[\s\S]*"ÉTÉ" is not read as an epic/);
+  assert.strictEqual(lines.length, 3, lines.join('\n'));
+  assert.match(b.read('boards.md'), /Names that could start with an epic.*: `_Epics\/2FA\.md`, `_Epics\/ÉTÉ\.md`, `_Epics\/R&D\.md`\n/);
 });
 
 test('watch stops when its board is moved, without creating another one', { timeout: 15000 }, async (t) => {
@@ -1146,7 +1407,7 @@ test('without a sprint, the cards beyond the limit are on the page of the status
 });
 
 test('each epic gets a colour, which its page can change', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA', 'BB');
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.write('2 To Do/S1/BB-Two.md', 'y\n');
   b.update();
@@ -1160,7 +1421,7 @@ test('each epic gets a colour, which its page can change', (t) => {
   assert.match(b.read('2 To Do/S1/AA-One.md'), /^🟣 \[2 To Do\].*\[AA\]/m);
   fs.rmSync(b.at('2 To Do/S1/BB-Two.md'));
   b.update();
-  assert.ok(!b.has('_Epics/BB.md'), 'an unused epic page still goes away');
+  assert.match(b.read('_Epics/BB.md'), /\nNo item\n/, 'the page of an epic is never removed');
 });
 
 test('a status move is not reported as an edited text', () => {
@@ -1181,7 +1442,7 @@ test('a status move is not reported as an edited text', () => {
 });
 
 test('the board and the Sprints page show the latest sprints first', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   for (const s of ['Sprint 1', 'Sprint 2', 'Sprint 10']) b.write(`2 To Do/${s}/Open ${s}.md`, 'x\n');
   for (const s of ['2026S2', '2026S11', '2025S52', '2026S03']) b.write(`5 Done/${s}/Old ${s}.md`, 'x\n');
   b.write('2 To Do/Loose.md', 'x\n');
@@ -1195,7 +1456,7 @@ test('the board and the Sprints page show the latest sprints first', (t) => {
 });
 
 test('items are listed as in the explorer everywhere: by epic, then by title', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'SHOP', 'AUTH', 'ZZ');
   for (const f of ['SHOP-Apples', 'AUTH-Zip', 'AUTH-Step 10', 'AUTH-Step 2', 'Middle']) b.write(`2 To Do/S1/${f} @JD.md`, 'x\n');
   b.write('1 Backlog/ZZ-First.md', 'x\n');
   b.update();
@@ -1240,7 +1501,7 @@ test('a board without a backlog or done type is warned about, without failing', 
 });
 
 test('summary pages do not repeat the detail pages, only what has no page', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-Grouped @JD.md', 'x\n');
   b.write('1 Backlog/Alone.md', 'y\n');
   b.update();
@@ -1253,7 +1514,7 @@ test('summary pages do not repeat the detail pages, only what has no page', (t) 
 });
 
 test('a detail page shows its family in bold in the menu', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.update();
   for (const [rel, label] of [['_Sprints/S1.md', 'Sprints'], ['_Epics/AA.md', 'Epics'], ['_Status/2 To Do.md', 'Status']]) {
@@ -1263,7 +1524,7 @@ test('a detail page shows its family in bold in the menu', (t) => {
 });
 
 test('a detail page shows its file, and its label as title', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.update();
   assert.match(b.read('_Status/2 To Do.md'), /\n\n_Status \/ 2 To Do\.md\n\n[\s\S]*\n# To Do\n/);
@@ -1277,7 +1538,7 @@ test('a detail page shows its file, and its label as title', (t) => {
 });
 
 test('recommendations say what is left to fill in, and can be hidden', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
   b.update();
   const advice = () => b.read('boards.md').split('## 💡 Recommendations')[1] || '';
@@ -1308,7 +1569,7 @@ test('settings are only ":=" lines; former ones under the title are converted, n
 });
 
 test('pages have "Settings" and "Items" sections, written once', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.update();
   b.update();
@@ -1321,7 +1582,7 @@ test('pages have "Settings" and "Items" sections, written once', (t) => {
 });
 
 test('an epic page is kept with the notes written below its list, once nothing uses it', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/AA-One.md', 'x\n');
   b.write('1 Backlog/Two.md', 'y\n');
   b.update();
@@ -1332,7 +1593,7 @@ test('an epic page is kept with the notes written below its list, once nothing u
 });
 
 test('the second line is the path of the file, the third what is known about it', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One @Bob.md', 'x\n');
   b.write('1 Backlog/Plain.md', 'y\n');
   b.update();
@@ -1349,7 +1610,7 @@ test('the second line is the path of the file, the third what is known about it'
 });
 
 test('the former second line is converted, its users and date kept', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One.md', '[//]: # (navigation)\n\n**Item** · File: AA-One.md · Epic: 🔴 [AA](../../_Epics/AA.md) · '
     + 'Sprint: [S1](../../_Sprints/S1.md) · Status: [To Do](../../_Status/2%20To%20Do.md) · '
     + 'Assignee: [SR](../../_Users/SR.md) · Created: 2020-01-02 by [JD](../../_Users/JD.md)\n\n# One\n\n[//]: # (/navigation)\n\nMy text\n');
@@ -1360,7 +1621,7 @@ test('the former second line is converted, its users and date kept', (t) => {
 });
 
 test('summary tables show the title of a page when it has one', (t) => {
-  const b = makeBoard(t);
+  const b = makeBoard(t, 'AA');
   b.write('2 To Do/S1/AA-One.md', 'x\n');
   b.update();
   b.write('_Epics/AA.md', b.read('_Epics/AA.md').replace('\n# AA\n', '\n# Accounts\n'));
@@ -1489,6 +1750,7 @@ test('the history lists the commits behind each item, and the item leads to them
   git('config', 'user.name', 'Jane');
   git('config', 'user.email', 'jane@example.com');
   git('config', 'commit.gpgsign', 'false');
+  b.write('board/_Epics/AUTH.md', '');
   b.write('board/1 Backlog/AUTH-Été: login (v2).md', 'x\n');
   b.write('board/1 Backlog/Some idea.md', 'x\n');
   b.write('board/3 In Progress/Other work.md', 'x\n');
@@ -1533,7 +1795,7 @@ test('the history lists the commits behind each item, and the item leads to them
 });
 
 test('a message cites an item by its title, whole and not too short', () => {
-  const items = ['AUTH-Login', 'Login page', 'Login page design'].map((name) => parseName(name));
+  const items = ['AUTH-Login', 'Login page', 'Login page design'].map((name) => parseName(name, ['AUTH']));
   assert.deepStrictEqual(cited('login page design done', items), ['Login page design']);
   assert.deepStrictEqual(cited('AUTH-Login: fix the login pages', items), ['Login']);
   assert.deepStrictEqual(cited('fix login', items), []);

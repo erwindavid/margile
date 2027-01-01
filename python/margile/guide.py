@@ -38,13 +38,17 @@ and a first commit. The user decides.
     choose = by("- Run `margile next @AI`, with your user: it shows what you have started, the next item to take, and its text.",
                 f"- Take an item from {place}, the oldest sprint first: one with your user after `Assignee:`, or else one that belongs to nobody.")
     never = f"Never take one from {name(ideas)}: the user plans." if ideas else ""
-    leave = f"- The items in {name(review)} wait for the user: leave them, unless you are asked to change them.\n" if review else ""
+    leave = (f"- The items in {name(review)} wait for the user. When the user says in the chat that one is good, move it to "
+             f"{name(next(iter(data.done), ''))}\n  yourself; to change it, write their words in it and move it back to {name(started)}. "
+             "Leave the others.\n") if review else ""
+    pile = (f"- Items pile up in {name(review)}: show them in one line each, how to try them, and go through them with the user.\n"
+            if review else "")
     same = "in the folder of the same sprint if it has one"
     begin = (by(f'Before you start, run `margile move "<item>" {name(started)}`',
                 f"Before you start, move the file to {folder}/{started}/, {same}")
              if started else "Before you start, tell the user which item you take")
     take = by('run `margile assign "<item>" @AI`', "write your user after `Assignee:`")
-    added = by("Then run `margile update`, unless `margile watch` is running.", "Margile adds the header.")
+    create_item = by('run `margile add "Epic - Title"`', f"add {folder}/{ideas or planned or '<status>'}/Epic - Title.md: Margile adds the header")
     decides = " The user reviews it, and decides that it is done." if review else ""
     hand_over = by(f'run `margile move "<item>" {name(end)}`', f"move the file to {folder}/{end}/, {same}") if end else ""
     finish = f"Then {hand_over}.{decides}" if end else "Then tell the user."
@@ -68,8 +72,8 @@ the reason, and let the user decide.
 
 - {begin}. If the item belongs to nobody, {take}.
 - The item is the memory: write in it each decision made in the chat, with its reason, before you act on it.
-- To create an item, add {folder}/{ideas or planned or '<status>'}/EPIC-Title.md. Titles are unique. EPIC is optional: one uppercase word,
-  A to Z and digits only, or the name of a page in {folder}/_Epics/. {added}
+- To create an item, {create_item}. Titles are unique. The epic is
+  optional: it is the name of a page in {folder}/{B.EPICS}/. For a new epic, create an empty page there.
 - Never edit the header at the top of an item, except the names after `Assignee:`, nor the pages at the root of {folder}/.
 
 ## Write
@@ -89,7 +93,7 @@ An item is not a log: git has the history. Delete your working notes when you ha
 
 - The goal of an item changed on the way: a new item, linked to this one.
 - Items pile up and the user does not know what comes first: an order, or a sprint with a goal that can be checked.
-- Several items are about the same thing: an epic.
+{pile}- Several items are about the same thing: an epic.
 - A sprint is over: a few lines in its `## Review`, reached, missed, to take up again.
 - The user corrects the same thing twice: a rule in the instructions of the project.
 

@@ -10,7 +10,7 @@
 
 ## [Backlog](_Status/1%20Backlog.md) · 3 items
 
-## [Sprint 2](_Sprints/Sprint%202.md) · 5 items · 20 %
+## [Sprint 2](_Sprints/Sprint%202.md) · 5 items · 20 % · 40 % to review
 
 | [To Do](_Status/2%20To%20Do.md) (1) | [In Progress](_Status/3%20In%20Progress.md) (1) | [In Review](_Status/4%20In%20Review.md) (2) | [Done](_Status/5%20Done.md) (1) | [Dropped](_Status/6%20Dropped.md) (0) |
 | --- | --- | --- | --- | --- |

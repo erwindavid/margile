@@ -10,10 +10,10 @@
 
 | Sprint | [Backlog](_Status/1%20Backlog.md) | [To Do](_Status/2%20To%20Do.md) | [In Progress](_Status/3%20In%20Progress.md) | [In Review](_Status/4%20In%20Review.md) | [Done](_Status/5%20Done.md) | [Dropped](_Status/6%20Dropped.md) | Total | Progress |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Sprint 2](_Sprints/Sprint%202.md) | 0 | 1 | 1 | 2 | 1 | 0 | 5 | ██░░░░░░░░ 20 % |
+| [Sprint 2](_Sprints/Sprint%202.md) | 0 | 1 | 1 | 2 | 1 | 0 | 5 | ██▒▒▒▒░░░░ 20 % · 40 % to review |
 | [🚀 Sprint 1](_Sprints/Sprint%201.md) | 0 | 0 | 0 | 0 | 2 | 1 | 3 | ██████████ 100 % |
 | No sprint | 3 | 0 | 0 | 0 | 0 | 0 | 3 | ░░░░░░░░░░ 0 % |
-| **Total** | 3 | 1 | 1 | 2 | 3 | 1 | 11 | ███░░░░░░░ 36 % |
+| **Total** | 3 | 1 | 1 | 2 | 3 | 1 | 11 | ███▒▒░░░░░ 36 % · 18 % to review |
 
 ## No sprint
 
